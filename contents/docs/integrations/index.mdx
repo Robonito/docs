@@ -1,80 +1,59 @@
-# External Integrations
+# Integrations
 
-Integrations connect Robonito to your existing development and QA toolchain — bug trackers, CI/CD pipelines, test management systems, version control, authentication, and notification systems.
+Integrations connect a Robonito workspace to issue trackers, test management tools, CI/CD systems, chat and sign-in codes; use this page to choose one and see what it can do.
 
-> **Important:** Integrations are bound to your **active Workspace**. Different workspaces maintain entirely separate sets of connected integrations without overlapping credentials.
+## Compare integrations
 
----
+| Integration | Log bugs | Import or export tests | Push results | Trigger runs | Notify | AI Studio context |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Jira](/docs/integrations/jira) | Yes | No | No | No | No | Yes |
+| [Linear](/docs/integrations/linear) | Yes | No | No | No | No | Yes |
+| [Asana](/docs/integrations/asana) | Yes | No | No | No | No | Yes |
+| [TestRail](/docs/integrations/testrail) | No | Import and export | No | No | No | No |
+| [Zephyr](/docs/integrations/zephyr) | No | Export | No | No | No | No |
+| [Xray](/docs/integrations/xray) | No | Import and export | No | No | No | No |
+| [GitHub](/docs/integrations/github) | No | No | Check runs | Yes | No | Yes |
+| [Jenkins](/docs/integrations/jenkins) | No | No | To the pipeline | Yes | No | No |
+| [CircleCI](/docs/integrations/circleci) | No | No | No | Yes | No | No |
+| [Slack](/docs/integrations/slack) | No | No | No | No | Yes | No |
+| [Microsoft Teams](/docs/integrations/microsoft-teams) | No | No | No | No | Yes | No |
+| [Google Chat](/docs/integrations/google-chat) | No | No | No | No | Yes | No |
+| [Figma](/docs/integrations/figma) | No | No | No | No | No | Yes |
 
-## Accessing Integrations
+"Push results" means that run results are written to the other tool. Export to a test management tool copies test cases, not results.
 
-1. Navigate to the main dashboard.
-2. Click the **Integrations** tab in the left navigation sidebar.
+These integrations supply data to your tests instead:
 
-![Integrations Menu Click](/integrations/integrations-click.gif)
+| Integration | What it supplies |
+| --- | --- |
+| [Email](/docs/integrations/email) | One-time codes from a mailbox |
+| [Authenticator apps](/docs/integrations/authenticator-apps) | Time-based one-time codes |
+| [OpenTelemetry](/docs/integrations/opentelemetry) | Traces from the agents you test |
 
----
+The page also lists Plivo, Twilio and Genesys Cloud for voice testing. See [Voice connections](/docs/voice-testing/connections).
 
-## Bug Tracking & Project Management
+## Connect an integration
 
-### [Jira](./integrations/jira)
-Connect to Atlassian Jira to automatically create bug tickets when test runs fail. Failure logs, DOM state, and screenshots are auto-filled into the ticket description.
+Integrations belong to one workspace. Connect them again in each workspace that needs them.
 
-### [Linear](./integrations/linear)
-Create Linear issues from failed test runs in one click. Also usable as context in AI Studio — attach a Linear issue so the agent tests against its acceptance criteria.
+![Integrations page with a card for each available tool](/integrations/integrations-page.png)
 
-### [Asana](./integrations/asana)
-Create Asana tasks from failed test executions with pre-filled failure details. Reference Asana tasks in AI Studio for requirement-driven test generation.
+1. Select the workspace in the top bar.
+2. In the sidebar, select **Integration**.
+3. On the card of the tool, select **Connect**, or **Set up** for OpenTelemetry.
+4. Complete the sign-in or enter the requested details. The page for each integration lists the fields.
 
----
+The card shows **Connected** or **Configure**.
 
-## Test Management Systems
+## Fix a connection that needs attention
 
-### [TestRail](./integrations/testrail)
-Export Robonito test suites to TestRail as test cases and sync execution results back automatically.
+If a card shows **Reconnect required**, the other service has rejected the saved access.
 
-### [Zephyr](./integrations/zephyr)
-Export Robonito test suites to Zephyr Scale or Zephyr Squad and push execution results to Zephyr test cycles.
+- For Jira, select **Reconnect** and approve access again.
+- For TestRail, Xray, GitHub and Email, select **Configure** if the card shows it, and enter current details. If the card offers no working action, contact [support](/docs/troubleshooting).
 
----
+## Related
 
-## CI/CD & Version Control
-
-### [GitHub Actions](./integrations/github)
-Trigger cloud test runs automatically when GitHub pull request events occur (PR opened, merged, commented). Results are posted back to the PR as a GitHub Check Run (✅ / ❌).
-
-### [Jenkins](./integrations/jenkins)
-Trigger Robonito cloud test runs from Jenkins pipelines using a generated API key and a ready-to-use Groovy pipeline snippet.
-
----
-
-## Notifications
-
-### [Slack](./integrations/slack)
-Send test execution results and failure alerts directly to Slack channels via an incoming webhook. Configurable per-workspace with pass/fail threshold filtering.
-
-### [Microsoft Teams](./integrations/microsoft-teams)
-Post test run summaries and failure alerts to Microsoft Teams channels using an incoming webhook connector.
-
-### [Google Chat](./integrations/google-chat)
-Send execution result cards to Google Chat spaces using a webhook URL.
-
----
-
-## Authentication
-
-### [Email (IMAP)](./integrations/email)
-Connect a test email inbox via IMAP so Robonito can read OTP codes and magic links from incoming emails during test execution. Supports Gmail, Outlook, and any IMAP-compatible provider.
-
-### [Authenticator Apps (TOTP)](./integrations/authenticator-apps)
-Store a 2FA secret key so Robonito can generate live TOTP codes (like Google Authenticator) and inject them automatically into 2FA prompts during recording and execution.
-
----
-
-## Integration Scope
-
-All integrations are **workspace-scoped**:
-
-- Credentials, API keys, and OAuth tokens apply only to the workspace where they were configured.
-- Different workspaces (e.g., `Staging` vs. `Production`) can connect to different Jira projects, GitHub repos, and TestRail instances independently.
-- Team members invited to a workspace share access to all integrations configured in that workspace.
+- [Roles and permissions](/docs/organization/roles-permissions)
+- [Executions](/docs/executions)
+- [Troubleshooting](/docs/troubleshooting)

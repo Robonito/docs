@@ -1,23 +1,99 @@
-# Test Cases in Robonito
+# Test cases
 
-Test cases are the fundamental building blocks of Robonito’s test automation framework. Each test case represents a single user scenario—such as logging into an account, fetching user data via an API, or interacting with a mobile app screen.
+A test case is one scenario that Robonito can run and report on, made of ordered steps, a configuration, and an expected outcome. Use this page to create test cases and to manage them after they exist.
 
-To keep your projects organized, every test case must be created inside a parent **Test Suite**. This allows you to logically group related scenarios based on feature modules (e.g., an "Authentication" test suite containing "Login" and "Sign Up" test cases).
+## Before you begin
 
----
+- Open the right workspace. Test cases belong to a workspace and are grouped in suites.
+- Your role decides which actions you see. Creating and editing need permission to write test cases; deleting is a separate permission.
 
-## Supported Test Case Types
+## Test case types
 
-Robonito supports three distinct types of test cases, allowing you to build comprehensive automation across your entire technology stack from a single dashboard:
+![Add test case window with the type list open: Web, API, Agent, Mobile and Voice (IVR)](/test-case/type-list.png)
 
-### 🌐 Web Test Cases
-Automate comprehensive user journeys for browser-based web applications. The Robonito recorder captures human actions—like clicking buttons, filling out forms, and verifying text—and automatically transforms them into resilient test steps.
-- 📖 **[How to create a Web Test Case](./web-testing/create-web-test)**
+| Type | What it tests | Learn more |
+| --- | --- | --- |
+| **Web** | Journeys in a browser | [Web testing](/docs/web-testing) |
+| **API** | Requests, responses, and chained calls | [API testing](/docs/api-testing) |
+| **Agent** | AI agents and chat assistants | [Agentic testing](/docs/agentic-testing) |
+| **Mobile** | Android and iOS apps | [Mobile testing](/docs/mobile-testing) |
+| **Voice (IVR)** | Phone menus and voice agents | [Voice testing](/docs/voice-testing) |
 
-### ⚙️ API Test Cases
-Validate your backend server endpoints quickly and securely. You can configure HTTP requests, pass dynamic headers, and use Smart Assertions to verify that the returned JSON payload responses match your exact expectations.
-- 📖 **[How to create an API Test Case](./api-testing/create-api-testcase)**
+## Create a test case
 
-### 📱 Mobile Test Cases
-Automate end-to-end functionality for both Android and iOS mobile applications accurately. Using local virtual emulators and physical devices, you can seamlessly validate mobile UI layouts, touch workflows, and native application behavior.
-- 📖 **[How to create a Mobile Test Case](./mobile-testing/create-mobile-testcase)**
+1. Open **Test Explorer** and select the **Create Test Case** icon.
+2. Select or type a **Target Suite**.
+3. Enter a **Test case name** and choose a **Type**.
+4. Complete the fields for that type. For web tests, see [Create a web test](/docs/web-testing/create-web-test).
+5. Select **Create**.
+
+You can also import API tests from specifications and collections with **Import API Test Cases** in the same toolbar. See [Import collections](/docs/api-testing/import-collections).
+
+## The test case screen
+
+| Element | Purpose |
+| --- | --- |
+| Tabs | Each open test case has a tab. A red dot marks unsaved changes. |
+| Name | Double-click to rename. Press Enter to save or Esc to cancel. |
+| **Record** | Records steps for web and mobile tests. |
+| **Execute** | Opens the execution configuration. |
+| **Logs** | Opens the run history of the test. |
+| Bulb icon | Suggests improvements for web tests. |
+| Status badge | Shows whether the test is draft or published. |
+| **More** | Opens **Test Case Actions**. |
+| Information icon | Shows or hides the details panel. |
+
+## Edit the details
+
+Select the information icon to open the details panel.
+
+![The details panel of a test case](/test-case/details-panel.png)
+
+| Field | Description |
+| --- | --- |
+| **Description** | What the test covers. |
+| Assignee | The person responsible for the test. |
+| **Tags** | Labels for filtering. See [Tags](/docs/tags). |
+| **Version** | Switches between saved versions of web and mobile tests. |
+| **Skip failures** | Continues with the remaining steps after a step fails. The run is still marked failed. |
+| **Expected outcome** | The result a reader should expect. |
+
+Each new recording creates a new version. Earlier versions are kept.
+
+## Manage a test case
+
+Open **More** to find these actions. Actions your role does not allow are not shown.
+
+![The Test Case Actions menu](/test-case/more-menu.png)
+
+| Action | Result |
+| --- | --- |
+| **Publish** | Changes a draft to published. |
+| **Mark as Reusable** | Labels the test so others can recognize it as a building block. See [Reusable test cases](/docs/reusable-test-cases). |
+| **Reusable Inputs** | Defines the inputs of a reusable test. |
+| **Move** | Moves the test to another suite. |
+| **Copy** | Creates a copy in this suite or another one. The default name starts with "Copy of". |
+| **Delete** | Deletes the test after you confirm. |
+
+## Export test cases to Excel
+
+1. Select the **Export to Excel** icon above the suite list.
+2. Select the test cases. You can filter by type.
+3. Select the export button, which shows the number of selected items.
+
+Robonito downloads an `.xlsx` file with the suite, name, description, tags, expected outcome, version, type, and steps of each test.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| An action is missing from **More** | Your role does not allow it, or the action does not apply to this test | See [Roles and permissions](/docs/organization/roles-permissions). |
+| **Unsaved Changes** appears when you close a tab | An API test has edits that are not saved | Select **Save and close** or **Discard changes**. |
+| Moving a test asks for a new name | The target suite already has a test with that name | Enter a different name. |
+
+## Related
+
+- [Suites](/docs/suites)
+- [Control flow](/docs/test-case/control-flow)
+- [Generate code](/docs/test-case/code-generation)
+- [Executions](/docs/executions)

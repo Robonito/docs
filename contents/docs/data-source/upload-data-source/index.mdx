@@ -1,53 +1,59 @@
-# Uploading a Data Source
+# Upload a data source
 
-Robonito allows you to upload and bind dynamic datasets to your automated tests using tabular files. Each parsed row in your uploaded file represents a distinct iteration matrix that the automation engine will sequentially execute.
+Import a CSV, XLSX, or JSON file to make its values available to every test in the workspace. This page covers file requirements, importing, and managing files.
 
----
+## Before you begin
 
-## Supported File Types
+Prepare the file so that each column has a name and each row is one record.
 
-Robonito's parser currently supports the following structured text formats:
-- **`.csv`** – Comma-Separated Values
-- **`.xlsx`** – Excel Spreadsheets
+| Requirement | Detail |
+| --- | --- |
+| Format | CSV, XLSX, or JSON. The upload area also shows a PDF label, but a PDF is not saved as a data source. |
+| Size | Up to 10 MB |
+| Column headers | In the first row. Headers must not contain spaces; use `first_name`, not `first name`. |
+| JSON structure | A list of objects. The keys become the columns. |
+| File name | Unique in the workspace, ignoring the format and letter case |
 
----
+```csv
+email,role,expected_message
+buyer@example.com,buyer,Welcome back
+admin@example.com,admin,Admin console
+```
 
-## 1. Uploading the File
+Do not include real customer data or production credentials. Everyone with access to the workspace's data sources can preview the file.
 
-To securely import your dataset into the Robonito database:
+## Import a file
 
-1. **Navigate to Data Sources:** From the main dashboard, locate and click the **Data Source** icon in the left navigation sidebar.
-   ![Data Source Page](/data-source/data-source.png)
-2. **Launch Uploader:** Click the primary **Browse File** button located on the top right.
-   ![File Upload Dialog](/data-source/file-dialog.png)
-3. **Select File:** Select an eligible `.csv` or `.xlsx` spreadsheet strictly from your local machine.
+1. Open **Data Sources** from the sidebar and stay in the **Files** view.
+2. Select **Import File**, or drop the file on the upload area.
+3. If the name is taken, enter a **New file name**.
 
-The file will upload, and the backend engine will automatically parse the headers into column objects.
+The file appears in the list. Select it to check the columns and rows.
 
----
+The file name without its extension is the source name in expressions. For example, `users.csv` is used as `{{@users..email}}`. Dots inside the name are replaced with hyphens.
 
-## 2. Previewing the Data
+## Rename or delete a file
 
-Immediately following a successful upload pipeline, you will see a preview table representing your exact data matrix.
+Open the menu on the file row.
 
-- **Scroll** through the rows and columns to visually verify all data was parsed cleanly.
-- **Search** for specific string values using the data-table search box to ensure encoding limits weren't broken.
-  
-![Data Preview Table](/data-source/data-preview.png)
+| Action | Effect |
+| --- | --- |
+| **Rename** | Changes the name. Update every expression that uses the old name. |
+| **Delete** | Removes the file. Steps that refer to it no longer resolve. |
 
----
+To replace the data, delete the file and import the new version with the same name.
 
-## Data Formatting Rules
+## Troubleshooting
 
-To ensure successful data-driven execution algorithms, adhere strictly to the following formatting rules before uploading:
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Column headers must not contain spaces. Rename: ..." | One or more headers contain a space | Rename the listed headers and import again. |
+| "No Record Found" | The file has no data rows | Add at least one row below the headers. |
+| "Duplicate File Name" | A file with this name exists, possibly in another format | Enter a different name. |
+| "Unable to parse JSON" | The file is not valid JSON | Validate the file and import it again. |
 
-- **Header Row:** Your table **must** contain a row explicitly defining the column headers (e.g., `email`, `password`, `targetUrl`). These exact string matching headers are subsequently used as parameter identifiers in your Robonito recorded test steps.
-- **Clean Structures:** Do not use merged cells or complex styling within `.xlsx` payloads. Ensure the file contains strictly raw textual or numerical values.
+## Related
 
----
-
-## Next Steps
-
-Once the file is successfully parsed and saved into the workspace memory, you must actively link it to an execution target.
-
-- Learn how to **[Apply a Data Source to a Test Case](./data-source/apply-data-source)**.
+- [Apply a data source](/docs/data-source/apply-data-source)
+- [Data sources](/docs/data-source)
+- [Roles and permissions](/docs/organization/roles-permissions)

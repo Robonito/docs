@@ -1,128 +1,63 @@
-# Fake Data Generation
+# Fake data generation
 
-Robonito features a built-in fake data generation engine that lets you populate input fields, web forms, and API payloads with realistic dynamic data on every test run — without needing to maintain external spreadsheet or CSV files.
+Fake data expressions create a realistic value each time a step runs. Use them for sign-up forms, unique records, and other fields where a repeated value would fail.
 
-Fake data generators use the `{{$type}}` syntax, where the dollar sign (`$`) tells Robonito to generate a fresh, realistic mock value at execution time.
+## Insert a generated value
 
----
+1. Open a step that has a value, for example an **Input** step.
+2. In **Value**, type `{{` and choose an entry that starts with `$random`, or type the expression.
+3. Select **Save**.
 
-## How to Use Fake Data Generators
+Each run enters a new value. The expression can be part of a longer text, such as `Order for {{$randomFullName}}`.
 
-In any smart input field across Web, API, and Mobile tests:
+## Expression reference
 
-1. Type `{{$` into the input box.
-2. A smart autocomplete dropdown opens displaying available fake data generators (names, emails, addresses, UUIDs, dates, etc.).
-3. Select your desired generator from the list or finish typing the expression (for example, `{{$email}}`).
-4. During test execution, Robonito automatically generates a unique, realistic value for each test iteration.
+| Expression | Creates |
+| --- | --- |
+| `{{$randomString}}` | 10 letters |
+| `{{$randomNumber}}` | 5 digits |
+| `{{$randomNumericID}}` | 10 digits |
+| `{{$randomUUID}}` | A UUID |
+| `{{$randomFirstName}}` | A first name |
+| `{{$randomLastName}}` | A last name |
+| `{{$randomFullName}}` | A full name |
+| `{{$randomUserName}}` | A username |
+| `{{$randomEmail}}` | An email address |
+| `{{$randomPassword}}` | A password |
+| `{{$randomPhoneNumber}}` | A phone number |
+| `{{$randomAddress}}` | A full address |
+| `{{$randomZipCode}}` | A postal code |
+| `{{$randomDate}}` | A date and time in the past year, in ISO format |
+| `{{$randomImageSURL}}` | An image URL. Enter the name exactly as shown. |
 
-```
-{{$firstName}}     → Maria
-{{$email}}         → test_7f3k2@example.com
-{{$uuid}}          → 550e8400-e29b-41d4-a716-446655440000
-{{$city}}          → Portland
-```
+## Arabic data
 
-![Smart input picker open showing the list of fake data generator types](/variables/variables-random-picker.png)
+Add `Ar` to the end of an expression to create Arabic-locale data, for example `{{$randomFullNameAr}}`. This is available for every type except the date. The image expression is `{{$randomImageURLAr}}`.
 
-> **Image Update Note:** The picker UI screenshot (`/variables/variables-random-picker.png`) can be refreshed with a screenshot showing the latest selector interface when convenient.
+## Use the same value twice
 
----
+Every use creates a new value. If two steps need the same one, store it first:
 
-## Supported Fake Data Types
+1. Add a **Set a variable** step.
+2. Choose **Generated test data** and the kind of data.
+3. Use the variable in both steps, for example `{{!newEmail}}`.
 
-### Personal & Contact Information
+**Set a variable** offers these kinds: name, email, phone, address, company, username, password, credit card, date, number, boolean, UUID, URL, and text.
 
-| Expression | Example Output | Description |
-|---|---|---|
-| `{{$firstName}}` | Maria | Realistic first name |
-| `{{$lastName}}` | Johnson | Realistic last name |
-| `{{$fullName}}` | Maria Johnson | Full name combining first and last name |
-| `{{$email}}` | test_abc@example.com | Safe testing email address |
-| `{{$phone}}` | +1-555-234-5678 | Formatted phone number |
-| `{{$username}}` | maria_j92 | Unique username identifier |
-| `{{$password}}` | Xk9#mP2$qL | Strong random password string |
+<Note title="Generated contact details can look real" type="warning">
+A generated email address or phone number is not reserved for you and could belong to someone. If your application sends messages, use an address you control, such as `qa+{{$randomNumericID}}@example.com` with your own domain.
+</Note>
 
-### Addresses & Geolocation
+## Troubleshooting
 
-| Expression | Example Output | Description |
-|---|---|---|
-| `{{$streetAddress}}` | 742 Evergreen Terrace | Realistic street address |
-| `{{$city}}` | Portland | Valid city name |
-| `{{$country}}` | Germany | Country name |
-| `{{$zipCode}}` | 97201 | Postal / ZIP code |
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The field contains the expression text | The name is misspelled or the `$` is missing | Choose the expression from the list. |
+| A form rejects the generated password | The site has rules that the password does not meet | Combine text and an expression, for example `Qa1!{{$randomString}}`. |
+| Sign-in fails after sign-up | Each field received a different value | Store the value in a variable. |
 
-### Numbers & Unique Identifiers
+## Related
 
-| Expression | Example Output | Description |
-|---|---|---|
-| `{{$uuid}}` | 550e8400-e29b-41d4-a716-446655440000 | RFC 4122 standard UUID v4 |
-| `{{$number}}` | 4729 | Random positive integer |
-| `{{$float}}` | 47.29 | Random two-decimal floating-point number |
-
-### Dates & Timestamps
-
-| Expression | Example Output | Description |
-|---|---|---|
-| `{{$date}}` | 2024-03-15 | Formatted calendar date (ISO 8601) |
-| `{{$timestamp}}` | 1710460800000 | Current Unix epoch timestamp in milliseconds |
-
-### Text & Copy
-
-| Expression | Example Output | Description |
-|---|---|---|
-| `{{$word}}` | quantum | Single dictionary word |
-| `{{$sentence}}` | The quick brown fox jumps over the lazy dog. | Full sentence string |
-| `{{$paragraph}}` | Lorem ipsum dolor sit amet... | Multi-sentence placeholder paragraph |
-
-### Internet & Network
-
-| Expression | Example Output | Description |
-|---|---|---|
-| `{{$url}}` | https://example.com/path | Valid web URL |
-| `{{$ipAddress}}` | 192.168.42.17 | Standard IPv4 network address |
-| `{{$hexColor}}` | #3a7bd5 | Hexadecimal color code |
-
----
-
-## Practical Testing Recipes
-
-### 1. Collision-Free User Registration
-When testing user signups, hardcoded email addresses cause collisions on subsequent test executions because the account already exists. Using fake data generation creates a brand-new user every time:
-
-```
-Email:      {{$email}}
-Password:   {{$password}}
-First Name: {{$firstName}}
-Last Name:  {{$lastName}}
-```
-
-### 2. Generating Unique Order & SKU Identifiers
-Combine fake data generators with static text prefixes to generate domain-specific IDs:
-
-```
-SKU:          PROD-{{$uuid}}
-Product Name: {{$word}} Premium Edition
-Price:        {{$float}}
-```
-
-### 3. Combining with Branded Email Domains
-You can embed fake data expressions directly into formatted templates:
-
-```
-qa-user+{{$uuid}}@yourcompany.com
-```
-
-This resolves into a valid mailbox pattern such as: `qa-user+550e8400-e29b-41d4@yourcompany.com`.
-
----
-
-## When to Use Fake Data vs. Data Sources
-
-| Feature | Fake Data Generation (`{{$type}}`) | External Data Sources (`{{@file.column}}`) |
-|---|---|---|
-| **Setup** | Zero setup — inline anywhere | Upload CSV, Excel (XLSX), or JSON |
-| **Data Behavior** | Unique, randomized on every run | Deterministic, predefined rows |
-| **Best For** | Form validation, unique signups, preventing collisions | Boundary testing, known login personas, fixed matrices |
-| **Maintenance** | None | Must update dataset file when schema changes |
-
-Use **Fake Data Generation** when your test requires fresh, unique data that will not collide with existing database records. Use **Data Sources** when you need specific, controlled test records (such as known test accounts with preconfigured permissions).
+- [Variables](/docs/variables)
+- [Global variables](/docs/variables/global-variables)
+- [Data sources](/docs/data-source)

@@ -1,36 +1,105 @@
-# Performance Testing with Robonito
+# Performance Testing
 
-Robonito provides advanced performance testing capabilities that allow you to analyze how your application behaves under various conditions. By creating **Load Profiles**, you can simulate real-world user traffic and monitor system stability, response times, and resource usage.
+Performance testing sends load from your computer to your API test cases and measures response time, errors and throughput; use it to check that an API meets its targets under traffic.
 
----
+## Before you begin
 
-## Core Performance Modules
+- Create at least one [API test case](/docs/api-testing/create-api-testcase) and confirm that it passes in a normal run.
+- Select the [environment](/docs/environment-manager) that holds the variables and auth profiles your tests use. With no environment, the page shows **No Environment Bound** and requests run without variables or saved auth profiles.
+- Get permission to load the target system. Use a test environment unless you intend to load production.
 
-The Performance suite in Robonito consists of two primary tools:
+<Note title="Load comes from your computer" type="warning">
 
-### 1. Load Profile Editor
-The Load Profile Editor is where you define the "shape" of your performance test. You can configure:
-- **User Load:** How many concurrent virtual users should hit the application.
-- **Ramp-Up Time:** How quickly the load should increase.
-- **Duration:** How long the peak load should be sustained.
-- **Test Scenarios:** Which recorded test cases or API endpoints should be executed as part of the load.
+Your computer generates the load. Its CPU and network limit how much it can send. If it cannot send the planned load, the run is reported as **Inconclusive**.
 
-> **See also:** [Load Profile Configuration](./performance/load-profile)
+</Note>
 
-### 2. Performance Monitor
-The Performance Monitor provides real-time visualization of your application's health during an active test run. It tracks critical metrics such as:
-- **Response Latency:** Time taken for the server to process requests.
-- **Success/Failure Rate:** The percentage of requests that returned successfully.
-- **Throughput:** Number of requests processed per second (RPS).
-- **System Resource Metrics:** CPU and Memory utilization (when configured via agent).
+## Run a load test
 
----
+1. Click **Performance** in the sidebar and stay on the **API Load Testing** tab.
+2. In **API Test Cases**, select the test cases to load. Use the search box or **Select All** to find them.
+3. In **Traffic Load Profile**, select a quick preset or set your own [load profile](/docs/performance/load-profile).
+4. In **Success Criteria & SLAs**, turn on the targets the run must meet.
+5. Click **Start Load Test**.
 
-## Why Performance Test?
+![API Load Testing tab with the API test cases, the traffic load profile and the performance assistant](/performance/performance.png)
 
-- **Identify Bottlenecks:** Find exactly which API endpoint or UI flow slows down under pressure.
-- **Verify Scalability:** Ensure your infrastructure can handle peak traffic (e.g., during sales or marketing launches).
-- **Detect Memory Leaks:** Observe if resource usage grows uncontrollably over long execution sessions.
-- **Benchmark Stability:** Set a baseline for "normal" performance and ensure new code deployments don't regress.
+The page changes to the [performance monitor](/docs/performance/monitor), which shows live figures. When the run ends, it shows **Test Passed**, **Test Failed** or **Inconclusive**.
 
-![Performance Dashboard overview showing load profile editor and monitor modules](/performance/performance-dashboard.png)
+A new page starts with 10 virtual users for 5 minutes and one active target: an error rate of 1% or less.
+
+You can also let the [performance assistant](/docs/performance/assistant) plan the test from a description.
+
+## Fix problems found before the start
+
+Robonito checks every selected test case before it sends load. If something would fail, it shows **The load test cannot start yet** and marks each test case **Ready** or **Cannot run** with the reason.
+
+- To fix the problem first, click **Cancel**.
+- To continue with the rest, click **Start without the failing test case**. This is available only when at least one test case is ready.
+
+| Reason | Fix |
+|---|---|
+| The test case has no API steps | Select a test case that sends API requests. |
+| A step needs a browser | A load test runs API calls, waits, set-variable steps and steps repeated for each item of a list. Remove browser steps, or use another test case. |
+| A step sends the cookies of an open browser | Change the step to use an auth profile or a header. |
+| An auth profile is not defined in the environment | Select the correct environment, or add the profile. See [Authentication & TLS](/docs/api-testing/authentication). |
+| Messaging steps run only when whole test cases are the unit of work | Set **What each virtual user runs** to **Scenarios**. |
+
+## Set success criteria
+
+Turn on a criterion, choose the comparison, and enter the threshold. A run with no enabled criteria is **Inconclusive**, because there is nothing to judge.
+
+| Criterion | Unit | Highest threshold |
+|---|---|---|
+| P90, P95 and P99 latency | ms | 60,000 |
+| Error rate | % | 100 |
+| P95 time to first event | ms | 60,000 |
+| P95 connect time | ms | 60,000 |
+| P95 reply time | ms | 60,000 |
+| Messages delivered | % | 100 |
+| Messages per second | msg/s | 1,000,000 |
+
+- Comparisons are `<=`, `<`, `>=` and `>`.
+- The scope is the whole run, every endpoint, or every scenario. With a narrower scope, each endpoint or scenario must meet the target by itself.
+- Requests in the warm-up are not judged.
+- The event, connect, reply and message criteria apply only to tests that use streams or connections.
+
+SLA presets fill in the four common criteria:
+
+| Preset | P90 | P95 | P99 | Error rate |
+|---|---|---|---|---|
+| **Strict** | 400 ms | 700 ms | 1000 ms | 0.1% |
+| **Standard** | 1000 ms | 1500 ms | 2000 ms | 1% |
+| **Relaxed** | 2500 ms | 3500 ms | 5000 ms | 5% |
+
+## Limits
+
+| Item | Limit |
+|---|---|
+| Virtual users | 1 to 10,000 |
+| Test duration | 1 to 60 minutes |
+| Arrival rate | Up to 1,000 starts per second |
+| Open connections in one run | 20,000 |
+| Shortest load phase | 5 seconds |
+
+Your computer may reach its own limits before these. See [Read the load generator figures](/docs/performance/monitor#read-the-load-generator-figures).
+
+## Load test voice agents
+
+The **Voice IVR Load Testing** tab tests phone systems. See [Voice load testing](/docs/voice-testing/load-testing).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A test case is missing from **API Test Cases** | Only API test cases are listed. | Create the test as an [API test case](/docs/api-testing/create-api-testcase). |
+| Requests fail with unresolved variables | No environment is selected. | Select the environment and start again. |
+| The run is **Inconclusive** | No criteria are on, no requests completed after the warm-up, or your computer could not deliver the load. | Read the reason under the verdict, then change the setup. |
+
+## Related
+
+- [Load profile](/docs/performance/load-profile)
+- [Performance monitor](/docs/performance/monitor)
+- [Capacity search](/docs/performance/capacity-search)
+- [Performance assistant](/docs/performance/assistant)
+- [Run history & findings](/docs/performance/run-history)

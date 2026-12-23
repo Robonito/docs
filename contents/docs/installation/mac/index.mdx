@@ -1,40 +1,37 @@
 # Install Robonito on macOS
 
-This guide explains how to install the **Robonito** desktop application natively on macOS systems.
+Install the Robonito desktop application on a Mac with Apple Silicon by using the disk image.
 
----
+## Before you begin
 
-## ⚠️ Important Note: Apple Silicon Only
+Check that your Mac has an Apple chip:
 
-**Robonito is built strictly for Apple Silicon (ARM64) architectures and does NOT support Intel-based Macs.**
+1. Open the Apple menu and select **About This Mac**.
+2. Look at the **Chip** line. It must name an Apple chip, such as Apple M1 or later.
 
-- **Supported:** M1, M2, M3, M4 chips (MacBook Air/Pro, Mac Mini, Mac Studio, Mac Pro).
-- **Unsupported:** Intel Core processors. Rosetta 2 emulation is also completely unsupported.
+There is no build for Intel-based Macs.
 
-Check your hardware via `Apple Menu > About This Mac` before downloading the software.
+## Download and install
 
----
+1. Download [Robonito for macOS, version {{version}}](https://{{macBucketName}}.s3.{{region}}.amazonaws.com/Robonito-{{version}}-arm64.dmg).
+2. Open `Robonito-{{version}}-arm64.dmg`.
+3. Drag **Robonito** to the **Applications** folder.
+4. When the copy finishes, eject the disk image.
+5. Open Robonito from the **Applications** folder.
 
-## 1. Download the Installer
+The sign-in screen opens. Continue with [Sign in for the first time](/docs/installation).
 
-Download the official Robonito disk image file specifically compiled for macOS ARM64 architectures:
+If macOS asks for a permission while you work, read the request and allow it only if you are using the feature it names. You can review permissions later in **System Settings** under **Privacy & Security**.
 
-📥 **[Download Robonito for macOS (v{{version}})](https://{{macBucketName}}.s3.{{region}}.amazonaws.com/Robonito-{{version}}-arm64.dmg)**
+## Troubleshooting
 
----
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| macOS reports that the app is not supported on this Mac | The Mac has an Intel processor | Use a Mac with Apple Silicon, or install on Windows or Linux. |
+| Microsoft Edge shows **Ready to Install** in the browser list | Edge on macOS needs its own package installer | Select **Install** and finish the Edge installer. See [Browsers](/docs/environment-manager/browsers). |
 
-## 2. Install the Application
+## Related
 
-1. Double-click to mount the downloaded `.dmg` file.
-2. In the visual prompt window, drag the **Robonito** application icon directly into your **Applications** folder shortcut.
-3. Keep the file transfer window open until the copy completes, then eject the `.dmg` installer.
-4. Launch Robonito directly from your macOS Applications directory or Launchpad.
-
----
-
-## 3. Grant Privacy Permissions
-
-During your first test recording session, macOS will actively block the engine and request standard privacy permissions. You must navigate to your Mac's **System Settings > Privacy & Security** and manually enable:
-
-1. **Accessibility:** Required for the testing engine to interact securely with UI elements on your screen.
-2. **Screen Recording:** Required to capture failure frame screenshots and evaluate visual assertions during test automation workflows.
+- [Install Robonito](/docs/installation)
+- [Set up iOS testing](/docs/mobile-testing/ios-setup)
+- [Troubleshooting](/docs/troubleshooting)

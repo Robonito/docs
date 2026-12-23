@@ -1,144 +1,62 @@
-# Manual Assertions
+# Manual assertions
 
-Assertions verify that your application is in the correct state at a specific point during test execution. If an assertion fails, the test step is marked as failed and execution stops (unless the step is marked Optional).
+Manual assertions are checks you add from the recorder toolbar while you use your application. Use them to prove that a journey ended correctly, not only that every click worked.
 
----
+## Before you begin
 
-## Adding Assertions
+Start a recording and go to the page you want to check. See [Recording](/docs/web-testing/recording).
 
-### During Recording
+## Check an element
 
-1. Pause recording by clicking the **Pause** button in the recording toolbar.
-2. Right-click the element you want to assert against.
-3. Select **Add Assertion**.
-4. Choose an assertion type from the dropdown.
-5. Configure the expected value.
-6. Resume recording.
+1. In the toolbar, select **Assertion**.
+2. Click the element. The click is not passed to the page. A window titled **Add Assertion to** opens.
+3. Choose **Content-Based** to check text, or **UI/Element-Based** to check the element itself.
+4. Select an assertion and complete its **Configuration**.
+5. Select **Add Assertion**.
 
-### After Recording (Post-Edit)
+The recorder returns to normal and the check appears as an **Assert** step after you save.
 
-1. Open the test case in the editor.
-2. Click the **+** button between steps to insert a new step.
-3. Select **Assert** from the step type picker.
-4. Configure the assertion in the node editor.
+## Check the page
 
----
+1. Select **Page Assertion**.
+2. Select **Page Title** or **Page URL**. The current value is filled in.
+3. Choose a **Match Type** and select **Add Assertion**.
 
-## Assertion Types
+## Check an area visually
 
-### CSS Style
+Select **Visual Assert** and drag a rectangle around the area. Later runs compare the same area with the captured image.
 
-Checks that a CSS property of an element has a specific value.
+## Assertion reference
 
-**Examples:**
-- Verify a button is red: `background-color` equals `rgb(255, 0, 0)`
-- Verify text is bold: `font-weight` equals `700`
-- Verify an element is hidden: `display` equals `none`
+| Tab | Assertion | Passes when | Details |
+| --- | --- | --- | --- |
+| **Content-Based** | **Plain Text** | The element's text matches the expected text | [Text assertion](/docs/assertions/text-assertion) |
+| **UI/Element-Based** | **Element Exists** | The element is in the page, visible or not | [UI assertion](/docs/assertions/ui-assertion) |
+| **UI/Element-Based** | **Element Visible** | A person could see the element | [UI assertion](/docs/assertions/ui-assertion) |
+| **UI/Element-Based** | **Element Hidden** | The element is in the page but not visible | [UI assertion](/docs/assertions/ui-assertion) |
+| **UI/Element-Based** | **Element Count** | The number of matching elements meets the comparison | [UI assertion](/docs/assertions/ui-assertion) |
+| **UI/Element-Based** | **CSS** | A CSS property has the expected value | [UI assertion](/docs/assertions/ui-assertion) |
+| **Page Assertions** | **Page Title**, **Page URL** | The title or URL matches | [Page assertion](/docs/assertions/page-assertion) |
 
-**Fields:** CSS Property, Operator (=, ≠, contains, starts with, ends with), Expected Value. Optional: Case Sensitive checkbox, Arithmetic Expression checkbox.
+## Assert something that appears on hover
 
----
+1. Select **Hover** and click the element that reveals the content.
+2. Select **Assertion** and click the revealed content.
+3. Add the assertion.
 
-### Element Property
+When content is captured this way, **Element must be visible to the user** is already ticked.
 
-Checks a DOM property of an element — the runtime JavaScript value as opposed to the HTML attribute.
+## Troubleshooting
 
-**Common properties:** `value` (input content), `checked` (checkbox state), `disabled`, `textContent`, `innerHTML`
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Invalid arithmetic expression" | **Arithmetic Expression** is on but the value is not a calculation | Correct the expression, or turn the option off. |
+| The window warns that the element is not visible to the user | The element is hidden, transparent, or has no size | Choose a visible element, or use **Element Exists** or **Element Hidden**. |
+| The text check fails on dynamic content | The expected text contains a value that changes | Use **Contains** or **Regex Match**, or put a variable in **Expected Text**. |
 
-**Fields:** Property Name, Operator, Expected Value. Optional: Case Sensitive, Arithmetic Expression.
+## Related
 
----
-
-### Element Attribute
-
-Checks an HTML attribute set in the markup.
-
-**Common attributes:** `href`, `src`, `aria-label`, `data-testid`, `placeholder`, `title`, `class`
-
-**Fields:** Attribute Name, Operator, Expected Value. Optional: Case Sensitive, Arithmetic Expression.
-
----
-
-### Element Count
-
-Checks how many elements match a selector — useful for verifying list lengths, table row counts, or the presence of multiple items.
-
-**Example:** Assert that a product grid contains exactly 12 items.
-
-**Fields:** Operator (`=`, `≠`, `>`, `<`, `≥`, `≤`), Expected Count.
-
----
-
-### Page Assertion
-
-Checks page-level state rather than a specific element.
-
-**Page conditions:** Current URL, Page title, Page loaded state
-
-**Example:** After a login redirect, assert that the URL contains `/dashboard`.
-
-**Fields:** Page Condition, Operator, Expected Value. Optional: Case Sensitive. References the current browser tab/page rather than a specific element.
-
----
-
-### Visual Assertion (Visually Same)
-
-Captures a screenshot of an element at recording time and stores it as the **reference snapshot**. At execution time, a fresh screenshot is taken and compared pixel-by-pixel against the reference.
-
-**Use cases:**
-- Verifying that a chart, graph, or image renders correctly
-- Catching unintended CSS changes that break layout
-- Validating icon and logo rendering
-
-**Fields:**
-- **Tolerance** — the percentage of pixels allowed to differ before the assertion fails (0 = pixel-perfect, 5 = 5% variation allowed)
-- **Snapshot URL** — the stored reference image (read-only, set during recording)
-- **Bounding box** — the region captured (read-only, set during recording)
-
-When the assertion fails, the execution report shows a **pixel diff image** highlighting the changed regions in red.
-
-![Visual Assertion node editor showing reference snapshot thumbnail, tolerance slider, and bounding box](/web-testing/web-visual-assertion.png)
-
----
-
-### Smart Assertion
-
-Describe what you want to verify in plain English. The AI interprets the description and evaluates it against the live page state.
-
-**Examples:**
-- "The shopping cart shows 3 items"
-- "The error message is visible"
-- "The submit button is disabled"
-- "The price is greater than 0"
-
-Smart Assertions use `{{!variableName}}` syntax to reference local variables captured earlier in the test. For example: "The order confirmation number matches `{{!orderId}}`".
-
-**Field:** Description (smart input supporting variable references)
-
----
-
-## Operators Reference
-
-| Operator | Meaning |
-|---|---|
-| `=` | Exactly equals |
-| `≠` | Does not equal |
-| `contains` | The actual value contains the expected substring |
-| `starts with` | The actual value starts with the expected string |
-| `ends with` | The actual value ends with the expected string |
-| `>` | Greater than (numeric) |
-| `<` | Less than (numeric) |
-| `≥` | Greater than or equal (numeric) |
-| `≤` | Less than or equal (numeric) |
-
----
-
-## Assertion Failure Behavior
-
-When an assertion fails:
-- The test step is marked as **Failed** (red).
-- Execution stops at the failing step (unless the step is marked **Optional**).
-- The execution report captures the actual value, expected value, and a screenshot at the moment of failure.
-- For Visual Assertions, a pixel diff image is also saved.
-
-To make an assertion non-blocking (continue on failure), mark the assertion step as **Optional** in the step editor.
+- [Assertions](/docs/assertions)
+- [AI-generated assertions](/docs/web-testing/assertions/ai-generated)
+- [Text assertion](/docs/assertions/text-assertion)
+- [Custom assertion](/docs/assertions/custom-assertion)

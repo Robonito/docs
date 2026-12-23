@@ -1,50 +1,67 @@
-# Recording Variables in Web Tests
+# Recording variables
 
-During a recording session, you can capture live values directly from your web application's UI — such as generated IDs, confirmation messages, or displayed prices — and store them as **variables** to reuse in later test steps.
+Recorder variables let a test read a value from the page and use it later, or type a stored value instead of a fixed one. Use them for order numbers, generated names, credentials, and anything that differs between runs.
 
-This is essential for building dynamic, chained test flows that reflect how a real user interacts with an application.
+## Before you begin
 
----
+- Start a recording. See [Recording](/docs/web-testing/recording).
+- To use environment variables, select the environment that contains them before you record. See [Global variables](/docs/variables/global-variables).
 
-## How It Works
+## Capture a value from the page
 
-1. While the recorder is active, click the **Record Local Variable** tool in the Robonito recording toolbar.
-2. Click on the UI element that contains the value you want to capture (e.g., a displayed Order ID like `ORD-12345`).
-3. Give the variable a name (e.g., `orderId`).
-4. The value is stored in memory and available for the rest of the test.
+1. In the toolbar, select **Record Local Variable**.
+2. Click the element that shows the value. The **Record Local Variable** window opens with the element's text, or its value if it is a field.
+3. Enter a **Variable Name**, for example `orderId`.
+4. To keep only part of the text, enter a **Slice** and check the preview.
+5. Select **Save Variable**.
 
-![Record Local Variable button in the recording toolbar](/test-case/record-variable-tool.png)
+The step **Record local variable** is added. On each run it reads the current text again.
 
----
+### Slice reference
 
-## Using a Captured Variable
+Character positions start at 0. The table uses the text `Order 48213`.
 
-Once a variable is stored, you can inject it into any subsequent input field:
+| Slice | Result | Meaning |
+| --- | --- | --- |
+| `*` | `Order 48213` | The whole text |
+| `0` | `O` | One character |
+| `6-10` | `48213` | A range that includes both ends |
+| `0,6-7` | `O48` | Several positions joined together |
 
-1. Click the **Use Variable** tool in the recording toolbar.
-2. Select the input field where you want to inject the value.
-3. Choose the variable from the dropdown list (e.g., `orderId`).
+## Type a variable into a field
 
-Robonito will automatically substitute `{{orderId}}` with the actual captured value during playback.
+1. Select **Use Variable**.
+2. Find the variable and choose **Select**.
+3. Click the input or text area.
 
-![Use Variable tool and the variable selection dropdown](/test-case/use-variable-tool.png)
+Robonito types the current value and records the step with the expression, for example `{{!orderId}}`.
 
----
+## Capture and fill with suggestions
 
-## Practical Example
+The bulb on an element offers shortcuts, such as **Capture this value into a variable** and, on sign-in fields, filling in the username or password from the environment.
 
-**Scenario:** You create an order and want to verify its details page.
+## Use the value in other steps
 
-1. Record the checkout flow.
-2. Use **Record Local Variable** to capture the displayed `Order ID` → saved as `{{orderId}}`.
-3. In the next step, navigate to `https://yourapp.com/orders/{{orderId}}`.
-4. Add an assertion to verify the order details page loaded for the correct order.
+In the step editor, write the variable as an expression in any text field:
 
----
+```text
+{{!orderId}}
+```
 
-## Important Notes
+A captured variable lasts for the run. To keep it for other tests, add a **Set Environment Variable** step, which writes it to an existing environment variable. See [Variables](/docs/variables).
 
-- Variables captured during recording are **local to the current test case**.
-- Variable names are **case-sensitive** (`orderId` ≠ `OrderId`).
-- If the source element is not found during playback, the variable will be empty and downstream steps that depend on it may fail.
-- Variables can also be passed between test cases using the [Global Variables](../../variables) system.
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Variable name is required" | The name is blank | Enter a name. |
+| "Slice expression cannot be empty..." | The **Slice** field is blank | Enter `*` for the whole text. |
+| A run types `VARIABLE_NOT_FOUND` | The variable does not exist in the environment, or was not captured before this step | Check the spelling, the selected environment, and the step order. |
+| "No variables found" in **Use Variable** | Nothing has been captured and the environment has no variables | Capture a value first, or add environment variables. |
+
+## Related
+
+- [Variables](/docs/variables)
+- [Global variables](/docs/variables/global-variables)
+- [Record and playback](/docs/web-testing/record-test-case/record-playback)
+- [Edit a web test](/docs/web-testing/edit-web-test)

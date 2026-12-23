@@ -1,28 +1,53 @@
-# Installation Guide
+# Install Robonito
 
-This section explains how to download, install, and initialize the **Robonito** desktop application on Windows, macOS, and Linux systems. 
+Robonito is a desktop application for Windows, macOS and Linux; use this page to pick the right installer and learn how updates work.
 
----
+## Choose your installer
 
-## Minimum System Requirements
+| Platform | Architecture | File | Guide |
+| --- | --- | --- | --- |
+| Windows | 64-bit (x64) | `Robonito-Setup-{{version}}.exe` | [Install on Windows](/docs/installation/window) |
+| macOS | Apple Silicon (arm64) | `Robonito-{{version}}-arm64.dmg` | [Install on macOS](/docs/installation/mac) |
+| Linux | 64-bit | `Robonito-{{version}}.AppImage` | [Install on Linux](/docs/installation/linux) |
 
-To ensure stable test execution, your host machine should meet the following baseline hardware guidelines:
+There is no build for Intel-based Macs.
 
-- **Processor:** Dual-core CPU or higher.
-- **Memory (RAM):** 8 GB minimum (16 GB recommended for heavy parallel executions).
-- **Disk Space:** 5 GB of free storage to accommodate application data, browser binaries, and dockerized Appium dependencies.
+## Before you begin
 
----
+- You need an internet connection. Robonito shows **No Internet Access** and pauses the interface while the computer is offline.
+- You need a Robonito account. You can create one from the sign-in screen after you install.
+- Plan extra disk space for test browsers. If you test mobile apps on this computer, plan space for the mobile tooling as well. You download both from inside the app. See [Browsers](/docs/environment-manager/browsers) and [Mobile setup](/docs/environment-manager/mobile-setup).
 
-## Select Your Platform
+## Sign in for the first time
 
-Click your operating system below to access the specific installation steps and binary downloads:
+1. Open Robonito.
+2. If you have no account, select **Create account**. Enter **Name**, **Email**, **Password** (at least 6 characters) and **Confirm password**, then select **Signup**.
+3. Open the verification email and confirm your address. You cannot sign in with a password until the address is verified.
+4. Enter your **Email** and **Password** and select **Login**, or select **Continue with Google** to sign in through your browser.
+5. If this is your first sign-in, name your organization and select **Continue**, then name your workspace and select **Create workspace**.
+6. Select **Go to dashboard**.
 
-### <img src="/assets/platform-icons/windows.png" width="32" height="32" className="not-prose" style={{ display: 'inline-block', margin: '0 8px 4px 0', verticalAlign: 'middle' }} /> [Windows (x64)](./installation/window)
-Compatible with Windows 10, Windows 11, and modern Windows Server architectures.
+The Dashboard opens. The top bar shows your organization, workspace and environment.
 
-### <img src="/assets/platform-icons/macos.png" width="32" height="32" className="not-prose" style={{ display: 'inline-block', margin: '0 8px 4px 0', verticalAlign: 'middle' }} /> [macOS (Apple Silicon)](./installation/mac)
-Built for ARM64 architectures natively (Apple M-Series). *Note: Intel Macs are explicitly unsupported.*
+If your company uses regional sign-in, choose a region under **Identity directory region** and select **Continue with regional sign-in**. This setting selects the identity directory only.
 
-### <img src="/assets/platform-icons/linux.png" width="32" height="32" className="not-prose" style={{ display: 'inline-block', margin: '0 8px 4px 0', verticalAlign: 'middle' }} /> [Linux (AppImage)](./installation/linux)
-Portable AppImage binary compatible with Ubuntu 20.04+ and most modern Debian-based distributions.
+## Update Robonito
+
+Robonito checks for updates shortly after it starts and then every hour. It never downloads or installs an update without your confirmation.
+
+1. When **Update Available** appears, select **Update Now**. To postpone, select **Later**.
+2. In the **Download update?** dialog, select **Download**.
+3. When the download finishes, save your work and select **Restart & Install**.
+4. In the **Restart and install update?** dialog, select **Restart and Install**.
+
+Robonito restarts on the new version.
+
+To check at any time, open the information menu at the bottom of the sidebar and select **Check for Updates**. The same menu shows the installed version.
+
+If a release is mandatory, a **Critical Update Required** screen covers the app. Select **Download Update**, then **Restart & Install Now** to continue working.
+
+## Related
+
+- [Quick tour](/docs/quick-tour)
+- [Core concepts](/docs/core-concepts)
+- [Troubleshooting](/docs/troubleshooting)

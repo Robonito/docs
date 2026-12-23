@@ -1,33 +1,39 @@
-# Web Testing
+# Web testing
 
-Robonito offers a powerful, code-free approach to automating web application testing. By combining an intuitive action recorder, AI-driven assertions, dynamic variables, and scalable execution options, your team can rapidly build resilient and maintainable UI tests.
+Web tests drive a real browser through a user journey and check what appears on the page. Use them to cover sign-in, checkout, forms, and any other flow a person completes in Chrome, Firefox, or Edge.
 
-This section covers everything required to create, configure, execute, and manage your Web (UI) tests within Robonito.
+A web test is an ordered list of steps. You record most steps by using your application in a browser that Robonito opens, then refine them in the step editor. You can run the finished test on your computer or on Robonito's cloud runners.
 
----
+## How a web test is built
 
-## What is Web Testing in Robonito?
+1. **Create** the test case: choose a suite, a browser, a target URL, and a device size. See [Create a web test](/docs/web-testing/create-web-test).
+2. **Record** the journey. Robonito captures clicks, typing, selections, uploads, dialogs, and navigation. See [Recording](/docs/web-testing/recording).
+3. **Assert** the outcomes that matter with the recorder toolbar. See [Manual assertions](/docs/web-testing/assertions/manual).
+4. **Edit** steps to add waits, loops, variables, or data. See [Edit a web test](/docs/web-testing/edit-web-test).
+5. **Execute** the test locally or in the cloud and read the logs. See [Execution flow](/docs/web-testing/execution-flow).
 
-Web Testing in Robonito allows you to automate real-world user interactions seamlessly inside a browser environment. As you navigate your application, Robonito automatically captures your clicks, text inputs, and validations, converting them instantly into structured, repeatable test steps.
+![A web test open in Test Explorer, showing its steps, toolbar, and details panel](/web-testing/web-test-overview.png)
 
-**Implementing web tests helps you:**
-- **Validate UI functionality** from the end-user's perspective.
-- **Detect visual regressions** before they reach production.
-- **Automate repetitive workflows** (e.g., checkout processes, form submissions).
-- **Ensure cross-browser compatibility** seamlessly.
-- **Increase release confidence** with reliable automation infrastructure.
+## Capabilities
 
----
+| Area | What you can do | Learn more |
+| --- | --- | --- |
+| Browsers | Record in Google Chrome, Mozilla Firefox, or Microsoft Edge, and test Chrome extensions in Chrome or Edge | [Create a web test](/docs/web-testing/create-web-test) |
+| Recorder tools | Capture variables, hover actions, one-time passcodes, relative dates, and extra browser windows | [Record and playback](/docs/web-testing/record-test-case/record-playback) |
+| Checks | Text, element, page, CSS, visual, accessibility, and AI-evaluated assertions | [Assertions](/docs/assertions) |
+| Logic | Loops, optional steps, waits, and reused tests | [Control flow](/docs/test-case/control-flow) |
+| Data | Environment variables, generated values, and CSV, XLSX, or JSON files | [Variables](/docs/variables), [Data sources](/docs/data-source) |
+| Signing in | Reuse the recorded session of another test, or a saved login for cloud runs | [Saved logins](/docs/web-testing/saved-logins) |
+| Resilience | Repair a step at run time when its element has changed, then review the repair | [Self-healing locators](/docs/web-testing/self-healing) |
+| Export | Download a suite as a Playwright project | [Generate code](/docs/test-case/code-generation) |
 
-## The Web Testing Workflow
+## Create web tests with AI
 
-Mastering Web Testing in Robonito revolves around three core phases:
+AI Studio can explore an application from a written goal and save the result as test cases. You edit and run those tests in the same way as recorded ones. See [AI Studio](/docs/ai-studio).
 
-1. **[Create a Web Test](./web-testing/create-web-test)**  
-   Initialize a new test case, specify your target URL, and configure your preferred browser and device settings.
+## Related
 
-2. **[Record Your Actions](./web-testing/recording)**  
-   Launch the Robonito recording browser. Perform your actions naturally—Robonito will capture and translate them into modular test steps automatically. 
-
-3. **[Execution & Results](./web-testing/execution-flow)**  
-   Run your tests locally or in the cloud and analyze deep-dive execution reports, logs, and screenshots to maintain application health.
+- [Create a web test](/docs/web-testing/create-web-test)
+- [Recording](/docs/web-testing/recording)
+- [Test cases](/docs/test-case)
+- [Browsers](/docs/environment-manager/browsers)

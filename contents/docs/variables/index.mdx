@@ -1,97 +1,66 @@
 # Variables
 
-Variables allow you to pass dynamic data through your test cases — capturing values from one step and using them in a later step, parameterizing tests with external data, or keeping sensitive configuration out of your test logic.
+Variables replace fixed values in your tests with names that Robonito resolves during the run. Use them to run one test against several environments, keep credentials out of steps, and pass values from one step to another.
 
-Robonito supports four distinct variable systems, each suited for a different purpose.
+## Expression syntax
 
----
+Type an expression in any step field that accepts text. Type `{{` to open a list of suggestions.
 
-## Overview
+| You want | Expression | Example |
+| --- | --- | --- |
+| An environment or captured variable | `{{!name}}` | `{{!baseUrl}}` |
+| Generated test data | `{{$type}}` | `{{$randomEmail}}` |
+| A value from a data file | `{{@source.sheet.column[row]}}` | `{{@users.Sheet1.email[1]}}` |
 
-| Type | Syntax | Scope | Use Case |
-|---|---|---|---|
-| **Local Variable** | `{{variableName}}` | Single test run | Capture a value from one step and use it in the next |
-| **Global / Environment Variable** | Set by name in the Environment Variable step | Workspace-wide per environment | Shared config that changes between staging/production |
-| **Data Source Column** | `{{@FileName.ColumnName}}` | Single test run, per row | Parameterize tests with rows from a CSV, XLSX, or JSON file |
-| **Fake Data Generator** | `{{$type}}` | Single test run | Generate realistic fake data inline (names, emails, UUIDs, addresses) |
+<Note title="Include the prefix" type="warning">
+The character after the braces is required. An expression without `!`, `$`, or `@` is not replaced, and its text is sent as it is.
+</Note>
 
----
+Expressions can be combined with text, for example `{{!baseUrl}}/orders/{{!orderId}}`.
 
-## Local Variables
+## Types of variables
 
-Local variables are created by the **Local Variable** node during a test run. They capture a value from a UI element — such as an order number, an ID returned from a form, or text displayed on screen — and store it under a name you define. That name becomes available to all subsequent steps in the same test run.
+| Type | Where it is set | How long it lasts | Learn more |
+| --- | --- | --- | --- |
+| Environment variable | On the **Environments** page | Until you change it | [Global variables](/docs/variables/global-variables) |
+| Local variable | While recording, or by a step | One run | [Recording variables](/docs/web-testing/recording-variables) |
+| Generated value | Nowhere; it is created when used | One use | [Fake data generation](/docs/variables/fake-data-generation) |
+| Data file value | In an uploaded file | Until you replace the file | [Apply a data source](/docs/data-source/apply-data-source) |
 
-### Creating a Local Variable
+## Set a variable in a step
 
-1. During recording or in the node editor, add a **Local Variable** step.
-2. Target the element whose text you want to capture.
-3. Enter a **Variable Name** (no spaces; use camelCase or underscores).
-4. Optionally add a **Slice Expression** to extract a substring:
-   - `*` — the entire text (default)
-   - `0` — first character only
-   - `1-3` — characters 1 through 3
-   - `1-3,5,8-10` — characters 1–3, 5, and 8–10
+| Step | Use it to |
+| --- | --- |
+| **Set Local Variable** | Store text from an element. This is what **Record Local Variable** records. |
+| **Set a variable** | Store a value you type, a date relative to the day of the run, or generated test data. |
+| **Set Environment Variable** | Copy a local variable into an existing environment variable, permanently. |
 
-### Using a Local Variable
+### Reuse one generated value
 
-Type `{{` in any smart input field and select the variable name from the autocomplete dropdown, or type the full expression manually: `{{orderNumber}}`.
+A generated expression creates a new value each time it is used. To type the same value twice, for example an email address at sign-up and again at sign-in:
 
-Local variables are available to all steps that appear **after** the Local Variable node in execution order.
+1. Add a **Set a variable** step before the first use.
+2. Enter a **Variable name**, such as `newEmail`.
+3. Choose **Generated test data**, then the kind of data.
+4. Use `{{!newEmail}}` in both fields.
 
-![Local Variable node editor showing Variable Name, Slice Expression field, and targeted element](/variables/variables-local-editor.png)
+## Which value is used
 
----
+If the same name exists in more than one place, the closest one wins: first the current loop or reused test, then the test, then the environment. A local variable therefore hides an environment variable with the same name for the rest of the run.
 
-## Global Variables (Environments)
+A variable's value can itself be an expression. Robonito resolves it too.
 
-Global variables — also called Environment Variables — are workspace-level key-value pairs stored inside a named **Environment** (e.g., `Staging`, `Production`). When you execute a test, you select which environment to use, and all global variables from that environment become available.
+## Troubleshooting
 
-➡️ **[Learn more about Global Variables and Environments →](./variables/global-variables)**
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A field receives `VARIABLE_NOT_FOUND` | No variable with that name exists at that point in the run | Check the spelling and the selected environment, and make sure the step that sets it runs first. |
+| A field receives the text of the expression | The prefix is missing | Add `!`, `$`, or `@`. |
+| **Set Environment Variable** fails | One of the two variables does not exist | Capture the local variable earlier, and create the environment variable first. |
 
----
+## Related
 
-## Data Source Variables
-
-Data Source variables let you run the same test case against multiple rows of input data from an external file (CSV, XLSX, or JSON). Reference a column using `{{@FileName.ColumnName}}`.
-
-For example, if you upload a file named `users.csv` with a `email` column:
-
-```
-{{@users.email}}
-```
-
-During execution, Robonito automatically picks a row and substitutes the value.
-
-➡️ **[Learn more about Data Sources →](../data-source)**
-
----
-
-## Fake Data Generation
-
-Robonito includes a built-in fake data generation engine that produces realistic mock data inline on every test run — without needing an external file. Use them in any smart input field with the `{{$type}}` syntax.
-
-➡️ **[View all Fake Data Generation types →](./variables/fake-data-generation)**
-
----
-
-## Choosing the Right Variable
-
-| Situation | Use |
-|---|---|
-| Capturing a value produced by the app (e.g., an order ID) | Local Variable |
-| Storing a base URL or API key that differs per environment | Global Variable |
-| Running the same test with 10 different email addresses | Data Source |
-| Filling a "First Name" field with a realistic fake value | Fake Data Generation (`{{$firstName}}`) |
-| Referencing a captured value in the very next step | Local Variable |
-| Sharing a login token across test cases via Reusable Test | Local Variable (promoted to caller's scope) |
-
----
-
-## Smart Input Fields
-
-All fields that accept variable expressions show a smart input with autocomplete. Type `{{` to open the variable picker:
-
-- `{{name}}` — selects from local variables captured earlier in the test
-- `{{@file.col}}` — selects from uploaded data source columns
-- `{{$type}}` — opens the fake data generator picker
-- `{{!name}}` — used specifically in the **Environment Variable** node to reference a local variable as the source value (see [Global Variables →](./variables/global-variables))
+- [Global variables](/docs/variables/global-variables)
+- [Fake data generation](/docs/variables/fake-data-generation)
+- [Recording variables](/docs/web-testing/recording-variables)
+- [Data sources](/docs/data-source)

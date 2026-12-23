@@ -1,79 +1,76 @@
-# GitHub Integration
+# GitHub
 
-The GitHub Integration connects Robonito directly to your source code repositories. Once linked, you can define **Event Rules** that automatically trigger your test suites whenever specific repository events occur — like a Pull Request being opened or merged.
+Connect GitHub to run Robonito tests on repository events and see the results as check runs.
 
----
+## Before you begin
 
-## 1. Connecting Your GitHub Account
+- You need permission to install a GitHub App on the account or organization that owns the repository.
+- Create the suite and test cases that you want to run.
 
-1. Navigate to **Integrations** in the left sidebar of the Robonito dashboard.
-2. Click the **GitHub** tile and authorize Robonito with your GitHub account.
-3. Select the **repositories** you want to monitor from the list of your available GitHub repos.
-4. Click **Save** to confirm the connection.
+## Connect GitHub
 
-![GitHub integration connection screen with connected repositories listed](/integrations/github/github-repos.png)
+1. In the sidebar, select **Integration**.
+2. On the **GitHub** card, select **Connect**.
+3. Select **Click to Install**. The Robonito GitHub App page opens in your browser.
+4. Install the app and choose the repositories it can access.
+5. Copy the installation ID from the address of the installation page. In `https://github.com/settings/installations/12345678`, the ID is `12345678`.
+6. In Robonito, enter the **Installation ID** and select **Connect**.
 
----
+![GitHub setup form with the install link and the Installation ID field](/integrations/github/connect.png)
 
-## 2. Understanding Event Rules
+The card shows **Configure** and **Event Rules**.
 
-An **Event Rule** defines what happens when a specific GitHub event occurs in a connected repository:
+## Create an event rule
 
-- **Which repository** to watch
-- **Which GitHub events** should trigger the test run
-- **Which test suite and test cases** to execute
+An event rule says which tests run when something happens in a repository.
 
-Robonito supports the following GitHub pull request events:
+1. On the **GitHub** card, select **Event Rules**. The **GitHub Check Runs** page opens.
+2. Select **New Event Rule**.
+3. Fill in the fields and save the rule.
 
-| Event Name | When It Triggers |
-|---|---|
-| `pull_request.opened` | A new Pull Request is opened |
-| `pull_request.reopened` | A previously closed PR is reopened |
-| `pull_request.comment` | A comment is added to a PR |
-| `pull_request.assigned` | A PR is assigned to a reviewer |
-| `pull_request.closed` | A PR is closed or merged |
+| Field | Value |
+| --- | --- |
+| **Repository** | A repository that the GitHub App can access |
+| **Suite** | The suite that holds the tests |
+| **Test Cases** | At least one test case |
+| **Event Names** | At least one event. An event can be used only once per repository |
 
----
+The rule appears in the **Event Rules** table with the status **Connected**. You can edit or delete it there.
 
-## 3. Creating an Event Rule
+### Supported events
 
-From the **GitHub Check Runs** page (accessible from the Integrations section), click the **+ New Event Rule** button.
+| Event | Runs when |
+| --- | --- |
+| `pull_request.opened` | A pull request is opened |
+| `pull_request.reopened` | A pull request is reopened |
+| `pull_request.comment` | Someone comments on a pull request |
+| `pull_request.assigned` | A pull request is assigned |
+| `pull_request.closed` | A pull request is closed |
+| `push.created` | Commits are pushed |
+| `release.published` | A release is published |
+| `workflow_run.completed` | A GitHub Actions workflow finishes |
 
-![GitHub Check Runs page showing the Event Rules table and New Event Rule button](/integrations/github/github-event-rules.png)
+## Review check runs
 
-### Configuration Fields
+1. On the **GitHub Check Runs** page, select a rule in the table.
 
-Fill in all required fields in the Event Rule form:
+A panel lists the check runs of the rule with the event, commit, pull request and number of test cases. Each check run is in progress or completed.
 
-| Field | Description |
-|---|---|
-| **Repository** | Select the GitHub repository this rule applies to |
-| **Suite** | Select the test suite to run when the event fires |
-| **Test Cases** | Select one or more test cases from the suite to include in the run |
-| **Event Names** | Select one or more GitHub events that should trigger this rule |
+## Use a repository in AI Studio
 
-> **Important:** Each repository/event combination can only be used in **one rule**. If you try to assign the same event to the same repository twice, Robonito will show a duplicate validation error.
+Type `/github` in the AI Studio message box and add a repository. The agent uses it as context. See [AI Studio](/docs/ai-studio).
 
-Click **Save** to activate the rule.
+## Troubleshooting
 
----
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A rule shows **No Access** | The GitHub App can no longer access the repository | In GitHub, open the installation and add the repository. |
+| A repository is missing from the list | It is not selected in the installation | Change the repository access of the installation. |
+| "An Event can be assigned to repository only once" | Another rule uses the event for this repository | Edit the existing rule and add the test cases. |
+| Tests do not start | The event does not match, or the rule has the wrong repository | Compare the rule with the supported events. |
 
-## 4. Managing Event Rules
+## Related
 
-All configured rules appear in the **Event Rules** table under the GitHub Check Runs page.
-
-- **Edit:** Click the edit icon on any row to modify the rule's repository, suite, test cases, or events.
-- **Delete:** Click the delete icon to remove the rule permanently.
-
----
-
-## 5. How Check Runs Work
-
-When a matching GitHub event occurs (e.g., a PR is opened in the connected repo):
-
-1. GitHub sends a webhook notification to Robonito.
-2. Robonito identifies the matching Event Rule.
-3. The configured test cases execute in the **cloud**.
-4. Results are reported back as a **GitHub Check Run** directly on the Pull Request — your PR will show `✅ Passed` or `❌ Failed` based on the Robonito test results.
-
-> **Note:** Cloud execution must be enabled on your workspace for GitHub Check Runs to work.
+- [Jenkins](/docs/integrations/jenkins)
+- [CircleCI](/docs/integrations/circleci)
+- [Executions](/docs/executions)

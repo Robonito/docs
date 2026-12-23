@@ -1,42 +1,31 @@
 # Install Robonito on Windows
 
-This guide explains how to install the **Robonito** desktop application on Windows operating systems.
+Install the Robonito desktop application on a 64-bit Windows computer with the setup program.
 
----
+## Before you begin
 
-## Prerequisites
+- Use a 64-bit edition of Windows.
+- If your company manages the computer, check that you are allowed to install applications.
 
-- **Operating System:** Windows 10 or later. **Must be a 64-bit architecture.**
-- **Permissions:** You must have Administrator privileges to install new software on the machine.
+## Download and install
 
----
+1. Download [Robonito for Windows, version {{version}}](https://{{winBucketName}}.s3.{{region}}.amazonaws.com/Robonito-Setup-{{version}}.exe).
+2. Open `Robonito-Setup-{{version}}.exe`.
+3. Follow the setup steps to the end.
+4. Open Robonito from the Start menu.
 
-## 1. Download the Installer
+The sign-in screen opens. Continue with [Sign in for the first time](/docs/installation).
 
-Download the latest Robonito setup executable directly from our secure build server:
+## Troubleshooting
 
-📥 **[Download Robonito for Windows (v{{version}})](https://{{winBucketName}}.s3.{{region}}.amazonaws.com/Robonito-Setup-{{version}}.exe)**
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Windows shows **Windows protected your PC** | Microsoft Defender SmartScreen does not recognize the file yet | Confirm that you downloaded the file from the link on this page. Select **More info**, then **Run anyway**. If your company blocks this, ask your IT team to allow the installer. |
+| Android emulators and device commands start slowly | Windows Defender scans the mobile tooling each time it starts | Robonito can add a Defender exclusion for its mobile tooling folders. This reduces scanning of those folders, so check your company policy first. See [Mobile setup](/docs/environment-manager/mobile-setup). |
+| The app opens but shows **No Internet Access** | The computer is offline or a network rule blocks the app | Check the connection. See [Troubleshooting](/docs/troubleshooting). |
 
----
+## Related
 
-## 2. Execute the Setup Wizard
-
-1. Locate the downloaded `Robonito-Setup-{{version}}.exe` file in your Downloads folder.
-2. Double-click the file to launch the installation wizard.
-
-### Handling Windows SmartScreen Warnings
-When running the installer on a fresh machine, Windows Defender SmartScreen may display a blue warning screen preventing the app from starting.
-
-![Windows SmartScreen Warning](/Windows-Warning.png)
-
-This is a standard Microsoft security prompt for applications downloaded from the web. To proceed:
-1. Click the **More info** text link located below the prompt.
-2. Click the **Run anyway** button that appears.
-
----
-
-## 3. Finalize Installation
-
-Follow the standard setup dialogs to complete the installation. Leaving the destination folder as its default path is highly recommended.
-
-Once installed, launch Robonito from your Start Menu, sign in with your active account credentials, and begin recording your automation workflows.
+- [Install Robonito](/docs/installation)
+- [Browsers](/docs/environment-manager/browsers)
+- [Mobile setup](/docs/environment-manager/mobile-setup)

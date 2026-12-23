@@ -1,55 +1,77 @@
-# Add a testing focus
+# Testing focus
 
-Use this guide to ask AI Studio to add **responsive**, **accessibility**, or **performance** checks to a web run.
+Testing focus adds responsive, accessibility or performance checks to a web run, after the agent has verified the functional flow.
 
-A **testing focus** is a specialist lane you opt into *before* a run. The control appears in the input toolbar for the **Web** platform. Lanes run after the main web run, each producing its own compact result card.
+## Add checks to a run
 
----
+1. Next to the message box, select **Testing focus**. It is available for web runs only.
+2. Turn on the checks you need.
+3. Send your message.
 
-## 1. Open the testing focus
+![Testing focus panel with responsive, accessibility and performance options](/ai-studio/testing-focus/testing-focus-panel.png)
 
-In the chat composer, click the **Testing focus** pill (the target icon). A drawer opens listing the available lanes. The pill shows a count badge once one or more lanes are selected.
+Your selection is remembered for the workspace. With nothing selected, the badge reads **Functional testing only**.
 
----
+| Option | What it checks |
+| --- | --- |
+| **Perform Responsive testing** | Opens the final page of the flow at several screen sizes, takes screenshots and looks for layout issues |
+| **Perform Accessibility testing** | Runs an axe audit on the final page of the flow |
+| **Give me performance insights on the flow I am testing** | Measures Core Web Vitals on the final page and records network activity for the session |
 
-## 2. The lanes
-
-| Lane | What it checks | Output |
-|---|---|---|
-| **Responsive** | The page across multiple device viewports. | Per-viewport progress, screenshots, and a live mirror in the right pane. |
-| **Accessibility** | Automated accessibility conformance. | An accessibility report you can expand into a recordable result. |
-| **Performance** | Core Web Vitals plus network metrics. | A performance verdict; network metrics arrive after the page closes. |
-
----
-
-## 3. Choosing lanes
-
-1. Open the **Testing focus** drawer.
-2. Tick the lane(s) you want. The pill badge shows how many are active.
-3. (**Responsive**) pick device viewports, or leave it empty to run **all workspace devices**.
-4. Write your goal and send as usual.
-
-<Note type="warning" title="Choose before the run">
-Performance reuses a network trace that the browser can only arm *when the page context is created* — so a lane chosen mid-run can't enable it. Opt in before you send.
+<Note title="What the checks cover" type="note">
+Responsive and accessibility checks look at the page where the flow ends, not at every page the agent visited. To check another page, describe a flow that ends there.
 </Note>
 
-<Note type="note" title="Org gate">
-Specialist lanes are available only when your organization has enabled **specialized testing**. If the pill isn't showing, ask your admin to enable it; otherwise accessibility runs by default.
-</Note>
+## Read the results
 
----
+Results appear in the **AI-augmented testing** card, with a status for each check. A check that could not run is shown as blocked, not as passed.
 
-## 4. Reading the result
+### Responsive
 
-Each finished lane appears as a card in the chat:
+The **Responsive Test Results** card lists each screen size with **Passed**, **Failed** or **Error**, the duration and the issues found. Select a screen size to open its screenshots. Issues are outlined on the image and listed beside it.
 
-- **Responsive:** progress per viewport + screenshots, and a results card.
-- **Accessibility:** a compact card that expands to the full report.
-- **Performance:** a Core Web Vitals verdict, with network metrics arriving slightly later (the browser only exposes a full network trace at teardown).
+The check uses the devices set up in the workspace. If there are none, it uses this built-in set:
 
----
+| Device | Viewport |
+| --- | --- |
+| iPhone 14 | 390 × 844 |
+| iPhone 15 Pro Max | 430 × 932 |
+| Pixel 7 | 412 × 915 |
+| Pixel 8 Pro | 448 × 998 |
+| iPad | 820 × 1180 |
+| Desktop | 1920 × 1080 |
+
+You do not choose devices in the Testing focus panel.
+
+### Accessibility
+
+The card shows the number of issues and the number of checks passed. Robonito also saves the audit to the suite as a test case with the category accessibility. An automated audit finds only part of all accessibility problems. For full reports, see [Accessibility](/docs/accessibility).
+
+### Performance
+
+Core Web Vitals appear when the check finishes. Network results appear after the browser closes, because they cover the whole session. They show response times and failed, slow, duplicated or large requests. To test under load, see [Performance](/docs/performance).
+
+## Run accessibility checks by default
+
+An administrator can turn on specialist testing for the organization. Runs with no testing focus selected then include the accessibility check.
+
+1. Open the organization's profile settings.
+2. In the AI Studio section, turn on **Enable AI-augmented specialist testing (beta)**.
+3. Select **Save changes**.
+
+The setting is off by default, and you need permission to edit the organization. You can use Testing focus without it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No **Testing focus** control | The API platform is selected | Select Web |
+| No check results | The functional flow was not verified, so the checks did not start | Fix or narrow the flow, then run it again |
+| Network results say they are measuring | The browser is still open | Wait for the run to end |
+| Network results say they were not recorded | No network trace is available for the session | Run the flow again |
 
 ## Related
 
-- Pick a **mode** first (Default / Plan / Explore) — [Choose an agent mode](/docs/ai-studio/agent-modes).
-- What lanes mean — [Concepts → Testing focus](/docs/ai-studio/concepts#testing-focus-specialist-lanes).
+- [Accessibility](/docs/accessibility)
+- [Performance](/docs/performance)
+- [Organization](/docs/organization)

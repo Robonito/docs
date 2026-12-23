@@ -1,0 +1,72 @@
+# Run History and Findings
+
+Run history keeps finished load tests so that you can reopen and compare them, and findings explain what each run showed; use them to spot regressions and decide what to test next.
+
+## Open an earlier run
+
+1. In **Performance**, click **Recent runs**.
+2. Find the run. Each entry shows the time, the verdict, the test cases, the load, the duration and environment, and the P95, error rate and requests per second.
+3. Click **Open**.
+
+The run opens in the results view with its findings and comparison. The history belongs to the workspace, so you also see runs from your teammates. You cannot open another run while a test is running.
+
+The history does not keep the sample requests and responses of failures. Review or [save the report](/docs/performance/monitor#save-the-report) before you leave a run if you need them.
+
+## Read the findings
+
+**Findings** starts with where the limit was:
+
+| Headline | Meaning |
+|---|---|
+| **Limited by the system under test** | It slowed down or missed a target under this load. |
+| **Limited by the load generator: the system's limit wasn't reached** | Your computer could not send the planned load. |
+| **No limit reached** | The system met its targets without slowing down. |
+| **The run does not show where its limit lies** | Read the individual findings for what the run does show. |
+
+Findings are grouped into **Problems**, **Warnings** and **Notes**. Each one shows the figures behind it. They cover missed targets, the load where latency started to climb, slow endpoints, groups of errors, status codes, a cold start, setup and cleanup failures, and the load generator.
+
+| Finding | Shown when |
+|---|---|
+| Slow endpoint or scenario | Its P95 is at least twice the middle value of the others, and at least 100 ms slower. |
+| Endpoint or scenario errors | More than 1% of requests fail (warning), or more than 5% (problem). |
+| Slowdown under load | P95 grows to at least 1.5 times the lightest load's and by at least 100 ms, or errors rise by at least 1 percentage point. |
+
+A run with fewer than 100 measured requests is too small to judge its percentiles.
+
+## Explain a run and plan the next one
+
+1. Click **Explain this run** for a written summary. This needs an AI model. Sentences that cite figures the run did not measure are left out.
+2. Review **Next steps**, which suggests tests such as a run at half the load, a longer soak or a search for the limit.
+3. Click **Plan this** on a step. The [performance assistant](/docs/performance/assistant) opens with the plan for you to review.
+
+## Compare runs
+
+Each finished run is compared with the baseline of the same test cases. With no baseline, it is compared with the latest earlier run.
+
+To choose the reference, open the run you trust and click **Set as baseline**. Later runs of the same test cases are compared with it. Click **Clear baseline** to go back to comparing with the previous run.
+
+| Result | Meaning |
+|---|---|
+| **Regression** | Same setup, and at least one figure is worse. |
+| **Improvement** | Same setup, and at least one figure is better. |
+| **No change** | No figure moved more than normal variation. |
+| **Set up differently** | The settings differ, so a change may come from the setup. |
+| **Ran differently** | The test steps, specification or engine differ. |
+| **Not comparable** | The runs cannot be compared, for example because the test cases differ. |
+
+The table shows each figure in both runs and marks it **Better**, **Worse** or **Within noise**. A latency change counts only when it is at least 1.2 times and at least 50 ms.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **No runs kept yet** | No load test has finished in this workspace. | Run a test to its end. |
+| **No AI model available** | No model is set up for **Explain this run**. | [Configure a model](/docs/ai-studio/provider-models). The findings do not need one. |
+| **This run is not in the run history, so it cannot be compared.** | The run was not kept. | Run the test again. |
+| Every comparison says **Set up differently** | The load or criteria change between runs. | Save the setup as a [preset](/docs/performance/assistant#save-and-reuse-a-setup) and run it unchanged. |
+
+## Related
+
+- [Performance monitor](/docs/performance/monitor)
+- [Performance assistant](/docs/performance/assistant)
+- [Capacity search](/docs/performance/capacity-search)

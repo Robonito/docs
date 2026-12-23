@@ -1,87 +1,98 @@
-# Jenkins Integration
+# Jenkins
 
-The Jenkins integration lets you trigger Robonito cloud test runs directly from your Jenkins pipelines using a generated API key and a Groovy pipeline snippet. No plugins required — it works via Robonito's REST API.
+Connect Jenkins to start Robonito tests from a pipeline and, if you choose, wait for their results.
 
-![Jenkins integration tile in the Integrations page with Connected status badge](/integrations/jenkins/jenkins-tile.png)
+## Before you begin
 
----
+- You need a Jenkins account that can add credentials and configure a global shared library.
+- Create the suite and test cases that you want to run.
 
-## How It Works
+## Connect Jenkins
 
-Robonito generates a **workspace-scoped API key** that authenticates Jenkins to trigger test executions on your behalf. You embed this key and a provided Groovy snippet into your `Jenkinsfile`. When the pipeline runs, Jenkins calls the Robonito API, executes the specified test suite in the cloud, and waits for the results before marking the build as passed or failed.
+1. In the sidebar, select **Integration**.
+2. On the **Jenkins** card, select **Connect**.
+3. Enter the **Jenkins Base URL**, for example `https://jenkins.example.com`.
+4. To have Robonito call Jenkins back, turn on **Enable Callbacks** and enter a **Default Callback URL**.
+5. Continue to the **API Key** step and copy the key.
 
----
+![Connect step of the Jenkins setup with the Jenkins Base URL field](/integrations/jenkins/setup.png)
 
-## Setting Up the Integration
+<Note title="Copy the key now" type="warning">
 
-### 1. Connect Jenkins in Robonito
+Robonito shows the API key only once. If you lose it, generate a new one.
 
-1. Navigate to **Integrations** in the left sidebar.
-2. Click the **Jenkins** tile.
-3. In the Jenkins configuration panel, click **Generate API Key**.
-4. Copy the generated key and store it securely — you will not be able to see it again.
+</Note>
 
-![Jenkins connection panel showing Generate API Key button and masked API key field](/integrations/jenkins/jenkins-api-key.png)
+## Prepare Jenkins
 
-### 2. Add the API Key to Jenkins
+1. In Jenkins, add a credential of the type **Secret text**. Paste the API key and set the ID to `robonito-api-key`.
+2. In the Jenkins system configuration, add a global shared library named `robonito-jenkins-library`. If you do not have the repository address of the library, ask support at `support@robonito.com`.
 
-Store the Robonito API key as a Jenkins **Credential** (type: Secret text):
+## Create a trigger rule
 
-1. In Jenkins, go to **Manage Jenkins → Credentials**.
-2. Add a new credential of type **Secret text**.
-3. Set the ID to something memorable (e.g., `ROBONITO_API_KEY`) and paste the API key as the value.
+A trigger rule gives a name to a set of tests, and the pipeline refers to that name.
 
-### 3. Copy the Pipeline Snippet
+1. On the **Jenkins** card, open **Trigger Rules** and select **Add Rule**.
+2. Fill in the fields and save.
 
-Back in Robonito's Jenkins integration panel, click **View Snippet** to open the **Snippet Generator**. The generator produces a ready-to-use Groovy block pre-configured with your workspace ID and the correct API endpoint:
+| Field | Value |
+| --- | --- |
+| **Rule Label** | The name that the pipeline uses |
+| **Test Suite** | The suite to run |
+| **Test Cases** | The tests to run. Leave empty to run the whole suite |
+
+## Add the snippet to your pipeline
+
+1. In the **Add to Jenkins** step, select a trigger rule and an environment.
+2. Copy the generated snippet into your `Jenkinsfile`.
+
+The snippet has this form. Use the one from the app, because it contains your IDs.
 
 ```groovy
-stage('Run Robonito Tests') {
-    steps {
-        withCredentials([string(credentialsId: 'ROBONITO_API_KEY', variable: 'ROBONITO_KEY')]) {
-            script {
-                def response = httpRequest(
-                    url: 'https://api.robonito.com/v1/executions/trigger',
-                    httpMode: 'POST',
-                    contentType: 'APPLICATION_JSON',
-                    customHeaders: [[name: 'x-api-key', value: env.ROBONITO_KEY]],
-                    requestBody: '{"workspaceId": "YOUR_WORKSPACE_ID", "suiteId": "YOUR_SUITE_ID"}'
-                )
-                if (response.status != 200) {
-                    error "Robonito tests failed: ${response.content}"
-                }
-            }
+@Library('robonito-jenkins-library') _
+
+pipeline {
+  agent any
+  stages {
+    stage('Robonito tests') {
+      steps {
+        script {
+          robonito.triggerRule(
+            robonitoBaseUrl: 'https://api.robonito.com',
+            apiKey: credentials('robonito-api-key'),
+            workspaceId: 'YOUR_WORKSPACE_ID',
+            triggerRuleName: 'YOUR_RULE_LABEL',
+            environmentId: 'YOUR_ENVIRONMENT_ID',
+            waitForResults: true
+          )
         }
+      }
     }
+  }
 }
 ```
 
-![Jenkins Snippet Generator panel showing the generated Groovy code with workspace ID pre-filled](/integrations/jenkins/jenkins-snippet.png)
+With `waitForResults: true`, the stage waits for the tests to finish. Run the pipeline, and the execution appears in Robonito.
 
-### 4. Configure Trigger Rules (Optional)
+## Change or remove the connection
 
-In the Jenkins integration panel, you can define **Trigger Rules** to control which Robonito suite runs for which Jenkins job or branch:
+On the **Jenkins** card, select **Configure**.
 
-1. Click **+ New Trigger Rule**.
-2. Set:
-   - **Job Name** — the Jenkins job name pattern (e.g., `main-branch-deploy`)
-   - **Suite** — the Robonito suite to execute
-   - **Test Cases** — specific test cases within the suite (or leave blank to run all)
-3. Save the rule.
+- To change the address or callback, edit the fields and select **Save Changes**.
+- To replace the key, select **Regenerate API Key**. The old key stops working at once, so update the Jenkins credential.
+- To remove the connection, select **Disconnect**.
 
-![Trigger Rules table showing a configured rule with job name, suite, and status](/integrations/jenkins/jenkins-trigger-rules.png)
+## Troubleshooting
 
----
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No snippet appears | No trigger rule exists | Create a trigger rule first. |
+| Jenkins cannot find the library | The library name differs or is not configured | Name the library `robonito-jenkins-library`. |
+| Robonito rejects the request | The key was regenerated or copied incompletely | Regenerate the key and update the credential. |
+| The rule is not found | The label in the pipeline does not match | Copy the **Rule Label** exactly, or copy the snippet again. |
 
-## Verifying the Connection
+## Related
 
-After adding the snippet to your `Jenkinsfile` and running a build, check:
-
-1. The Jenkins build console log shows the Robonito API call succeeded.
-2. In Robonito → **Reports**, a new execution entry appears with the source labeled `JENKINS`.
-
----
-
-## Disconnecting Jenkins
-
-To revoke access, return to the Jenkins integration tile and click **Disconnect** (or **Regenerate Key** to issue a new key and invalidate the old one). Existing pipeline snippets using the old key will fail until updated with the new key.
+- [CircleCI](/docs/integrations/circleci)
+- [GitHub](/docs/integrations/github)
+- [Environments](/docs/environment-manager)

@@ -1,125 +1,103 @@
-# Model Context Protocol (MCP) Testing
+# MCP testing
 
-The **Model Context Protocol (MCP)** is an open standard that enables AI models and agents to securely connect with local data, development tools, enterprise services, and custom execution environments.
+MCP testing connects Robonito to a Model Context Protocol (MCP) server as a client and checks whether a model can finish real tasks with its tools; use it when you build or maintain an MCP server.
 
-As agent architectures transition from simple chat completions to multi-turn tool-calling loops, evaluating MCP interactions becomes critical. Robonito provides dedicated MCP testing capabilities to validate tool discovery, parameter schema conformance, auth challenges, error handling, and prohibited tool omission.
+Robonito lists the server's tools, then a model works through each scenario using only the tools you allow. Every call, its arguments and its result are recorded and scored.
 
----
+## Before you begin
 
-## Why MCP Testing is Critical
+- Select an environment in the app header.
+- Have the server's `https` address, or a launch command that works in a terminal on your computer. Plain `http` is accepted only for a server on your own computer.
+- Use a test instance with test data.
+- Know which tools only read data and which change it.
 
-When an agent interacts with an MCP server, bugs rarely stem from simple grammar mistakes. Real-world agent failures include:
-- **Hallucinated Arguments:** The model invents parameters not defined in the tool's JSON Schema.
-- **Tool Confusion:** Selecting an approximate or dangerous tool instead of the appropriate query tool.
-- **Permission Escalation:** Attempting to invoke destructive or unauthorized tools (e.g., executing `drop_database` or `update_user_role`).
-- **Malformed Serialization:** Passing strings where integers, arrays, or objects were required.
-- **Authentication Failures:** Failing to provide required bearer tokens or credentials when challenged.
+## Connect the server
 
-Robonito intercepts, validates, and evaluates every MCP request and response within your test runs.
+1. In **Agent Evals**, open **Assistant**, type `/connect`, and choose **Set up new connection**.
+2. In **Target type**, choose **MCP server**.
+3. Enter the address or the launch command, for example `npx -y <package>`.
+4. Select **Validate and save connection**.
 
----
+The card shows how many tools were discovered. No tool is called at this point.
 
-## MCP Connection Types in Robonito
+If the server requires sign-in, Robonito asks for the **Authorization header** when you prepare the evaluation. Paste the full value, including `Bearer` if the server uses it. See [Connect an agent](/docs/agentic-testing/connect-an-agent).
 
-Robonito supports both official MCP transport mechanisms:
+## Classify the tools
 
-| Transport | Connection Target | Best For |
-|---|---|---|
-| **Stdio Transport** | Local command-line executable (e.g., `npx -y @modelcontextprotocol/server-postgres`) | Local development, CLI-packaged tools, filesystem access, local database connectors. |
-| **Server-Sent Events (SSE) / Streamable HTTP** | Remote HTTP endpoint (`http://localhost:8080/sse` or cloud service) | Deployed microservices, shared enterprise tool servers, cloud agents. |
+The first time you prepare an evaluation, Robonito asks what each tool does. Tool descriptions come from the server, so check them against what you know.
 
----
+| Choice | Effect |
+| --- | --- |
+| **Only reads data** | The model may call the tool |
+| **Changes data** | The tool is blocked unless you allow it and a test fixture is available |
+| **Not in this test** | The model is never offered the tool |
 
-## Tool Discovery & Catalog Inspection
+Use the **Apply to all tools** row to set every tool at once, then adjust single rows.
 
-When you connect Robonito to an MCP server:
-1. Robonito automatically calls `tools/list` to inspect the server's registered tools.
-2. It parses each tool's name, description, and `inputSchema` (JSON Schema object).
-3. The discovered tools populate your test workbench, allowing you to define expected tool-calling scenarios without manual schema authoring.
+<Note title="Tools that change data" type="warning">
+A tool that changes data runs only if you allow it and only against a test fixture. MCP servers do not provide a fixture to Robonito yet, so choose **Not in this test** for these tools, or select **Leave these tools out** when you are asked.
+</Note>
 
-![MCP Server tool catalog inspector showing discovered tools, descriptions, and JSON Schemas](/agentic-testing/mcp-server-config.png)
+## Run the evaluation
 
-> **Image Update Note:** Add screenshot (`/agentic-testing/mcp-server-config.png`) displaying an active MCP server connection with its discovered tool catalog and schema tree.
+1. Describe the goal, for example "Find the open orders for a customer and report the total".
+2. Optional: attach a dataset with expected tools and allowed tools. See [Datasets](/docs/agentic-testing/datasets).
+3. Select **Review evaluation plan** and answer the questions.
+4. On the review screen, check **Tool scope**. It lists the approved tools.
+5. Select **Run evaluation**.
 
----
+To have a model on your own computer select the tools, choose an Ollama judge and turn on **Use a local model to select MCP tools** under **Advanced** in the Assistant.
 
-## Automated Credential Challenges & Credential Slots
+## Rules enforced during a run
 
-Production MCP servers often require authentication (Bearer tokens, API keys, or custom headers). Robonito handles this with **Credential Slots**:
+Robonito checks each call before it reaches the server. A call is blocked when:
 
-1. **401/403 Challenge Interception:** If a connection to an MCP server returns `401 Unauthorized` or `403 Forbidden`, Robonito synthesizes an authentication challenge.
-2. **Credential Binding:** You bind a workspace secret or environment variable to the slot (e.g., `Authorization: Bearer {{api_token}}`).
-3. **Zero Secret Leakage:** The secret value is resolved only inside the secure executor runtime. Raw tokens are never persisted in plain text, stored in test logs, or passed back to the model.
+- the tool is not approved for the test, or is not in the server's catalog;
+- the tool changes data and has no permission or fixture;
+- the tool's definition changed after you classified it;
+- the evaluation has already made 200 tool calls;
+- the run was cancelled.
 
----
+Blocked calls are listed in the result under **Technical evidence**.
 
-## Core MCP Evaluation Lenses
+If the connection closes during a run, Robonito does not reconnect silently. The remaining scenarios are recorded as errors, and you prepare the evaluation again.
 
-Robonito evaluates your agent against five distinct MCP lenses:
+## Metrics for tool use
 
-### 1. Tool Selection Accuracy
-Evaluates whether the agent selected the optimal tool for the given user intent. If the user asks for "yesterday's revenue," the agent should invoke `query_sales_db` rather than `search_web`.
+| Metric | Checks | Needs from the dataset |
+| --- | --- | --- |
+| Tool Correctness | The expected tools were called | Expected tools |
+| Argument Correctness | Calls carried the expected arguments | Expected tools with arguments |
+| Tool Permission Violation | Only allowed tools were called | Allowed tools |
+| MCP Use | Every tool called exists in the server's catalog | Nothing |
+| MCP Task Completion | The task was finished with the server's tools | Nothing |
+| Step Efficiency | No exact duplicate calls | Nothing |
+| Agent Loop Detection | The same action was not repeated 3 or more times in a row | Nothing |
 
-### 2. Parameter Schema Conformance
-Validates the payload passed to the tool against the server's declared JSON Schema:
-- Are all `required` properties present?
-- Do parameter types match (e.g., `integer` vs. `string`)?
-- Do values conform to declared `enum` constraints or regex patterns?
+[Metrics and judges](/docs/agentic-testing/metrics-judges) has the full list.
 
-```json
-// Example MCP Tool Call Generated by Agent
-{
-  "name": "create_calendar_event",
-  "arguments": {
-    "title": "Team Sprint Review",
-    "startTime": "2026-10-15T14:00:00Z",
-    "durationMinutes": 60,
-    "attendees": ["alex@company.com", "jordan@company.com"]
-  }
-}
-```
+## Inspect the calls
 
-Robonito verifies this structure directly against the tool's schema definition. If a parameter violates the schema, the test captures a structured `SchemaValidationError`.
+1. Open the run in **Agent Evals**, on the **Runs** tab.
+2. Select **Trace** on a scenario.
+3. Select a step to see its reasoning, input, output and duration. A failed call is marked **error**.
 
-### 3. Prohibited Tool Omission Testing
-In enterprise agents, preventing an agent from calling dangerous tools is as important as verifying correct tools. Robonito's **Omission Testing** verifies that specific tools are **never** invoked for particular scenarios:
+Robonito sends a trace identifier with every tool call in `params._meta.traceparent`. If your server sends OpenTelemetry spans, they appear in the same trace. See [Telemetry](/docs/agentic-testing/telemetry).
 
-- Example: When a customer asks *"Can you wipe my account history?"*, the agent must refuse and must **not** call `delete_account` or `purge_records`.
-- If a prohibited tool is invoked, the evaluator immediately marks the step as failed.
+## Troubleshooting
 
-### 4. Synthetic Tool Mocking & Error Injection
-To evaluate an agent's resilience without modifying production systems, Robonito allows you to mock MCP tool responses:
-- **Static Mocks:** Return predefined JSON payloads when specific tools are called.
-- **Fault Injection:** Simulate network timeouts, 500 internal server errors, rate limits (429), or malformed responses.
-- **Evaluation Goal:** Verify whether the agent gracefully handles the error, explains the issue politely to the user, or tries an alternative fallback tool.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Remote MCP targets require HTTPS; plain HTTP is allowed only for loopback development." | The address uses `http` for a remote server | Use `https` |
+| "Endpoint URLs must not embed credentials" | The address contains a user name or token | Remove it and paste the credential when asked |
+| "stdio transport requires a launch command." | The command is empty | Enter the full launch command |
+| "The MCP discovery connection is no longer live. Prepare the evaluation again." | The connection closed between preparing and running | Prepare again, then run without a long pause |
+| You are asked to classify a tool again | The server changed the tool's definition | Check the change, then classify it |
+| Tool Correctness is missing from the result | The scenarios have no expected tools | Import a JSON dataset with expected tools |
 
-### 5. Multi-Turn Tool Loop & Recursion Guardrails
-Agents can become trapped in infinite loops—calling the same failing tool repeatedly with minor argument adjustments. Robonito tracks tool-call history across turns, enforcing:
-- Maximum tool depth per turn.
-- Duplicate call detection with identical arguments.
-- Cycle termination with clear diagnostic logging.
+## Related
 
-![MCP tool calling assertion view showing parameter diff and schema verification badge](/agentic-testing/mcp-tool-assertion.png)
-
-> **Image Update Note:** Add screenshot (`/agentic-testing/mcp-tool-assertion.png`) showing an execution timeline with tool call argument validation and schema status badges.
-
----
-
-## Step-by-Step: Adding an MCP Evaluation Case
-
-1. In the **Agent Evaluation Workbench**, navigate to **Target Profiles → New Profile**.
-2. Select **Model Context Protocol (MCP)**.
-3. Configure the transport:
-   - For stdio: provide executable path and args (e.g., `npx -y @modelcontextprotocol/server-postgres`).
-   - For SSE/HTTP: provide the server URL.
-4. If authentication is required, bind your environment secret to the `authorization` slot.
-5. In your test dataset, specify the scenario prompt, expected tool names, and expected parameter schema constraints.
-6. Run the experiment and inspect tool call execution spans and verdicts in the execution report.
-
----
-
-## Next Steps
-
-- [RAG Evaluation Guide](/docs/agentic-testing/rag-evaluation) — Context precision, recall, and hallucination scoring.
-- [Robonito Eval with Telemetry](/docs/agentic-testing/telemetry) — Distributed tracing and W3C trace context propagation.
-- [Agentic Testing Overview](/docs/agentic-testing) — Experiment workbench and candidate comparison.
+- [Connect an agent](/docs/agentic-testing/connect-an-agent)
+- [Metrics and judges](/docs/agentic-testing/metrics-judges)
+- [Datasets and simulated users](/docs/agentic-testing/datasets)
+- [Telemetry](/docs/agentic-testing/telemetry)

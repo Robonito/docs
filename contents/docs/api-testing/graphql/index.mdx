@@ -1,0 +1,86 @@
+# GraphQL
+
+Test GraphQL queries and mutations as HTTP requests with schema-aware editing, generate operations from the schema, and import a whole schema as a set of tests.
+
+## Before you begin
+
+- [Create an API test](/docs/api-testing/create-api-testcase) and add an HTTP request with the URL of your GraphQL endpoint.
+- Select an environment. Introspection needs one, because it uses the environment's variables.
+
+## Write a GraphQL request
+
+1. Open **Body** and set **Body Type** to **GraphQL**.
+2. Enter the operation in **Query**. **Prettify** formats it.
+3. If the document has more than one operation, choose the **Operation** to run.
+4. Enter the **Variables** as JSON. Use Robonito variables as values, for example `"id": "{{!orderId}}"`.
+5. Select **Send**.
+
+Pass values through GraphQL variables such as `$id`, rather than putting `{{!orderId}}` inside the query text. The query then stays valid against the schema.
+
+Changing the body type away from GraphQL discards the operation, so Robonito asks you to confirm.
+
+## Load the schema
+
+A schema is optional. You need one to generate operations from it.
+
+1. In **Schema**, pick a schema that was already captured, or select **Introspect now**.
+2. Wait for the schema to load. The list shows the date it was captured.
+
+**Introspect now** sends an introspection query to the request's URL with the request's own authentication and headers. If the server has introspection turned off, [import the schema from an SDL file](#import-a-schema-as-tests) instead.
+
+## Generate an operation
+
+1. Select **Generate operation…**.
+2. Choose **Query** or **Mutation (writes data)**.
+3. Choose the **Field**.
+4. Set the **Depth**: how many levels of objects below the field to select. The default is 2 and the maximum is 5.
+5. Confirm.
+
+The operation and its variables appear in the editor. Fill in the variable values before you send it.
+
+## Check for GraphQL errors
+
+A GraphQL server can return errors with status `200`. The response pane shows a notice such as "GraphQL returned 2 errors, with partial data".
+
+To make the test check this:
+
+1. Open **Assertions** and select **Add Assertion**.
+2. Choose **GraphQL errors**.
+3. Set the operator to `is empty` to require no errors.
+
+To test an expected error, use another operator and fill in **Field inside each error**, for example `extensions.code`. See [Assertions](/docs/api-testing/assertions).
+
+## Import a schema as tests
+
+1. In the suite list, open the import menu and select **Import from a GraphQL schema**.
+2. Choose the **Suite** and the environment.
+3. Enter the **Endpoint URL**.
+4. Pick a schema, introspect the endpoint, or select **Upload SDL file**. Accepted files are `.graphql`, `.graphqls`, `.gql`, `.sdl` and `.json` (a saved introspection result).
+5. Select the fields to test. Queries are selected for you. Mutations are not, because they write data.
+6. Set the **Depth**, then select **Import**.
+
+![Import GraphQL schema drawer with the suite, environment, endpoint and depth fields](/api-testing/graphql/import-graphql-schema.png)
+
+Each selected field becomes a test case in the suite. Subscription fields are not imported.
+
+## Test subscriptions
+
+A subscription is not a single request and response. Use one of these:
+
+- For a server that streams subscription results over HTTP, set the request to read a stream. See [Read a streamed response](/docs/api-testing/configure-api-endpoint#read-a-streamed-response).
+- For a server that uses WebSocket, add a **Connect** step with the protocol **GraphQL over WebSocket**. See [Messaging](/docs/api-testing/messaging).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Introspect now** is unavailable | No environment or no URL | Select an environment and enter the URL |
+| Introspection fails with `401` or `403` | The request has no valid credentials | Set **Authorization** on the request, then try again |
+| Introspection fails although queries work | The server has introspection turned off | Upload an SDL file |
+| The step fails with **GraphQL errors** | The response has an `errors` list that the assertion does not allow | Read the errors in the response, then correct the query, its variables or the assertion |
+
+## Related
+
+- [Assertions](/docs/api-testing/assertions)
+- [Messaging](/docs/api-testing/messaging)
+- [API drift](/docs/api-testing/api-drift)

@@ -1,81 +1,65 @@
-# Configure a Test Case for Data Source
+# Configure a test case for data-driven runs
 
-Once you have [uploaded a data source →](./upload-data-source) and [applied column references to your test steps →](./apply-data-source), you need to configure how the test case uses the data. This page explains execution behavior, configuration options, and best practices.
+A data-driven test repeats the same steps for each row of a file. Set one up with an **Iteration** loop and a row range, so that a single run covers all your inputs.
 
----
+## Before you begin
 
-## How Robonito Selects Rows
+- Upload a data source and note the number of rows. See [Upload a data source](/docs/data-source/upload-data-source).
+- Record the steps for one set of inputs, and check that they pass.
 
-By default, Robonito selects a **random row** from the data source each time the test runs. This means:
+## Repeat the steps for each row
 
-- Each individual test execution uses one row.
-- You cannot predict which row will be selected for a given run.
-- Over multiple runs, different rows will be used.
+This example uses `users.csv` with four rows and the columns `email`, `password`, and `expected_message`.
 
-This is intentional — it catches bugs that only appear with specific data values, rather than always testing the same row.
+1. Open the test case. Point to the step before the first step to repeat and select **+**, then **Add manually**.
+2. Set **Event Type** to **Loop Start** and **Loop Condition Type** to **Iteration**.
+3. Set **Initial Value Expression** to `1` and **Final Value Expression** to `4`.
+4. Select **Create**. A **Loop End** step is added.
+5. Drag the steps to repeat between **Loop Start** and **Loop End**.
+6. Edit the steps to use the row range:
 
-> **Note:** Sequential or ordered row execution (running the test once per row) is not currently supported automatically. To test all rows, create a schedule that runs the test case multiple times, or add multiple instances of the test case to a suite.
+| Step | Value |
+| --- | --- |
+| Email **Input** | `{{@users..email[1-4]}}` |
+| Password **Input** | `{{@users..password[1-4]}}` |
+| Message **Assert** | `{{@users..expected_message[1-4]}}` |
 
----
+7. Execute the test.
 
-## Running a Test Case with a Data Source
+The first pass uses row 1, the second uses row 2, and so on. Within one pass, all expressions use the same row.
 
-When you execute a test case that contains `{{@FileName.ColumnName}}` references, Robonito:
+## Reset between rows
 
-1. Detects that the test case uses a data source.
-2. Loads the uploaded file.
-3. Randomly picks one row.
-4. Substitutes `{{@FileName.ColumnName}}` expressions with the row's values.
-5. Runs the test with those substituted values.
-6. Reports which row was used in the execution report.
+Every pass starts where the last one ended. Make the first repeated step return the application to its starting point, for example a **Navigate** step to the sign-in page. If a pass signs a user in, end it by signing out.
 
-> **Screenshot placeholder:** *[Screenshot of the execution report for a data-source-powered test, showing the row values that were used in that run]*
+## Match the loop to the range
 
----
+| Loop | Range | Result |
+| --- | --- | --- |
+| 1 to 4 | `[1-4]` | Uses rows 1 to 4 in order |
+| 3 to 6 | `[3-6]` | Uses rows 3 to 6 in order |
+| 1 to 10 | `[1-4]` | Fails to match your data after row 4. Use the same limits in both places. |
 
-## Execution Report — What You'll See
+Update both the loop and the ranges when you add rows to the file.
 
-In the execution detail view, each step that used a data source reference shows:
+## When a row fails
 
-- The substituted value (e.g., `email → test_user_3@example.com`)
-- Which column the value came from
-- Which row number was selected
+By default the run stops at the first failed step, and later rows are not tested. To test every row, turn on **Skip failures** in the details panel. The test is still marked failed if any step failed.
 
-This makes failures traceable — you can see exactly which input data caused the test to fail.
+## API tests
 
----
+API tests read data rows differently, and rows are read only by runs on your computer. See [Test data for API tests](/docs/api-testing/test-data).
 
-## When the Data Source Changes
+## Troubleshooting
 
-If you modify a data source file after binding it to a test case:
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Values come from random rows | The step is outside the loop | Move it between **Loop Start** and **Loop End**. |
+| "Out of bounds: The data source has only ..." appears in a field | The range is larger than the file | Set the range and the loop to the number of rows. |
+| The second pass cannot find the first field | The page was not reset | Start the loop with a **Navigate** step. |
 
-- **Adding rows** — new rows immediately become eligible for random selection on future runs.
-- **Removing columns** — any test steps referencing a removed column will fail at runtime with an "expression not found" error. Update the test steps to remove or replace the broken references before running.
-- **Renaming columns** — same as removing a column. The reference `{{@file.oldColumnName}}` will fail until updated to `{{@file.newColumnName}}`.
-- **Replacing the file** — uploading a new file with the same name replaces the data. If column names change, update all test steps referencing the old columns.
+## Related
 
----
-
-## Multi-Run Coverage Strategy
-
-To cover all rows in a data source:
-
-**Option A — Suite with duplicate test cases**
-Add the same test case to a suite multiple times (once per row you want to cover). Each execution instance picks a different random row. Not guaranteed to cover all rows, but increases coverage with each run.
-
-**Option B — Scheduled repetition**
-Configure a schedule to run the test case daily. Over time, the random selection covers more rows.
-
-**Option C — Explicit per-row test cases**
-Create one test case per data row, each with hardcoded values instead of data source references. More maintenance, but guaranteed coverage.
-
----
-
-## Common Errors
-
-| Error | Cause | Fix |
-|---|---|---|
-| `Column not found: {{@file.col}}` | The column name has been renamed or deleted | Update the data source reference in the step |
-| `Data source not found: {{@file}}` | The file was deleted from data sources | Re-upload the file with the same name |
-| `Data source is empty` | The file has zero data rows | Add at least one row to the file |
-| Step value is blank | The referenced column exists but the selected row has an empty cell | Ensure all data rows have values in referenced columns |
+- [Apply a data source](/docs/data-source/apply-data-source)
+- [Control flow](/docs/test-case/control-flow)
+- [Execution flow](/docs/web-testing/execution-flow)

@@ -1,115 +1,59 @@
-# Execution Reports
+# Reports
 
-The **Reports** dashboard is your centralized view of every test execution across your workspace. It tracks pass/fail trends, surfaces recent failures with root-cause details, and provides deep-dive logs for individual test runs — across web, API, and mobile tests.
+Reports collect the results of your test executions in one place; use them to review a run, find risky or flaky tests, and decide whether a release is ready.
 
-![Execution Reports Dashboard](/test-case/execution-reports.png)
+## Open reports
 
----
+1. Click **Reports** in the sidebar.
+2. Set the shared filters at the top.
+3. Select a tab.
 
-## The Execution Trend Graph
+![Reports page with its tabs and shared filters](/reports/reports.png)
 
-The trend chart at the top of the Reports page visualizes test runs over hours, days, or weeks. Executions are broken down by source:
-
-- **GitHub Check Runs** — runs triggered by PR events via the GitHub integration
-- **Scheduled Executions** — runs triggered by configured schedules
-- **Test Suites** — manual suite-level executions
-- **Individual Test Cases** — single test case runs
-
-Use the trend graph to detect sudden spikes in failures after a deployment, measure testing frequency, and track overall automation health over time.
-
-![Execution trend graph showing a time-series chart with pass/fail bars filtered by week](/reports/reports-trend-graph.png)
-
----
-
-## Failed Tests Panel
-
-The right side of the Reports dashboard highlights your most recently failed test cases:
-
-| Column | Description |
+| Tab | Use it to |
 |---|---|
-| **Test Case Name** | The specific scenario that failed |
-| **Suite Name** | The parent suite |
-| **Time of Failure** | Precise timestamp of the run |
-| **Failure Reason** | Auto-generated error description |
-| **Environment** | Where it ran (`LOCAL` or `CLOUD`) |
-| **Test Type** | Platform classification (`WEB`, `API`, `MOBILE`) |
+| [Execution Overview](/docs/reports/execution-overview) | Review a session, its test cases and its failures. |
+| [Org Reporting](/docs/reports/organization-reporting) | Judge release readiness across workspaces. |
+| [Log Analysis](/docs/reports/log-analysis) | Investigate why one test fails or is flaky. |
+| [Risk Analysis](/docs/reports/risk-analysis) | Find the tests and suites most likely to cause trouble. |
+| **User Reports** | See who creates and runs tests. |
 
-- Click **Show More** to expand detailed failure metrics.
-- Click **View Logs** to open the full terminal execution log.
+## Report filters
 
----
+| Filter | Options | Default |
+|---|---|---|
+| Tags | One or more tags, combined with OR or AND | **All tags** |
+| Environment | One or more environments | Your current environment |
+| Date window | Last 7, 14, 30 or 90 days | Last 30 days |
+| Status | **All**, **Passed**, **Failed**, **Flaky** | **All** |
 
-## Filtering Reports
+Tags with the same name in several workspaces of your organization appear as one entry, with the number of workspaces.
 
-Use the filter panel to narrow down the report view:
+If you open **Log Analysis** or **Risk Analysis** from a suite in **Org Reporting**, a label shows the suite scope that was carried over. If the suite belongs to another workspace, switch to that workspace to apply it.
 
-| Filter | Options |
-|---|---|
-| **Status** | `Passed`, `Failed`, `In Progress` |
-| **Environment** | `Local`, `Cloud` |
-| **Execution Type** | `Test Case`, `Suite`, `Schedule`, `GitHub Check Run` |
-| **Tags** | Filter by test case tags (e.g., `smoke`, `regression`) |
-| **Date Range** | Specify a custom date window |
+## Review activity by user
 
----
+Open **User Reports** to see activity for the selected filters.
 
-## Exporting Reports
+![User Reports with tests created, executions and pass rate for each user](/reports/user-reports/user-reports.png)
 
-Click the **Download** button to export execution results:
-- **CSV** — tabular export of all test results for a selected period. Useful for dashboards, spreadsheets, and stakeholder reports.
-- **Logs** — raw terminal output for a specific execution run.
+- The cards show **Tests Created**, **Total Executions** and **Overall Pass Rate**.
+- **Per User Breakdown** lists the tests created, assigned and executed for each user, with their pass rate and pass and fail counts.
+- **Executions per User** compares users in a chart.
 
----
+Counts measure activity in Robonito. They do not measure the quality of a person's work.
 
-## Execution Detail View
+## Troubleshooting
 
-Click any execution entry to open its detail view. This is your primary debugging workspace:
+| Symptom | Cause | Fix |
+|---|---|---|
+| A report is empty | The filters exclude the runs. The environment filter starts on your current environment. | Select all environments and a longer date window. |
+| **No tags available for this workspace yet.** | The workspace has no tags. | Add [tags](/docs/tags) to your test cases. |
+| A run from today is missing | The run has not finished, or it belongs to another workspace. | Check the selected [workspace](/docs/workspace), then refresh. |
 
-### Step-by-Step Timeline
-Every recorded step is shown in execution order with individual pass/fail status. Failed steps are highlighted in red with:
-- The exact error message
-- A screenshot taken at the moment of failure
-- The DOM state at the time of the failure
-- Network request/response data (for API steps)
+## Related
 
-![Execution detail view showing a failed step highlighted in red with a failure screenshot and error message](/reports/reports-failed-step.png)
-
-### Assertion Results
-For each assertion step, the detail view shows:
-- **Expected value** — what the test expected to find
-- **Actual value** — what was found in the live app
-- **Diff** — for visual assertions, a pixel-level image diff highlighting the changed regions
-
-### Console and Network Logs
-Web test executions include:
-- **Browser console logs** — JavaScript errors, warnings, and custom console output captured during the run
-- **HAR data** — full network request/response log (HTTP Archive format) for debugging API calls made by the application during the test
-
-### Log to Issue
-From any failed step, click **Log Issue** to create a bug ticket in Jira, Linear, or Asana with failure details pre-filled — without leaving the report.
-
-![Log Issue button on a failed step showing the Jira, Linear, and Asana picker](/reports/reports-log-issue.png)
-
----
-
-## Test Case Health Score
-
-Each test case in the Reports dashboard shows a **Health Score** — a rolling stability percentage calculated from recent execution history. A test that passes consistently scores near 100%; a flaky test that fails intermittently will have a lower score.
-
-Use health scores to:
-- Identify flaky tests that need selector updates or timing fixes.
-- Prioritize maintenance on the least stable parts of your test suite.
-- Track improvement over time as fixes are applied.
-
----
-
-## API Test Reports
-
-API test executions have their own detail view that shows:
-- Request method, URL, headers, and body for each step
-- Response status code, headers, and body
-- Response time in milliseconds
-- Assertion results with expected vs. actual values
-- Variable extraction results showing what was captured and passed to the next step
-
-![API execution report showing request and response panels with assertion results for a chained API test](/reports/reports-api-execution.png)
+- [Execution overview](/docs/reports/execution-overview)
+- [Organization reporting](/docs/reports/organization-reporting)
+- [Run tests](/docs/executions)
+- [Tags](/docs/tags)

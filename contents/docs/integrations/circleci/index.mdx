@@ -1,0 +1,67 @@
+# CircleCI
+
+Connect CircleCI to run Robonito tests after a workflow in your project completes successfully.
+
+## Before you begin
+
+- To open the CircleCI connection, your role needs `workspace_settings:read`. To change it, it needs `workspace_settings:write`.
+- You need a CircleCI personal API token and permission to add webhooks to the project.
+- Create the suite and test cases that you want to run.
+
+## Connect CircleCI
+
+1. In the sidebar, select **Integration**.
+2. On the **CircleCI** card, select **Connect**.
+3. In **Connect CircleCI**, enter the **CircleCI Personal API Token** and select **Connect**.
+4. In **Project Configuration**, enter the **Project Slug**, for example `gh/acme/web-app`.
+5. Select **Verify Project** and check the **Project Details**.
+6. Finish the setup.
+
+![Connect step of the CircleCI setup with the Personal API Token field](/integrations/circleci/setup.png)
+
+## Add the webhook in CircleCI
+
+1. In Robonito, open the CircleCI configuration and copy the **Webhook Signing Secret (API Key)**.
+2. In CircleCI, open the project settings, select **Webhooks**, and select **Add Webhook**.
+3. Enter the receiver URL. The setup steps in Robonito show the path, `/api/v1/integration/circleci/webhook`, after the address of the Robonito API server.
+4. Paste the signing secret into **Secret Token**.
+5. Select the event **Workflow Completed** and save.
+
+If you do not know the API server address for your organization, ask support at `support@robonito.com`.
+
+## Create a trigger rule
+
+1. On the **CircleCI** card, open **Trigger Rules** and select **Add Trigger Rule**.
+2. Fill in the fields and save.
+
+| Field | Value |
+| --- | --- |
+| **Rule Label** | A name for the rule |
+| **Test Suite** | The suite to run |
+| **Test Cases** | The tests to run. Leave empty to run the whole suite |
+| **Environment Override** | The environment to use. The default is **Default (suite environment)** |
+
+When a workflow completes successfully, Robonito starts the tests in your rules. A failed or canceled workflow does not start tests.
+
+## Change or remove the connection
+
+Open the CircleCI configuration.
+
+- To change the project, edit the **Project Slug** and select **Save Changes**.
+- To replace the secret, select **Regenerate Webhook Signing Secret**, then update the webhook in CircleCI.
+- To remove the connection, select **Disconnect**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Verify Project** fails | The slug is wrong, or the token cannot see the project | Copy the slug from the CircleCI project settings and check the token owner. |
+| Tests do not start after a workflow | The workflow did not succeed, or the webhook event is not **Workflow Completed** | Check the workflow result and the webhook deliveries in CircleCI. |
+| Deliveries are rejected | The secret in CircleCI does not match | Copy the signing secret again. |
+| The fields are disabled | Your role lacks `workspace_settings:write` | Ask an Owner or Admin. |
+
+## Related
+
+- [Jenkins](/docs/integrations/jenkins)
+- [GitHub](/docs/integrations/github)
+- [Executions](/docs/executions)

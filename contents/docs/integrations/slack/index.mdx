@@ -1,67 +1,53 @@
-# Slack Integration
+# Slack
 
-The Slack integration sends test execution results and failure alerts directly to a Slack channel via an incoming webhook. Configure it once per workspace and all scheduled runs and suite executions will post results automatically.
+Connect Slack to post a message to a channel when test runs start and finish.
 
----
+## Before you begin
 
-## Prerequisites
+You need permission to add apps to your Slack workspace, or a Slack administrator who can approve the request.
 
-- A Slack workspace where you have permission to add apps
-- A Robonito workspace with Admin or Owner access
+## Connect Slack
 
----
+1. In the sidebar, select **Integration**.
+2. On the **Slack** card, select **Connect**.
+3. In the browser, choose the Slack workspace and channel, and approve access.
+4. Return to Robonito.
 
-## Setup
+The card shows "Connected to" and the channel name.
 
-### Step 1 — Create a Slack Incoming Webhook
+## Choose what to send
 
-1. Go to [api.slack.com/apps](https://api.slack.com/apps) and click **Create New App → From Scratch**.
-2. Name the app (e.g., "Robonito") and select your Slack workspace.
-3. In the left sidebar, click **Incoming Webhooks** and toggle **Activate Incoming Webhooks** to On.
-4. Click **Add New Webhook to Workspace**.
-5. Select the channel where Robonito should post results, then click **Allow**.
-6. Copy the webhook URL — it looks like `https://hooks.slack.com/services/T.../B.../...`.
+1. On the **Slack** card, select **Configure**.
+2. Change the settings and select **Save**.
 
-### Step 2 — Connect in Robonito
+| Setting | Options | Default |
+| --- | --- | --- |
+| **Verbosity** | **Summary**, **Detailed** | **Detailed** |
+| **Event Filter** | **All Events**, **Failures Only**, **Completions Only** | **All Events** |
+| **Active** | On, off | |
 
-1. In Robonito, navigate to **Integrations → Slack**.
-2. Paste your webhook URL into the **Webhook URL** field.
-3. Click **Save**.
+**Channel Name** and **Webhook URL** are read-only, because Slack sets them when you connect.
 
-![Slack integration configuration panel showing the Webhook URL field and Save button](/integrations/slack/slack-webhook.png)
+Messages cover runs that people start one at a time or in bulk, scheduled runs and CI/CD runs.
 
----
+## Change the channel
 
-## What Gets Posted
+On the **Slack** card, select **Change channel** and approve the new channel in the browser.
 
-Robonito sends a Slack message after each test suite or scheduled run with:
+## Stop notifications
 
-- Suite name and execution time
-- Total tests, passed count, failed count, and pass rate
-- Direct links to the full execution report
-- A color-coded status bar (green = all pass, red = failures, yellow = mixed)
+The app has no disconnect action for Slack. Turn off **Active** to stop messages. To remove access completely, remove the Robonito app in Slack.
 
-Failed test cases are listed individually with their error summaries, up to 5 failures per message.
+## Troubleshooting
 
-![Example Slack message from Robonito showing a test run summary with pass/fail counts and a report link](/integrations/slack/slack-message.png)
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No messages arrive | **Active** is off, or the event filter excludes the run | Check both settings. |
+| Messages go to the wrong channel | Another channel was chosen in the browser | Select **Change channel**. |
+| Slack asks for approval | Your Slack workspace restricts apps | Ask a Slack administrator to approve Robonito. |
 
----
+## Related
 
-## Notification Scope
-
-Slack notifications are sent for:
-
-- **Scheduled runs** — after every scheduled execution fires
-- **Suite executions** — when you manually execute a full suite
-- **GitHub Check Runs** — after a PR-triggered run completes (if GitHub integration is configured)
-
-Single test case runs do not trigger Slack notifications.
-
----
-
-## Updating or Disconnecting
-
-To change the webhook URL or disconnect Slack:
-
-1. Navigate to **Integrations → Slack**.
-2. Update the webhook URL and click **Save**, or click **Disconnect** to remove the integration.
+- [Microsoft Teams](/docs/integrations/microsoft-teams)
+- [Google Chat](/docs/integrations/google-chat)
+- [Schedules](/docs/schedules)

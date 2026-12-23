@@ -1,0 +1,159 @@
+# Voice (IVR) Testing
+
+Use voice testing to place or answer real phone calls and check what an IVR, contact centre, or voice AI agent says and does.
+
+A voice test is a list of steps that follow a call: dial, listen, check a prompt, press keys, check the queue, and hang up. Calls go through your own telephony account.
+
+<Note title="Voice tests make real calls" type="warning">
+Your telephony provider bills each call. Calls also use your Robonito plan's voice call minutes. Any part of a minute counts as a full minute.
+</Note>
+
+## Before you begin
+
+- Your plan must include voice testing.
+- Connect a telephony provider. See [Connections and settings](/docs/voice-testing/connections).
+- To run tests, you need the `executions:trigger` permission and at least one environment.
+
+Voice tests run in the cloud. There is no local voice run, so they work the same way from Windows, macOS, and Linux.
+
+## Create a voice test
+
+1. In **Test Explorer**, select a suite and then the plus icon (**Create Test Case**).
+2. Enter a **Test case name**.
+3. For **Type**, select **Voice (IVR)**.
+4. Select **Create**.
+5. Open the test and select **Add first step**, or select **Build with AI** to [describe the call in chat](/docs/voice-testing/authoring).
+
+![Add test case dialog with the type set to Voice (IVR)](/voice-testing/add-voice-test.png)
+
+![Voice test with dial, check prompt, press keys, and hang up steps](/voice-testing/voice-steps.png)
+
+A basic IVR test has these steps:
+
+1. **Dial**: call the IVR number.
+2. **Check prompt**: check the greeting and menu.
+3. **Press keys**: choose an option.
+4. **Check queue**: check where the call arrived.
+5. **Hang up**: end the call.
+
+A test either places calls or answers them. Do not use **Dial** and **Wait for a call** in the same test.
+
+## Step reference
+
+### Start and end a call
+
+| Step | What it does | Fields, range, and default |
+| --- | --- | --- |
+| **Dial** | Calls a number or address and waits for an answer | **Number or address to call**; **Hang up automatically after (seconds)**: 10 to 3,600, default 300 |
+| **Wait for a call** | Answers a call to one of your numbers | **Number the call will come to**; **Wait up to (seconds)**: 5 to 1,500, default 120; **Hang up automatically after (seconds)**: 10 to 3,600, default 300; **Save caller ID as variable** |
+| **Hang up** | Ends the call and records its length | None. Robonito also hangs up when the test finishes |
+
+**Dial** accepts a phone number in international format (`+14155550100`), a SIP address (`sip:agent@example.com`), or a WebSocket agent (`wss://agent.example.com/stream`). The address must be on your workspace's allowed list.
+
+### Listen and check
+
+| Step | What it does | Fields, range, and default |
+| --- | --- | --- |
+| **Check prompt** | Transcribes the next prompt and compares it with your words | See [Compare a prompt](#compare-a-prompt) |
+| **Listen to speech** | Transcribes speech without checking it | **Save heard speech as variable**; **Wait for speech up to (seconds)**: 1 to 120, default 15; **Stop listening after silence (seconds)**: 1 to 60, default 3; **Listen for at most (seconds)**: 5 to 600, default 60 |
+| **Check hold** | Checks that the caller hears music or a message while held | **Music or a tone** (default) or **A spoken message**; optional words the message should contain; wait time 1 to 120 seconds, default 15 |
+| **Check the line never goes silent** | Fails if the caller hears nothing for too long | **Listen for (seconds)**: 1 to 300, default 30; **Longest silence allowed (seconds)**: 1 to 120, default 5 |
+| **Check queue** | Checks which contact centre queue the call reached | **Queue name or ID**; **Wait up to (seconds)**: 1 to 600, default 30; **Save resolved queue name as variable**. Needs a contact centre connection |
+
+### Act as the caller
+
+| Step | What it does | Fields, range, and default |
+| --- | --- | --- |
+| **Press keys** | Sends keypad tones | **Keys to press**: 0-9, `*`, and `#`; **After the prompt finishes** (default) or **While the prompt is playing (barge-in)** with a delay of 0 to 30,000 ms |
+| **Say something** | Speaks a line you write | **What to say**: up to 1,000 characters; **Wait for quiet up to (seconds)**: 1 to 60, default 15; **Voice** |
+| **Hold a conversation** | Lets an AI model play the caller until it gets what it called for | **What the caller is trying to get done** and **Who the caller is**: up to 2,000 characters each; **Who speaks first**; **The most the caller says (lines)**: 1 to 20, default 6 |
+| **Stay silent** | Says nothing, to test no-input prompts and retries | **Stay silent for (seconds)**: 1 to 120, default 10 |
+
+### Control the flow
+
+Voice tests can also use **If**, **Else if**, **Else**, **End if**, **Loop Start**, **Loop End**, **Reuse a test**, and **Set a variable**. A condition can look at a variable, an earlier step's result, what the IVR says next, the queue the call reached, or whether the call is still up.
+
+## Compare a prompt
+
+Choose how **Check prompt** compares the words.
+
+![Check prompt step with the expected words and the four ways to compare them](/voice-testing/check-prompt.png)
+
+| Option | Passes when | Use it for |
+| --- | --- | --- |
+| **Sounds similar (recommended)** | The prompt is close enough to your words. **Minimum similarity (%)** defaults to 80 | Recorded prompts |
+| **Contains these exact words** | The prompt includes your words | A key phrase in a long prompt |
+| **Matches a pattern (advanced)** | A regular expression matches, ignoring case | Prompts with numbers or options |
+| **Means this (judged by a model)** | A model decides that the reply says what you described | AI agents that word each reply differently |
+
+Other fields:
+
+- **Also accept**: up to 10 other wordings. Not available with **Means this**.
+- **Must say** and **Must not say**: up to 10 points each, for **Means this**. If the model is unsure, the step fails.
+- **Wait for the prompt up to (seconds)**: 1 to 120, default 15.
+- **Slowest allowed response (ms)**: 100 to 60,000. Leave it empty to record the time without failing.
+- **Save prompt transcript as variable**: enter the name without braces.
+- **Language from this prompt on**: a code such as `fr` or `de-AT`, for the rest of the call.
+
+## Set options for one test
+
+Open the test and select **Voice Settings**.
+
+![Voice Test Case Settings with the speech-to-text model, voice and repeat fields](/voice-testing/voice-settings.png)
+
+| Setting | What it does |
+| --- | --- |
+| **Speech-to-Text Model** | Overrides the workspace model for this test |
+| **Voice for Say steps** | Sets the voice of the test's caller |
+| **A turn ends after this much silence (ms)** | 300 to 3,000, default 1,200. Raise it for an agent that pauses mid-sentence |
+| **Make each call this many times** | 1 to 10. Reports the pass rate and marks the test **Flaky** if results differ. Each call is billed |
+| **Judge Means this checks with a separate model** | Uses another model for **Means this** checks |
+| **Language the call starts in** | A language code. The default is English |
+
+## Run a voice test
+
+1. Open the test and select **Execute**.
+2. Select an **Environment**.
+3. Select **Execute**.
+
+![Test Case Report of a voice test with its runs](/voice-testing/voice-run-history.png)
+
+Robonito places the call. Open **Logs** to see the result.
+
+## Read the results
+
+![Execution Logs of a voice test with the result of each step](/voice-testing/voice-log.png)
+
+| Tab | What it shows |
+| --- | --- |
+| Execution logs | Each step, what was heard, and why it passed or failed |
+| **Transcript** | The call as a conversation, with failed checks marked |
+| **Recording** | The call audio. Click a line to play from there |
+| **Performance** | Answer time, reply times, and prompts over their limit |
+| **Knowledge** | How the agent did on each row of attached data |
+| **Provider** | Requests to your telephony provider and their status |
+
+When a contact centre is connected, the call step also shows its record of the call, such as queues, agent, wait time, and audio quality, where the platform returns them.
+
+The **Transcript** tab hides text that looks like a card number, US Social Security number, phone number, email address, or PIN. The step details, the recording, and exported files are not masked this way. Avoid real customer data in tests.
+
+Select **Export CSV** or **Export JSON** to save the call details and transcript.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Your plan does not include voice testing." | Voice testing is not in the plan. | Ask your organization admin to [change the plan](/docs/organization/billing). |
+| "Your plan's voice call minutes are used up for this billing period." | The allowance is used. | Wait for the next period or upgrade. |
+| The number cannot be called | It is not on the **Allowed numbers** list. | Add it in [Connections and settings](/docs/voice-testing/connections). |
+| "Heard nothing" | No prompt started in time. | Raise the wait time, and check the **Recording** tab. |
+| A correct prompt fails | The transcript differs slightly. | Use **Sounds similar**, add the wording to **Also accept**, or set the language. |
+| A reply is cut in two | The agent pauses mid-sentence. | Raise **A turn ends after this much silence (ms)**. |
+| **Check queue** cannot find the call | The contact centre is slow to show new calls. | Raise **Wait up to (seconds)**. |
+
+## Related
+
+- [Connections and settings](/docs/voice-testing/connections)
+- [Author with chat](/docs/voice-testing/authoring)
+- [Voice load testing](/docs/voice-testing/load-testing)
+- [Variables](/docs/variables)

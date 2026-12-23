@@ -1,42 +1,55 @@
-# User Settings & Profile
+# User settings
 
-The **User Settings** dashboard is your personal control center in Robonito. Here you can manage your account profile, track your workspace usage, and configure security keys for external API access.
+User Settings holds your usage chart, AI model configuration, local browsers, mobile setup and personas; open it to prepare your computer or connect your own AI provider.
 
----
+## Open user settings
 
-## 1. Usage & Billing
-Track your current workspace consumption against your plan limits:
-- **Execution Minutes:** Total time spent running tests in the cloud.
-- **Parallel Threads:** Number of concurrent executions allowed.
-- **Data Retention:** How long your test reports and videos are stored.
+Open the avatar menu in the top bar and select **User Settings**. The header shows your name, your email and the date you joined.
 
-![Usage and Billing dashboard showing execution minutes, parallel threads, and data retention](/environment-manager/env-manager-billing.png)
+| Section | Use it to |
+| --- | --- |
+| **Usage** | See executions and storage over recent billing periods |
+| **External APIs** | Connect AI models with your own provider key |
+| **Browsers** | Download and remove test browsers. See [Browsers](/docs/environment-manager/browsers) |
+| **Mobile Setup** | Install the mobile tooling. See [Mobile setup](/docs/environment-manager/mobile-setup) |
+| **Personas** | Choose the folder that holds your persona files |
 
----
+## Review usage
 
-## 2. External APIs (API Keys)
-Robonito allows you to generate **API Access Tokens** to interact with our platform programmatically. Use these tokens for:
-- **CI/CD Triggers:** Triggering Robonito executions from Jenkins, GitLab, or custom scripts.
-- **Report Extraction:** Exporting test data to third-party BI tools.
-- **Workspace Management:** Programmatic creation of suites and test cases.
+**Usage** charts up to 7 periods. It shows cloud executions, log storage in GB, and cost. For plan limits and the current period, see [Billing and plans](/docs/organization/billing).
 
-> **Security Note:** Treat your API keys like passwords. Never commit them to version control.
+## Configure AI models
 
----
+The configuration applies to the current workspace.
 
-## 3. License Management
-View and update your Robonito subscription details.
-- **Active Plan:** (e.g., Free, Professional, Enterprise)
-- **Expiry Date:** When your current cycle ends.
-- **Renewal:** Update your payment method or upgrade your tier directly from this menu.
+![AI Models Configuration form with provider, model name and API key fields](/environment-manager/user-settings/external-apis.png)
 
----
+1. Open **External APIs**.
+2. To use one model for everything, select **Use same models for both Reasoning and Basic**. Otherwise, fill in **Reasoning Model** and **Basic Model** separately.
+3. Select a **Provider** and enter the **Model Name**.
+4. Enter the **API Key**. For Google Vertex AI, enter the **Service Account Key JSON** instead.
+5. Select **Save**.
 
-## 4. Mobile & Browser Setup
-The User Settings sidebar also provides quick access to your local testing environment configurations:
-- **[Browser Management](/docs/environment-manager/browsers):** Download and manage Chrome, Firefox, and Edge binaries.
-- **[Mobile Setup](/docs/environment-manager/mobile-setup):** Configure Appium and Android/iOS SDKs for local emulation.
+Supported providers are OpenAI, Google, Anthropic, OpenRouter, Ollama, NVIDIA NIM and Google Vertex AI. See [Provider models](/docs/ai-studio/provider-models) for how AI Studio uses them.
 
----
+To remove the configuration, select the trash icon and confirm.
 
-> **Tip:** You can change your display name and update your avatar in the Profile section at the top of the settings page.
+<Note title="Provider keys only">
+
+This page stores keys for AI providers. It does not create access tokens for Robonito itself.
+
+</Note>
+
+## Set the personas folder
+
+1. Open **Personas**.
+2. Select **Browse…** and choose a folder that contains your persona files (`.md`).
+
+You can then select a persona in AI Studio with the `/persona` command. See [Personas](/docs/ai-studio/personas).
+
+## Related
+
+- [Browsers](/docs/environment-manager/browsers)
+- [Mobile setup](/docs/environment-manager/mobile-setup)
+- [Billing and plans](/docs/organization/billing)
+- [Organization settings](/docs/organization)

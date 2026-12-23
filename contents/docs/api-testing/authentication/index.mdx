@@ -1,0 +1,125 @@
+# Authentication and TLS
+
+Choose how an API request proves who it is, and which certificates it trusts or presents, by typing credentials on the request or by selecting a reusable auth profile.
+
+## Before you begin
+
+- Auth profiles belong to an [environment](/docs/environment-manager). Create the environment first.
+- Adding or changing a profile needs the `environments:write` permission.
+
+## Set authentication on a request
+
+1. Select the request and open **Authorization**.
+2. Choose the **Type** and fill in its fields.
+3. Select **Send** to check it, then **Save Request**.
+
+![Authorization tab with the list of authentication types open](/api-testing/authentication/authorization-tab.png)
+
+| Type | Fields | What is sent |
+|---|---|---|
+| **No Auth** | None | No credentials |
+| **Basic Auth** | **Username**, **Password** | An `Authorization: Basic` header |
+| **Bearer Token** | **Token**, **Prefix** (default `Bearer`) | An `Authorization` header with the prefix and token |
+| **Api Key** | **Key Name**, **Key Value**, **Add to** (header or query parameters) | The key under the name you choose |
+| **From Profile** | **Auth profile** | Whatever the selected profile provides |
+| **Browser Session** | None | The cookies of the test's open browser, so the request acts as the user who signed in through the web steps before it |
+
+Two types are limited by protocol. **Browser Session** is not available for gRPC and messaging steps. gRPC does not send an API key in the query.
+
+<Note title="Keep secrets out of requests" type="note">
+
+Put a credential in an environment variable and refer to it as `{{!name}}`, or use an auth profile. Typed credentials are left out when a request is copied to another flow.
+
+</Note>
+
+## Create an auth profile
+
+An auth profile is a named identity, such as `admin` or `member`. Each environment has its own profiles. When you switch environment, the request uses the profile with the same name there.
+
+![New auth profile dialog with the Bearer token kind](/api-testing/authentication/new-auth-profile.png)
+
+1. Open **Environments** and select the environment.
+2. Under **Auth profiles**, select **Add Profile**.
+3. Enter a **Name**. This is the name requests refer to.
+4. Choose the **Kind** and fill in its fields. Any value can be a variable such as `{{!clientSecret}}`.
+5. Select **Save**.
+
+The profile appears in the **Auth profiles** table and in the **Auth profile** list of every request in that environment.
+
+Importing an OpenAPI document creates a profile for each security scheme it can use. See [Import collections and specs](/docs/api-testing/import-collections).
+
+### Auth profile kinds
+
+| Kind | Required fields | Optional fields |
+|---|---|---|
+| **Basic auth** | **Username**, **Password** | None |
+| **Bearer token** | **Token** | None |
+| **API key** | **Key name**, **Key value**, **Send in** (**Header** or **Query string**) | None |
+| **OAuth2 — client credentials** | **Token URL**, **Client ID**, **Client secret** | **Scope**, **Audience**, **Client authentication**, **Token path**, **Expiry path** |
+| **OAuth2 — password** | **Token URL**, **Client ID**, **Username**, **Password** | **Client secret**, **Scope**, **Audience**, **Client authentication**, **Token path**, **Expiry path** |
+| **OAuth2 — refresh token** | **Token URL**, **Client ID**, **Refresh token** | **Client secret**, **Scope**, **Audience**, **Client authentication**, **Token path**, **Expiry path** |
+| **Login request** | **Method**, **Login URL**, **Token path** | **Request body**, **Expiry path** |
+| **TLS certificates** | See [Use TLS certificates](#use-tls-certificates) | |
+
+### Token settings
+
+| Field | Default | Notes |
+|---|---|---|
+| **Client authentication** | `client_secret_post` | Use `client_secret_basic` when the identity provider expects the client credentials in a header |
+| **Token path** | `$.access_token` for OAuth2 | JSONPath to the token in the response. For a login request, enter the path your API uses, for example `$.data.accessToken`. |
+| **Expiry path** | `$.expires_in` for OAuth2 | JSONPath to the lifetime of the token. Clear it to hold one token for the whole run. |
+
+Authorization code and implicit OAuth2 flows need a person at a browser, so there is no profile kind for them.
+
+### Edit a profile
+
+A saved secret shows as a mask. Leave the mask to keep the stored value, or type over it to replace it.
+
+## Use TLS certificates
+
+A TLS profile holds the certificate authorities to trust and the client certificate to present. It is not an identity, so it does not appear in the **Auth profile** list. A request can use an identity and a TLS profile together.
+
+1. In **Auth profiles**, select **Add Profile** and set **Kind** to **TLS certificates**.
+2. In **Hosts**, enter the hosts this profile is for.
+3. Add the certificates. Paste PEM text or select **Choose file**.
+4. Select **Check certificates**.
+5. Read the result, then select **Save**.
+
+The check shows the subject, issuer, alternative names, validity dates and SHA-256 fingerprint of the certificate, whether the private key matches it, and whether the passphrase was accepted.
+
+| Field | Accepts | Notes |
+|---|---|---|
+| **Hosts** | `api.example.com`, `*.example.com`, `mq.example.com:8883` | Requests to these hosts use the profile without further setup. Separate entries with commas or new lines. |
+| **Trusted CA certificates** | `.pem`, `.crt`, `.cer` | One or more, in PEM format |
+| **Trust** | **These CAs and the system's**, or **Only these CAs** | How the certificates above combine with the system's |
+| **Client certificate** | `.pem`, `.crt`, `.cer` | PEM, leaf certificate first |
+| **Client private key** | `.pem`, `.key` | |
+| **PKCS#12 bundle** | `.p12`, `.pfx` | Use instead of a separate certificate and key |
+| **Passphrase** | Text | Unlocks the private key or the bundle |
+| **Server name** | Text | The name to verify instead of the host. Applies to gRPC, WebSocket and MQTT, not HTTP. |
+
+### How a request picks a TLS profile
+
+In the request's **Settings**, **TLS / client certificate** has three choices:
+
+- Automatic, by host. An entry with a port wins, then an exact host, then the longest matching wildcard.
+- A profile you name.
+- None.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The profile is listed as unavailable in this environment | The selected environment has no profile with that name | Add a profile with the same name to that environment |
+| **Add an auth profile to the selected environment first.** | The environment has no identity profiles | Create one in **Environments** |
+| **Add Profile** is disabled | You do not have `environments:write`, or no environment is selected | Select an environment, or ask for the permission |
+| A token request succeeds but the API returns `401` | **Token path** points to the wrong field | Compare it with the token response and correct it |
+| The identity provider rejects the client | It expects the other client authentication method | Switch **Client authentication** between `client_secret_post` and `client_secret_basic` |
+| The server reports that no client certificate was sent | No TLS profile matches the host | Add the host to **Hosts**, or name the profile in the request's **Settings** |
+
+## Related
+
+- [Environments](/docs/environment-manager)
+- [Configure an endpoint](/docs/api-testing/configure-api-endpoint)
+- [Role checks](/docs/api-testing/test-data#create-negative-and-role-checks)
+- [Saved logins for web tests](/docs/web-testing/saved-logins)

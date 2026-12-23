@@ -1,0 +1,73 @@
+# Manage members
+
+Invite people to your organization, choose which workspaces they can use, and change or remove their access.
+
+## Before you begin
+
+- You must be an Owner or Admin. Members can see the list but cannot change it.
+- The person you invite must already have a Robonito account. Ask them to [install Robonito](/docs/installation) and select **Create account** first.
+- To give someone limited access, create a role first. See [Roles and permissions](/docs/organization/roles-permissions).
+
+## Member types
+
+| Type | Access |
+| --- | --- |
+| Owner | Full control of the organization, including ownership transfer and deletion |
+| Admin | Manages members and workspaces, and can use every workspace |
+| Member | Uses only the workspaces assigned to them, limited by the role in each workspace |
+
+## Invite a member
+
+1. Open the avatar menu, select **Organization Settings**, then **Members**.
+2. In **Invite member**, enter the **Email address**, for example `tester@example.com`.
+3. Choose the workspace access:
+   - **All workspaces** covers all current and future workspaces. Select a **Default role**.
+   - **Specific workspaces** covers only the ones you list. In **Workspace assignments**, select a **Workspace** and a **Role**. Select **Add workspace** for each further one.
+4. Select **Send invite**.
+
+![Members page with the member table and the Invite a member form](/organization/members/member-list.png)
+
+Robonito shows "Invite sent" and adds the person to the member list at once. There is no pending state.
+
+## Change workspace access
+
+1. In the member list, find the person and select the key icon, **Edit workspace access**.
+2. Change the scope, workspaces or roles.
+3. Select **Save changes**.
+
+Robonito shows "Access updated". Owners and Admins have no workspace access to edit, because their member type already covers every workspace.
+
+## Promote or demote a member
+
+Only an Owner can do this.
+
+1. In the member list, select **Change role** for the person.
+2. Select **Promote to Admin** or **Demote to Member**.
+
+To make someone an Owner, [transfer ownership](/docs/organization).
+
+## Remove a member
+
+1. In the member list, select **Remove member** for the person.
+
+<Note title="No confirmation" type="warning">
+
+Robonito removes the person as soon as you select the action. To restore access, invite them again.
+
+</Note>
+
+You cannot remove an Owner or yourself.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Could not send the invite. Please check the email and try again." | The address is wrong, or it has no Robonito account | Check the spelling and confirm that the person has signed up with that address. |
+| An invited person sees no workspace | No workspace is assigned to them | Select **Edit workspace access** and assign one. |
+| A feature is disabled for a Member | Their role does not include the permission | The tooltip names the missing permission. Edit the role or assign another one. |
+
+## Related
+
+- [Roles and permissions](/docs/organization/roles-permissions)
+- [Teams](/docs/teams)
+- [Organization settings](/docs/organization)

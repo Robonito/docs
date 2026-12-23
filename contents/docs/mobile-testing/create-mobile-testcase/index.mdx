@@ -1,33 +1,77 @@
-# Creating a New Mobile Test
+# Create a Mobile Test
 
-This guide explains how to create a brand new mobile test case using the Robonito Test Dashboard.
+Create a mobile test case when you want to record or build a test of an Android or iOS app.
 
----
+## Before you begin
 
-## Adding Test Cases to a Suite
+- You need the `test_cases:write` permission. To create a suite from the same dialog, you also need `suites:write`.
+- Upload the app in [Resources](/docs/resources).
+- For local devices, finish [Mobile setup](/docs/environment-manager/mobile-setup).
 
-In Robonito, tests are systematically organized within **Test Suites**. To create mobile-specific tests, verify you are working within a suite designed for mobile application features.
+## Create the test case
 
-### Creation Steps
+1. Open **Test Explorer** and select a suite.
+2. Select the plus icon (**Create Test Case**). In an empty suite, you can select **Add test case**.
+3. Enter a **Test case name**.
+4. For **Type**, select **Mobile**.
+5. For **Platform**, select **Android** or **IOS**.
+6. Fill in the other fields as needed.
+7. Select **Create**.
 
-1. **Select the Target Suite**  
-   Choose an existing test suite from the **Target Suite** dropdown menu. Alternatively, type a new name to dynamically create a fresh suite.  
-   ![Target Suite Selection](/test-case/target-suite.png)
+![Add test case dialog with the Mobile type and the Platform field](/mobile-testing/create-mobile-testcase/create-dialog.png)
 
-2. **Enter the Test Case Name**  
-   Provide a concise and descriptive title in the **Test case name** field (e.g., *User Profile Login Flow*).  
-   ![Test Case Name Field](/test-case/test-case-name.png)
+Robonito shows "Test Case Created" and the test appears in the suite. It has no steps yet.
 
-3. **Select the Test Type**  
-   Select the **Mobile** option as your specific test case type. This action officially unlocks device-specific testing tools within the editor.  
-   ![Mobile Test Type Selection](/test-case/mobile.png)
+| Field | Required | Notes |
+| --- | --- | --- |
+| Target Suite | Yes | Type a new name to create a suite |
+| Test case name | Yes | Up to 128 characters |
+| Type | Yes | **Web**, **API**, **Agent**, **Mobile**, or **Voice (IVR)** |
+| Platform | Yes, for mobile | **Android** or **IOS** |
+| Description | No | |
+| Status | Yes | **Published** (default) or **Draft** |
+| Assignee, tags | No | |
+| Expected Outcome | No | What the test should prove |
 
-4. **Add a Description (Optional)**  
-   Enter a brief description explaining the overall purpose and expected scope of the test case.
+## Set the launch options
 
-5. **Select Your Platform**  
-   Because mobile ecosystems differ, explicitly choose the target mobile platform (**iOS** or **Android**) on which this automated test will execute.  
-   ![Platform Selection Configuration](/test-case/platfrom.png)
+1. Open the test and select **Record**. The **Configure Mobile Test Case Launch Options** dialog opens.
+2. Set the fields in the table below.
+3. Select **Start Recording**. If you changed saved options, select **Update and Start Recording**, or **Update Config** to save them without recording.
 
-6. **Create the Test Case**  
-   Click the **Create** button to finalize and save the configuration. Your new mobile test case is instantly available for live recording.
+| Field | What to choose |
+| --- | --- |
+| **Platform** | Android or iOS. Local iOS needs a Mac |
+| **Device Type** | **Local emulator**, **Android device via USB** (Android only), or **Cloud device** |
+| **Device** | The emulator, simulator, phone, or cloud device |
+| **App** | An app from Resources, or upload one |
+| AI model | The model that records this test and heals its runs. You can keep the workspace default |
+| **Show emulator window** | Local Android emulators only |
+| **Advanced Configuration** | Camera, files, app version, GPU mode, and snapshots. See [Android testing](/docs/mobile-testing/android-testing#advanced-options) |
+
+The package name or bundle ID comes from the app in Resources. The launch dialog has no field for it.
+
+## Build a test without recording
+
+1. Open the empty test and select **Add step**.
+2. Choose a step type and fill in its fields.
+3. Save the step.
+4. To add another step after it, select the plus icon on the step and choose **Add manually**. To record from that point, choose **Add via recorder**.
+
+See [Mobile step types](/docs/mobile-testing#mobile-step-types) for the full list.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Create** is not available | You do not have `test_cases:write`. | Ask a workspace admin for access. |
+| "Local iOS recording is only supported on macOS. Please use Cloud." | The computer is not a Mac. | Set **Device Type** to **Cloud device**. |
+| "Package name / Bundle ID is required" | The app upload has no package value. | Enter it in the upload dialog. |
+| "Recording without AI assistance" | No key is available for the chosen model. | Choose a model that has a key. See [Provider models](/docs/ai-studio/provider-models). |
+
+## Related
+
+- [Record a mobile test](/docs/mobile-testing/recording)
+- [Mobile assertions](/docs/mobile-testing/assertions)
+- [Test cases](/docs/test-case)
+- [Resources](/docs/resources)

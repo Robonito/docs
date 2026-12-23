@@ -7,10 +7,10 @@ import { Footer } from "@/components/footer";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Robonito docs",
+  title: { default: "Robonito Documentation", template: "%s | Robonito Docs" },
   metadataBase: new URL("https://docs.robonito.com/"),
   description:
-    "Best No-Code Tool for your QA Process Stop wasting time on manual QA process and adopt a smarter way to test your applications. Save hundreds of hours by using intuitive Recorder along with Assertions for better Web and API testing.",
+    "Product documentation for Robonito: install the desktop app, author web, API, mobile, voice and agent tests, run them locally or in the cloud, and analyze the results.",
 };
 
 export default function RootLayout({

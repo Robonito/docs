@@ -1,0 +1,135 @@
+# Organization settings
+
+An organization holds your workspaces, members, roles and plan; use its settings to manage the profile, reporting thresholds and ownership.
+
+## Before you begin
+
+Everyone in the organization can open the settings. What you can change depends on your member type:
+
+| Section | Who sees it |
+| --- | --- |
+| **Organization** | Everyone. Only Owners and Admins can edit |
+| **Members** | Everyone. Only Owners and Admins can invite, edit or remove |
+| **Roles & Permissions** | Owners and Admins |
+| **Billing & Plans** | Owners, Admins, and Members whose role includes `billing:read` |
+| **Agent quality** | Owners and Admins |
+
+## Open organization settings
+
+1. Select your organization in the top bar.
+2. Open the avatar menu and select **Organization Settings**.
+
+![Avatar menu with User Settings, All Workspaces and Organization Settings](/workspace/profile-menu.png)
+
+The header shows the organization name, its slug and your member type.
+
+## Create or switch organization
+
+- To switch, open the organization list in the top bar and select another organization.
+- To create one, select **Create new organization** in the same list. Enter an **Organization name** of at least 2 characters, select **Continue**, name the first workspace, and select **Create workspace**.
+
+To compare organizations, open the avatar menu and select **All Workspaces**. Each card shows your member type, the member and workspace counts, and the license state.
+
+## Edit the organization profile
+
+1. Open **Organization**.
+2. Change the fields you need.
+3. Select **Save changes**.
+
+![Organization settings with the profile fields and reporting thresholds](/organization/profile.png)
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| **Name** | | Shown in the organization list |
+| **Logo URL** | | Displayed on the sidebar and in invitation emails |
+| **Slug** | | Read-only |
+
+## Set reporting thresholds
+
+Organization reports use these values to rate releases. Each percentage must be between 0 and 100.
+
+| Field | Default |
+| --- | --- |
+| **Pass Rate GO Minimum (%)** | 90 |
+| **Pass Rate HOLD Below (%)** | 80 |
+| **Flaky Rate WATCH Above (%)** | 20 |
+| **Flaky Rate HOLD Above (%)** | 30 |
+
+## Set ROI assumptions
+
+These values feed the cost estimates in organization reports. The defaults are starting values, not measured costs. Replace them with your own.
+
+| Field | Default (USD) |
+| --- | --- |
+| **Compute Cost Per Hour** | 0.003 |
+| **Rerun Cost Per Run** | 0.04 |
+| **Triage Cost Per Hour** | 100 |
+| **Auto-Healing Effort Cost Per Hour** | 30 |
+
+See [Organization reporting](/docs/reports/organization-reporting).
+
+## Set AI Studio options
+
+| Option | Default |
+| --- | --- |
+| **Compact DOM output** | Off |
+| **Enable AI-augmented specialist testing (beta)** | Off |
+
+Both options apply to [AI Studio](/docs/ai-studio) for the whole organization.
+
+## Review agent quality
+
+**Agent quality** compares agent evaluation results across workspaces for the period you select. The default period is 30 days.
+
+![Agent quality page with scenarios, pass rate and spend for each workspace](/organization/agent-quality.png)
+
+| Column | Content |
+| --- | --- |
+| Workspace | The workspace name |
+| Scenarios | Evaluated scenarios |
+| Pass rate | Share of scenarios that passed |
+| Harness failed | Runs that failed in the test harness |
+| Open high-impact modes | Unresolved failure modes with high impact |
+| Validated judge checks | Checks by validated judges |
+| Spend | Evaluation spend |
+
+See [Agent evaluation results](/docs/agentic-testing/results-dashboard).
+
+## Transfer ownership
+
+Only an Owner can do this.
+
+1. Open **Organization** and scroll to **Danger Zone**.
+2. Next to **Transfer ownership**, select **Transfer**.
+3. Select the member who becomes the new Owner and confirm.
+
+The selected member becomes the Owner and you become an Admin.
+
+## Delete an organization
+
+Only an Owner can do this, and not for their only organization.
+
+<Note title="Deletion is permanent" type="danger">
+
+Make sure nobody still needs the workspaces, tests and results in this organization.
+
+</Note>
+
+1. Open **Organization** and scroll to **Danger Zone**.
+2. Next to **Delete organization**, select **Delete**.
+3. Type the organization name and select **Delete permanently**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The fields are read-only | You are a Member | Ask an Owner or Admin to make the change. |
+| **Danger Zone** is missing | You are not an Owner | Ask an Owner. |
+| The app shows **Cannot delete your only organization** | You belong to no other organization | Create another organization first. |
+
+## Related
+
+- [Members](/docs/organization/members)
+- [Roles and permissions](/docs/organization/roles-permissions)
+- [Billing and plans](/docs/organization/billing)
+- [Workspaces](/docs/workspace)

@@ -1,0 +1,61 @@
+# Resources
+
+Resources are files that your tests need, such as mobile apps, Chrome extensions, and images. Upload them once to a workspace, then select them when you configure a test.
+
+## Before you begin
+
+Adding and changing resources, and deleting them, are separate permissions. See [Roles and permissions](/docs/organization/roles-permissions).
+
+## Resource types
+
+![Add App window with the file, resource type, name, package and version fields](/resources/add-app.png)
+
+| Type | Files | Used for |
+| --- | --- | --- |
+| Android | `.apk` | [Android tests](/docs/mobile-testing/android-testing) |
+| iOS | `.ipa`, `.zip` | [iOS tests](/docs/mobile-testing/ios-setup) |
+| Chrome Extension | `.zip` | [Web tests with an extension](/docs/web-testing/create-web-test) |
+| Image | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` | Tests that need an image |
+| Other | Any file | Other test files |
+
+## Add a resource
+
+1. Open **Resources** from the sidebar.
+2. Select **Add New Resource**.
+3. Choose the file.
+4. Check the **Resource Type** and **Resource Name**.
+5. For a mobile app, check the **Package Name / Bundle ID** and **Version**. For an extension, the version is read from the file.
+6. Select **Create Resource**, or **Add App** for a mobile app.
+
+![The Resources page](/resources/resources-page.png)
+
+The resource appears in the table with its type and upload date.
+
+## Add a new version of a mobile app
+
+1. Select **Add New Resource** and choose the new build.
+2. If the package name matches an existing app, select **Save as new version**.
+
+Open the app from the table to see its **Details** and **Versions** tabs.
+
+## Edit or delete a resource
+
+Use the icons in the **Action** column.
+
+<Note title="Deleting affects tests" type="warning">
+Test cases that use a deleted resource can no longer load it. Select another resource in those tests first.
+</Note>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add New Resource** is missing | Your role cannot write resources | Ask an administrator for the permission. |
+| An extension fails with "Extension Error" when recording starts | The archive is not a valid extension | Zip the folder that contains `manifest.json`, and upload it again. |
+| A resource is not offered in a test | It has a different type, or belongs to another workspace | Check the **Resource Type** and the current workspace. |
+
+## Related
+
+- [Mobile testing](/docs/mobile-testing)
+- [Create a web test](/docs/web-testing/create-web-test)
+- [Data sources](/docs/data-source)

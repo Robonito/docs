@@ -1,0 +1,74 @@
+# Billing and plans
+
+The **Billing & Plans** page shows your organization's plan, its expiry date and how much of each allowance you have used.
+
+## Before you begin
+
+You must be an Owner or Admin, or have a role that includes `billing:read`.
+
+The license belongs to the organization, not to a person or a computer. There is no license key to enter. To see the expiry date without opening this page, look at the badge in the top bar: green is valid, orange means fewer than 7 days remain, and red means expired.
+
+## Review your plan and usage
+
+1. Open the avatar menu and select **Organization Settings**.
+2. Select **Billing & Plans**.
+
+![Billing and Plans page with the current plan and usage bars](/organization/billing/plan-usage.png)
+
+| Section | What it shows |
+| --- | --- |
+| **Current plan** | Plan name, status and the "Valid until" date |
+| **Current period usage** | Used and included amounts for each metric |
+| **Running now** | Active parallel runs compared with your limits |
+| **Pending overage** | Usage above the included amount that is not billed yet |
+| **Test Execution Time (Local vs Cloud)** | Run time for web, mobile, API, agent (A2A) and desktop tests, split by host. Desktop is marked **Future** |
+| **Total AI Token Consumption** | AI tokens used in the period |
+| **Previous plans** | Earlier plans and their recorded overage |
+
+The usage bars change color at 50, 75 and 90 percent.
+
+## What a plan can limit
+
+Your plan defines which of these apply and how much is included:
+
+- Cloud executions
+- Run minutes for web, API, agent and desktop tests
+- Mobile device minutes and voice call minutes
+- Storage and AI tokens
+- Parallel web runs, parallel mobile devices, concurrent voice lines and virtual agents
+
+For each metric, the plan either blocks use above the included amount or allows overage. A plan can also leave out web cloud execution, API cloud execution, voice testing or voice load testing.
+
+## Manage payment details
+
+1. In **Billing & Plans**, select **Manage billing**.
+
+The billing portal opens in your browser. The button is disabled until your organization has a billing account.
+
+## Restore access when a license is missing or expired
+
+When the active organization has no valid license, Robonito opens the **Choose a plan to continue** page instead of the Dashboard. On this page you can:
+
+- Switch to another organization that has a valid license.
+- Select **Manage Workspaces** to open your organizations and workspaces.
+- Review the plan and usage, or manage billing.
+- Select **Logout**.
+
+After the plan is active again, sign in again to open the Dashboard.
+
+## Troubleshooting
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| "No active plan assigned. Contact your license administrator." | The organization has no plan | Ask an Owner or Admin, or contact support. |
+| "The organization has no active plan. Ask your admin to assign one." | A run needs an active plan | Assign or renew the plan. |
+| "The plan's ... are used up" | You reached an included amount and the plan blocks overage | Raise the limit or upgrade the plan, or wait for the next period. |
+| "The plan does not include this kind of run. Ask your admin to upgrade the plan." | The feature is not part of the plan | Run locally if the test type allows it, or upgrade. |
+| "Waiting for a free parallel slot" | All parallel slots are in use | Wait. Pending runs start as others finish. They fail if no slot is free within 2 hours. |
+
+## Related
+
+- [Cloud execution](/docs/executions/cloud)
+- [Parallel runs](/docs/executions/parallelization)
+- [User settings](/docs/environment-manager/user-settings)
+- [Troubleshooting](/docs/troubleshooting)

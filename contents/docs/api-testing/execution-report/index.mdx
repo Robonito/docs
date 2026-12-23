@@ -1,49 +1,94 @@
-# Execution Reports (API)
+# API Execution Report
 
-Execution Reports in Robonito provide a detailed, historical record of every API test run. This allows your team to actively monitor APIs, evaluate performance over time, and quickly troubleshoot any test failures.
+Read the result of an API test, from a single request you just sent to every saved run of the test case.
 
-Every report captures metadata regarding the request dispatched, the response received, and a breakdown of all assertion outcomes.
+## Before you begin
 
----
+Saved runs come from **Execute**, suite runs and schedules. **Send** and **Run flow** show their result in the editor only.
 
-## Accessing Your Execution History
+| Action | Permission |
+|---|---|
+| Run a saved test | `executions:trigger` |
+| Open the logs | `executions:read` |
 
-To view the execution histories of your automated tests:
+Running API tests in the cloud depends on your plan.
 
-1. **Navigate to Logs:** Click the **Logs** button located in the top navigation bar of the Robonito platform.
+## Run and open a report
 
-   ![Logs button highlighted in the top navigation bar of Robonito](/api-testing/api-logs-button.png)
+1. Open the test case and select **Execute** in the top bar.
+2. Choose where to run and the **Environment**, then select **Execute**.
+3. Select **Logs** in the top bar. A list shows the runs of this test case, with total runs, passed, failed and average duration.
+4. Select a run to open **Execution Logs**.
+5. On an API step, select **View API Details**.
 
-2. **Browse the History Table:** A panel will reveal a chronological table of past executions. Each row represents an individual API test or suite run.
+The step expands to show its request, response, timing and assertions. To see results across suites, use [Reports](/docs/reports).
 
-   ![Execution history table with rows for each API test run](/assets/web-testing/execution_logs_list.png)
+## Read a step's outcome
 
-3. **Inspect a Report:** Click on any specific row to open its detailed execution breakdown.
+A failed step shows a label for the kind of failure.
 
----
+| Label | Meaning | Where to look |
+|---|---|---|
+| **Request not sent** | The request could not be built, for example because a variable has no value | The error under the step |
+| **No response** | The server did not answer: a timeout, a connection error or a certificate error | **Environment**, URL and **Settings** |
+| **Unexpected status** | The status is an error that no assertion expects | The response body |
+| **Assertion failed** | A response arrived, but a check did not pass | **Assertions** |
+| **Value not taken** | A variable could not be extracted | The step's **Variables** |
+| **GraphQL errors** | The response contains GraphQL errors | The errors in the response body |
 
-## Decoding the Report View
+**Skipped** means that an earlier step failed, so this step did not run. When a flow runs over data rows, "Row 2 of 10" shows which row a step belongs to.
 
-Clicking into an execution report exposes diagnostic data segmented into three core categories:
+## Response tabs
 
-### 1. Request Details
-This section logs exactly what Robonito sent to the target server:
-- **HTTP Method & URL:** The action used (e.g., `POST`) alongside the full queried endpoint.
-- **Headers:** The exact list of HTTP headers sent.
-- **Request Body:** The formatted payload data transmitted (if applicable).
-- **Configurations:** Active variables or environments utilized during the run.
+| Tab | Shows |
+|---|---|
+| **Response** | The body, as **Pretty** or **Raw**, with a copy button |
+| **Media** | A preview of an image, audio or video response, and what the check found |
+| **Events** | For a stream: each event, how the stream ended, and its timing |
+| **Headers** | The response headers |
+| **Request** | The method, URL, headers and body that were sent |
+| **Timing** | Total time, response size, status code, the phases of the request, and the client certificate used |
+| **Chain** | Fields to reuse. In the editor only. See [Chaining](/docs/api-testing/chaining). |
+| **Assertions** | Each assertion with its result, and the expected and actual value |
 
-### 2. Response Details
-This section logs exactly what the API server returned:
-- **Status Code:** The HTTP status returned (e.g., `201 Created`).
-- **Response Time:** Total time taken (in milliseconds) round-trip.
-- **Headers:** Server-side response headers.
-- **Response Body:** The data payload returned to Robonito.
+**Media** and **Events** appear only when the response has them. gRPC and messaging steps have their own tabs, such as **Trailers**, **Messages** and **Timeline**. See [gRPC](/docs/api-testing/grpc) and [Messaging](/docs/api-testing/messaging).
 
-### 3. Assertion Results
-If assertions were active during the test, this section details their pass/fail results:
-- **Summary:** A list of every rule evaluated.
-- **Status Flags:** Explicit `✅ Passed` or `❌ Failed` indicators.
-- **Debugging Insights:** For failures, Robonito displays a side-by-side comparison showing the **Expected Value** versus the **Actual Value** returned. This helps you pinpoint the exact point of failure.
+### Stream timing
 
-  ![Failed assertion showing expected vs. actual value comparison side by side](/api-testing/api-failed-assertion.png)
+| Figure | Meaning |
+|---|---|
+| **First byte** | Time until the first data arrived |
+| **First event** | Time until the first complete event |
+| **Gaps between events** | The median, 95th percentile and longest gap |
+| **Read for** | How long Robonito read the stream |
+| **Events**, **Bytes** | The rate of events and data |
+
+## Open a large response
+
+A saved report shows the start of a long body. The whole body stays on the machine that ran the test.
+
+1. On that machine, select **Open full body**.
+2. Page through the body, or select **Save to file**.
+
+If the notice **Body cut at its size limit** appears, the response was larger than the request's **Body size limit (MB)**. Raise it in **Settings** and run again.
+
+## Watch a request in progress
+
+While a long request runs in the editor, the pane shows how much has arrived and the latest event. Select **Stop** to end it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Logs** is disabled | You do not have `executions:read` | Ask a workspace administrator |
+| A run you made is not in the list | It was made with **Send** or **Run flow** | Save the test and select **Execute** |
+| **Open full body** is missing | The test ran on another machine or in the cloud, or the body is no longer kept | Run the test again on this machine |
+| An assertion counts as not judged | A **Media Content (AI)** check could not be made, so the media was not judged | Read the reason shown on the assertion |
+| A step shows a badge about TLS verification | The request accepted a certificate without verifying it | Turn on **Verify TLS certificate** in [Settings](/docs/api-testing/configure-api-endpoint#change-connection-settings) |
+| Cloud execution over data rows is refused | Cloud runs do not read data rows | Run with **Local** |
+
+## Related
+
+- [Failure diagnosis](/docs/api-testing/failure-diagnosis)
+- [Executions](/docs/executions)
+- [Reports](/docs/reports)

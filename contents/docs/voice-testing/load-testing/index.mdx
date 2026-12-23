@@ -1,0 +1,114 @@
+# Voice Load Testing
+
+Use voice load testing to place many calls at once and see how your IVR or contact centre behaves under load.
+
+<Note title="Load runs place real calls" type="danger">
+Every call goes through your telephony account and is billed like any other call. Load test only systems you are authorized to test, and tell the teams that run them first.
+</Note>
+
+## Before you begin
+
+- Your plan must include voice load testing and enough concurrent lines.
+- Connect a telephony provider in [Connections and settings](/docs/voice-testing/connections).
+- Create at least one [voice test](/docs/voice-testing). Load calls follow its steps. Run it on its own first.
+- Check the calls-per-second limit of your telephony account.
+- For Genesys Cloud, open a Product Support ticket at least two weeks before the test to get authorization. Year-end blackouts apply. Start at no more than 10 calls per second, and run between 11 PM and 5 AM regional time.
+
+## Create a load profile
+
+![Voice IVR Load Testing tab with the New Profile button](/voice-testing/load-testing/load-profiles.png)
+
+1. In the sidebar, select **Performance**, then the **Voice IVR Load Testing** tab.
+2. Select **New Profile**.
+3. Enter a **Profile Name**.
+4. Under **Script Mix Allocation**, choose the voice tests and give each a **Weight (%)**. The weights must add up to 100. Each test can appear once.
+5. Set the schedule and the other fields in the table below.
+6. Select **Save Profile**.
+
+![Voice load test profile editor with script mix and schedule](/voice-testing/load-testing/load-profile.png)
+
+The profile appears in the **Load Profiles** list.
+
+| Field | Range | Default |
+| --- | --- | --- |
+| **Target Concurrency (Lines)** | 1 to 1,000 calls at once | 10 |
+| **Ramp-Up (Seconds)** | 0 or more | 30 |
+| **Soak Duration (Seconds)** | 1 or more | 120 |
+| **Ramp-Down (Seconds)** | 0 or more | 30 |
+| **Provisioned CPS (Rate Limit)** | 1 to 100 new calls per second | 5 |
+| **Sampling Rate (0.0 to 1.0)** | Above 0, up to 1. Entering 0 resets it to 0.1 | 0.1 |
+| **Virtual Agents** | 0 to 500 | 0 |
+
+### Choose which calls check their prompts
+
+| Option | Effect |
+| --- | --- |
+| **Every call** (default) | Transcribes every checked prompt. Finds an IVR that plays the wrong message only under load. Costs speech time and adds about a second to each check |
+| **Sampled calls only** | Other calls only time each prompt. Use it for capacity runs after functional tests have proved the wording |
+
+Calls that use **Hold a conversation** or a **Means this** check are always transcribed.
+
+### Add virtual agents
+
+Virtual agents answer the calls that your IVR transfers to a queue.
+
+1. Set **Virtual Agents** to 1 or more.
+2. Enter the **Agent number**. It must be one of the workspace's numbers that answer calls.
+3. In your IVR, set the agent queue to transfer to that number.
+4. Set **Talk time (seconds)**, default 30, and **Wrap-up time (seconds)**, default 5.
+
+## Start a run
+
+1. In the **Load Profiles** list, select **Start Run**.
+2. Read the confirmation. It shows the number of lines, the duration, the most call minutes the run can use, and how many calls are transcribed.
+3. Select **Place the calls**.
+
+The **Live Telemetry** view opens and refreshes every two seconds.
+
+## Watch and stop a run
+
+| Figure | Meaning |
+| --- | --- |
+| **Calls Up Now / Target** | Active calls against the target, with the most at once |
+| **Current CPS** | New calls per second |
+| **Answer Rate** or **Calls Completed** | Share of calls, with the share dropped |
+| **Avg Queue Wait** | Mean time in the queue |
+| **Mean MOS** | Audio quality from 1.0 to 5.0 |
+
+Calls that ended are counted as completed, abandoned, dropped, or failed. A dash means that no value is available.
+
+To stop early, select **Stop Run**, then **Confirm Stop**. Active calls finish draining before the run ends.
+
+## Read the report
+
+1. When the run ends, select **View Interaction Report**.
+2. Compare **Throughput**, **Peak Concurrency**, **IVR Traversal**, and **Queue Wait**. The timings show the p50, p90, p95, and p99 percentiles.
+3. Check single calls under **Interaction Call Records**.
+4. Select **Export CSV** or **Export JSON** to save the records.
+
+Robonito compares each call with the record kept by the telephony provider or contact centre.
+
+| Status | Meaning |
+| --- | --- |
+| Reconciled | The other record agrees |
+| Timing discrepancy | The records disagree on whether the call was answered, or on when it started or ended |
+| Unmatched | No other record of the call could be read |
+
+If the report shows "Waiting for Platform Data", wait a while and select **Reconcile with Platform**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "No voice tests yet" | The workspace has no voice test. | [Create one](/docs/voice-testing#create-a-voice-test). |
+| "Invalid Script Weights" | The weights do not add up to 100. | Adjust them. **Save Profile** stays disabled until they do. |
+| "Reachability Warning" | The target is high for the call rate. | Raise the CPS if your provider allows it, lower the target, or lengthen the ramp-up. |
+| "This run needs more lines at once than your plan allows." | The target is above your plan's limit. | Lower **Target Concurrency** or upgrade. |
+| "Your plan does not include voice load testing." | The feature is not in the plan. | See [Billing](/docs/organization/billing). |
+| Many failed calls | The provider or IVR may be refusing calls. | Check the **SIP Code** column and your provider's limits. |
+
+## Related
+
+- [Voice (IVR) testing](/docs/voice-testing)
+- [Voice connections and settings](/docs/voice-testing/connections)
+- [Performance testing](/docs/performance)

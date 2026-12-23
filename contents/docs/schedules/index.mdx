@@ -1,109 +1,88 @@
-# Test Case Scheduling
+# Schedules
 
-Schedules let you run test cases automatically at a recurring time — daily, weekly, or on a custom cadence — without any manual triggering. This is ideal for nightly regression pipelines, pre-deployment smoke runs, and continuous health monitoring.
+A schedule runs a set of test cases automatically every day or every week; use it for nightly regression runs and regular checks of an environment.
 
----
+## Before you begin
 
-## Creating a Schedule
+- You need `schedules:write` to create, edit, activate or deactivate a schedule, and `schedules:delete` to delete one. See [Roles & Permissions](/docs/organization/roles-permissions).
+- Create the [environment](/docs/environment-manager) the tests run against.
+- Run each test case once and confirm that it passes.
+- Make sure the application is reachable from where the schedule runs. An application that only your computer can reach fails.
 
-Navigate to the **Schedules** section in the left sidebar and click **New Schedule**.
+Schedules run as the workspace owner. They continue after the person who created them leaves the workspace.
 
-![Schedules Dashboard Overview](/test-case/schedule.png)
+## Create a schedule
 
-### 1. Configure Timing
+1. Click **Schedules** in the sidebar.
+2. Click **Add Schedule**. The **New Schedule** drawer opens.
+3. Enter a **Schedule Name**.
+4. Select the **Frequency**. For **Weekly**, also choose the day in **Select day**.
+5. Set the **Timezone** and **Execution time**.
+6. Select the **Environment**.
+7. Select at least one test case. Arrange the tests in the order you want them to run.
+8. Click **Create Schedule**.
 
-![New Schedule Configuration](/test-case/new-schedule.png)
+![New Schedule drawer with name, frequency, timezone and execution time fields](/schedules/new-schedule.png)
 
-| Field | Description |
+The schedule appears in the table with the status **Active** and the time of its **Upcoming Run**.
+
+## Schedule options
+
+| Field | Description | Default |
+|---|---|---|
+| **Schedule Name** | Required, at most 32 characters, and unique in the workspace. The name is saved in lower case. | None |
+| **Frequency** | **Daily** or **Weekly**. | **Daily** |
+| **Select day** | The day of the week. Shown for weekly schedules only. | Thursday |
+| **Timezone** | The time zone used for the execution time. You can search the list. | Your computer's time zone |
+| **Execution time** | The time of day the schedule starts. | 23:00 |
+| **Environment** | Required. The environment all tests in the schedule use. | None |
+| Test cases | Required. One or more test cases or suites, with their order. | None |
+
+The editor has no **Local** or **Cloud** choice, no custom interval and no notification settings. To connect a notification channel, see [Integrations](/docs/integrations).
+
+## Manage schedules
+
+![Schedules table with status, upcoming run and frequency columns](/schedules/schedules.png)
+
+| Column | What it shows |
 |---|---|
-| **Schedule Name** | A recognizable identifier (e.g., `Nightly Regression - Staging`). Maximum 32 characters. |
-| **Frequency** | How often to run: `Daily` or `Weekly` |
-| **Day** | If Weekly: the day of the week to run (Monday–Sunday) |
-| **Timezone** | The timezone the schedule clock runs in. Defaults to your machine's local timezone. |
-| **Execution Time** | The 24-hour time when the schedule fires (e.g., `02:00` for 2 AM) |
-| **Environment** | The workspace environment to execute against (required) |
+| **Name** | The schedule name. |
+| **Status** | **Active**, **Inactive** or **Paused**. |
+| **Upcoming Run** | When the schedule runs next. |
+| **Frequency** | Daily or weekly. |
+| **Created By** and **Created** | Who created the schedule, and when. |
+| **Actions** | **Deactivate Schedule** or **Activate Schedule**, **Edit Schedule**, and **Delete Schedule**. |
 
-### 2. Choose Local or Cloud Execution
+- To stop a schedule for a time, click **Deactivate Schedule**. Click **Activate Schedule** to start it again.
+- To change a schedule, click **Edit Schedule**, make your changes, and click **Update Schedule**.
+- To remove a schedule, click **Delete Schedule** and confirm with **Yes**.
 
-- **Cloud** — test cases execute on Robonito's cloud infrastructure. The Robonito desktop app does not need to be open. Recommended for all scheduled runs.
-- **Local** — test cases execute on your machine. **Requires the Robonito desktop app to be running and signed in at the scheduled time.** Use only when testing against services that are not accessible from the cloud (e.g., `localhost`, a private intranet).
+## When a schedule is paused automatically
 
-### 3. Select Test Cases
+A health check protects you from schedules that keep failing for the same reason.
 
-Use the search bar to find test cases by name, tag, or description. Check the boxes next to each test you want to include. You can drag to reorder the execution sequence.
+- A schedule is **Paused** when more than 30% of the tests in one run fail. This applies to runs of three or more tests.
+- The owner is alerted when a test fails three runs in a row for the same environment cause. Examples are an application that cannot be reached, a host name that does not resolve, a page that does not load, or a server error.
 
-> **Tip:** Tag your test cases (e.g., `nightly`, `smoke`) to make it easy to find and select the right subset when building a schedule. See [Tags →](../tags).
+Hover over the **Paused** status to read the reason. Fix the cause, then click **Activate Schedule**.
 
-### 4. Save
+## View the results
 
-Click **Create Schedule**. The schedule becomes active immediately and will fire at its next scheduled time.
+Each run of a schedule is recorded as a session. Open **Reports**, select **Execution Overview**, and search the **Sessions** list by schedule name.
 
----
+## Troubleshooting
 
-## Managing Schedules
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Add Schedule** is disabled | Your role does not include `schedules:write`. | Ask an administrator to change your role. |
+| The name is rejected | It is longer than 32 characters, or another schedule in the workspace uses it. | Enter a shorter or different name. |
+| The status is **Paused** | The health check paused the schedule. | Hover over the status, fix the cause, then click **Activate Schedule**. |
+| Tests pass on your computer and fail on the schedule | The application cannot be reached, or its host name does not resolve, from where the schedule runs. | Use a public URL, or allow Robonito Cloud's IP addresses in your firewall. |
+| The schedule runs at the wrong hour | The **Timezone** is not the one you expect. | Edit the schedule and select the correct time zone. |
 
-All schedules appear in the **Schedules** dashboard with their current state.
+## Related
 
-![Schedules Table Dashboard](/test-case/schedule-report.png)
-
-| Column | Description |
-|---|---|
-| **Name** | The schedule identifier |
-| **Status** | `ACTIVE` — the schedule will fire at the next interval. `PAUSED` — the clock is frozen. |
-| **Upcoming Run** | Countdown to the next execution |
-| **Frequency** | The configured cadence |
-| **Actions** | Pause/Resume, Edit, or Delete the schedule |
-
-### Pausing a Schedule
-
-Click the **⋯** menu next to a schedule and select **Pause**. The schedule is frozen and will not fire until you click **Resume**. The countdown timer stops and resumes from the same position.
-
-### Editing a Schedule
-
-Click **Edit** to open the schedule configuration. You can update the name, timing, frequency, timezone, execution environment, or the list of selected test cases.
-
-### Deleting a Schedule
-
-Click **Delete** to permanently remove the schedule. This does not delete the test cases — only the scheduled trigger.
-
----
-
-## How Scheduled Runs Work
-
-When a scheduled countdown fires:
-
-1. Robonito fetches all test cases mapped to that schedule.
-2. All tests are dispatched **in parallel** to cloud workers (or sequentially on local, if local mode is selected).
-3. Each test runs in an isolated browser or device instance.
-4. Robonito generates a unified **Execution Report** once all tests complete, visible in the [Reports →](../reports) dashboard with the execution source labeled `SCHEDULE`.
-5. If notifications are configured, a summary is delivered to the connected notification channel (Slack, email, etc.).
-
----
-
-## Viewing Scheduled Run History
-
-Every time a schedule fires, a new entry appears in the **Reports** dashboard:
-
-1. Navigate to **Reports** in the sidebar.
-2. Use the **Execution Type** filter and select `Schedule`.
-3. All scheduled runs are listed with their pass/fail status, the schedule name, and the execution timestamp.
-
----
-
-## Notifications on Schedule Completion
-
-Configure Robonito to send a notification after each scheduled run — whether the suite passed, failed, or had mixed results. Notification channels are configured in your workspace's Integrations settings.
-
-Supported notification channels: [Slack →](../integrations/slack), [Microsoft Teams →](../integrations/microsoft-teams), [Google Chat →](../integrations/google-chat)
-
-![Notification channel configuration showing Slack webhook setup for schedule completion alerts](/schedules/schedules-slack-webhook.png)
-
----
-
-## Best Practices
-
-- **Use cloud execution for all overnight runs** — local execution requires your machine to be on and the app running, which is unreliable for unattended schedules.
-- **Keep nightly schedules lean** — include only your most critical regression tests. Long-running schedules that fail midway are harder to debug.
-- **Set the timezone explicitly** — schedules default to your local timezone at creation, but if your team is distributed, pick a shared reference timezone (e.g., UTC).
-- **Review the Reports dashboard each morning** — scheduled runs generate reports overnight. Check for failures before starting the workday.
-- **Use Weekly schedules for full regression** — run a comprehensive regression once per week (e.g., Sunday night) and a focused smoke suite nightly.
+- [Run tests](/docs/executions)
+- [Test suites](/docs/suites)
+- [Execution overview report](/docs/reports/execution-overview)
+- [Integrations](/docs/integrations)

@@ -1,89 +1,71 @@
 # Local Execution
 
-Local execution runs your tests on your own machine, using browsers and devices installed through the Robonito environment manager. It gives you immediate access to services running on `localhost` and lets you watch tests live in a real browser window.
+Local execution runs a test on your own computer; use it while you build or debug a test, or when the application is reachable only from your network.
 
----
+## Before you begin
 
-## When to Use Local Execution
+- You need the `executions:trigger` permission.
+- Create an [environment](/docs/environment-manager) for the workspace.
+- For web tests, check that the browser you plan to use is available. See [Browsers](/docs/environment-manager/browsers).
+- For mobile tests, complete the [mobile setup](/docs/environment-manager/mobile-setup). Local iOS runs need macOS.
+- Stay signed in and keep the app open. Signing out aborts local runs.
 
-| Situation | Use Local |
-|---|---|
-| Testing against `localhost` or a private intranet | ✅ Yes |
-| Debugging a failing test step-by-step | ✅ Yes |
-| Watching the test run live in a browser | ✅ Yes |
-| Unattended overnight regression pipeline | ❌ Use Cloud |
-| Running tests in CI/CD without a desktop app | ❌ Use Cloud |
-| Parallel execution across multiple browsers | ❌ Use Cloud |
+## Run a web test locally
 
----
+1. Open the test case in **Test Explorer** and click **Execute**.
+2. Under **Runs on**, keep **Local** selected.
+3. Select the **Environment**.
+4. In **Configuration for this run**, select one configuration. The app preselects the default configuration, or the oldest one if there is no default.
+5. Click **Execute**. The button shows **Processing** while the test runs.
 
-## Running a Test Locally
+![Execution Configuration drawer set to a local run with a selected configuration](/executions/local/local-run.png)
 
-### From a Single Test Case
+When the run ends, the app shows **Execution Completed** and opens the **Test Case Report**. Click the new row to open **Execution Logs**.
 
-1. Open the test case in the editor.
-2. Click **Execute**.
-3. In the execution dialog, set **Runs on** to `Local`.
-4. Select an **Environment** from the dropdown.
-5. Click **Run**.
+<Note title="Runs without a configuration" type="note">
 
-Robonito launches a browser window on your machine and replays every recorded step in sequence. You can watch it run in real time.
+If the test case has no configuration, a local run uses the recorded defaults and accessibility checks are off.
 
-> **Requirement:** The Robonito desktop application must be open and you must be signed in for local execution to work. If the app is closed, scheduled local runs will not fire.
+</Note>
 
-![Execution dialog with Local selected, Environment dropdown highlighted, and Run button](/executions/execution-local-dialog.png)
+## Run an API test locally
 
-### From a Suite
+1. Open the test case and click **Execute**.
+2. Keep **Local** selected and choose the **Environment**.
+3. Click **Execute**.
 
-1. Open the suite in the test explorer.
-2. Click **Execute** in the suite toolbar.
-3. Select `Local` and choose an environment.
-4. All test cases in the suite run sequentially on your machine.
+Run API tests that use data rows locally. The cloud does not run them.
 
----
+## Run a mobile test locally
 
-## Local Execution Behavior
+1. Open the test case and click **Execute**.
+2. Under **Runs on**, select **Local**.
+3. In **Device Type**, select the local emulator or, for Android, the device connected by USB.
+4. Select the device. If it is not listed, click **Refresh devices**.
+5. Optional: select another **App version** for this run.
+6. Click **Execute**.
 
-- **Sequential** — test cases run one after another, not in parallel.
-- **Same browser session** — each test case gets a fresh browser instance.
-- **Live browser window** — a real visible browser opens for each test. You can watch every step execute.
-- **No VPN required** — because the test runs on your machine, it can reach any host your machine can reach, including `localhost` and private network hosts.
+The device screen is mirrored in the app while the test runs, and you can cancel the run from there.
 
----
+For a USB device, USB debugging must be enabled and authorized on the device.
 
-## Available Browsers (Local)
+## Run with a data source
 
-Browsers must be installed via the [Browser Management →](../../environment-manager/browsers) page before they are available for local runs.
+When a [data source is applied](/docs/data-source/apply-data-source) to the test case, a local run executes the test once for each row. The rows appear as separate executions in the same session.
 
-| Browser | Notes |
-|---|---|
-| **Chrome** | Default. Most compatible. |
-| **Firefox** | Excellent for cross-browser testing. |
-| **Edge** | Windows systems installed via a separate installer. |
-| **WebKit (Safari)** | macOS only. Requires macOS installation. |
+## Troubleshooting
 
----
+| Symptom | Cause | Fix |
+|---|---|---|
+| **At least one environment is required. Create an environment to proceed.** | The workspace has no environment. | Create one in **Environments**, then open **Execute** again. |
+| The USB device is not listed | USB debugging is off or not authorized. | Enable USB debugging, accept the prompt on the device, then click **Refresh devices**. |
+| **Local** is not available for an iOS test | The computer does not run macOS. | Run the test in the [cloud](/docs/executions/cloud). |
+| The run is marked Aborted | You signed out during the run. | Sign in and run the test again. |
+| **Browser was closed** or **Browser crashed** | The browser window ended before the test did. | Run again and leave the browser window open. Check the installed browser in [Browsers](/docs/environment-manager/browsers). |
 
-## Headless Mode
+## Related
 
-The browser node in your test case has a **Headless Mode** toggle. When enabled, the browser runs invisibly in the background — no window opens. Useful for fast background validation when you do not need to watch the run.
-
----
-
-## Viewing Results
-
-When the run completes, Robonito automatically opens the execution report. You can also find it later in **Reports → Execution Type: Test Case** filtered to your local runs.
-
-Local execution reports show the same step-level detail as cloud reports: pass/fail per step, screenshots on failure, DOM state, and assertion results.
-
----
-
-## Troubleshooting Local Runs
-
-| Symptom | Solution |
-|---|---|
-| "Browser not found" error | Install the browser in **Environment Manager → Browser Management** |
-| Test hangs and never completes | Check that the target URL is reachable from your machine |
-| Steps fail that pass in cloud | Check for timing differences — cloud machines may be faster/slower; add Wait steps |
-| Local scheduled run didn't fire | Confirm the Robonito app was open and signed in at the scheduled time |
-| Video / network capture missing | Enable capture in the Browser node options of the test case |
+- [Run tests](/docs/executions)
+- [Cloud execution](/docs/executions/cloud)
+- [Web execution flow](/docs/web-testing/execution-flow)
+- [Mobile setup](/docs/environment-manager/mobile-setup)

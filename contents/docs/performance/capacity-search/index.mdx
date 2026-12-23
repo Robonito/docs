@@ -1,0 +1,85 @@
+# Capacity Search
+
+A capacity search, called a guided search in the app, runs a series of load tests to find the most users your API can handle within its targets; use it when you need the limit and not only a pass or fail at one load.
+
+## How the search works
+
+Each step is a separate load test with steady load.
+
+1. The search starts at the first step's number of users.
+2. While steps pass, it doubles the users, up to the ceiling.
+3. When a step misses a target, it narrows between the last load that passed and the first that failed.
+4. If the first step fails, it halves the load until a step passes.
+5. It stops when the two loads are close together, or when it reaches the ceiling or its budget.
+
+A step that cannot be judged runs once more.
+
+## Before you begin
+
+- Select the API test cases and the environment on the **API Load Testing** tab.
+- Use a test environment. The search runs load high enough to make the system miss its targets.
+- Plan for the time. A search with the default settings runs up to 8 steps of 3 minutes.
+
+The search varies the number of virtual users. It is not available for a plan that sets a start rate.
+
+## Run a guided search
+
+1. In **Performance**, open the **Performance assistant**.
+2. Click **Choose a goal** and select **Find the limit**. You can also describe the goal in words.
+3. Set the optional fields, such as **Users** and **p95 target (ms)**, then click **Propose a plan**.
+4. Click **Guided search**. The **Guided search for the limit** window opens.
+5. Set the targets, the load and the budget.
+6. Read the summary of the most steps, minutes and users the search can use, and any warnings.
+7. Click **Start the search**.
+8. If the search waits for you between steps, click **Run the next step** or **Cancel the search**.
+
+The monitor shows the current step, the budget used, and a table of finished steps.
+
+## Search settings
+
+| Field | Description | Default | Range |
+|---|---|---|---|
+| **p95 at most (ms)**, **p99 at most (ms)** | Response time each step must hold. | From the plan | 1 to 60,000 |
+| **Errors at most (%)** | Error rate each step must hold. | From the plan | 0 to 100 |
+| **First step (users)** | Where the search starts. | One fifth of the ceiling | 1 to 10,000 |
+| **Ceiling (users)** | The highest load to try. | The plan's peak | 1 to 10,000 |
+| **Each step (minutes)** | Length of each step. | 3 | 1 to 30 |
+| **Most steps** | Budget of steps. | 8 | 1 to 20 |
+| **Most minutes in all** | Budget of time. | 24 | 1 to 240 |
+| **Most users** | Budget of users. | The ceiling | 1 to 10,000 |
+| **Ask me before each step after the first** | Wait for confirmation between steps. | On | None |
+
+## Read the result
+
+| Result | Meaning |
+|---|---|
+| **Limited by the system** | The system met its targets at one load and missed them at a higher one. The limit is between them. |
+| **Limited by the load generator: the system's limit wasn't reached** | Your computer could not send more load. The system may handle more. |
+| **No limit found within the search** | Every step passed. Raise the ceiling and search again. |
+| **Limit not found** | The search stopped before it could tell. |
+
+The report shows **Last load that met every target** and **First load that missed a target**. Click **Open this step's run** to see the full results of either one. **What to run next** suggests a load test, a soak test or a wider search.
+
+| Step result | Meaning |
+|---|---|
+| Passed | The step met every target. |
+| Failed | The step missed a target. |
+| Generator limited | Your computer could not deliver the load. |
+| Not judged | Too few requests completed to compare with the targets. |
+| Error | The run ended with an error, and the search stops. |
+| Stopped | You cancelled the search. |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Guided search** is not shown | The plan has another goal, sets a start rate, or is out of date. | Select **Find the limit**, choose **Users at once**, and plan again. |
+| **Fix these first** is shown | A setting is out of range, or the time budget does not fit one step. | Correct the fields that the message lists. |
+| A lower load failed after a higher one passed | The system behaved differently between steps. | Run the search again around the limit before you rely on it. |
+| Steps are **Not judged** | The steps are too short, or the load is too light. | Increase **Each step (minutes)** or **First step (users)**. |
+
+## Related
+
+- [Performance assistant](/docs/performance/assistant)
+- [Performance monitor](/docs/performance/monitor)
+- [Run history & findings](/docs/performance/run-history)

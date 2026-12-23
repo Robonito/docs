@@ -1,78 +1,75 @@
-# Browser Management
+# Browsers
 
-The **Browser Management** section allows you to download, install, and securely manage the browsers used for test recording and execution within the Robonito application.
+Use the **Browsers** section of User Settings to download, install, and remove the browsers that Robonito uses for local web tests.
 
-Only browsers that are explicitly downloaded or actively detected on your system are available for use in your automated test runs.
+## Open browser management
 
----
+1. Select your avatar at the top right, then **User Settings**.
+2. Select **Browsers**.
 
-## Accessing Browser Management
+![Browser Management page listing Chrome, Firefox, and Edge with their status](/environment-manager/browsers/browser-management.png)
 
-To view and manage your test browsers:
+The **Browser Management** page lists each browser and its status.
 
-1. Log in to your Robonito workspace.
-2. Click on your **Profile** icon located in the top-right corner of the interface.  
-   ![Profile Icon](/test-case/profile.png)
-3. Select **Settings** from the profile dropdown menu.
-4. Click on the **Browser** tab in the settings sidebar.  
-   ![Browser Settings Menu](/test-case/setting.png)
+## Browser support
 
-The Browser Management dashboard will open, giving you direct control over your automation environment's browsers.
+| Browser | Windows | macOS | Linux | Browser extensions in tests |
+| --- | --- | --- | --- | --- |
+| **Google Chrome** | Download | Download | Download | Yes |
+| **Microsoft Edge** | Detected if installed | Download and install | Detected if installed | Yes |
+| **Mozilla Firefox** | Download | Download | Download | No |
 
----
+A web test's launch options list only the browsers that are downloaded or installed on your computer. If a browser is missing there, add it on this page.
 
-## Supported Browsers in Robonito
+Chrome and Firefox are portable copies that Robonito keeps for its own use. They do not replace the browsers you already have. Microsoft Edge is installed for the whole system by its own installer.
 
-Robonito supports three main browsers for recording and test execution. The application provides dedicated, portable versions for Chrome and Firefox to guarantee consistent execution, while leveraging system installations for Microsoft Edge.
+## Download a browser
 
-![Supported Browsers Downloads Interface](/test-case/browser-downloads.png)
+1. Find a browser with the status **Not Installed**.
+2. Select **Download**.
+3. Wait for the progress dialog to finish. You cannot close it during the download.
 
-### 1. Google Chrome
-**Initial Status:** `Downloaded` (Default)
-- A portable version of Google Chrome is downloaded by default when you install Robonito. 
-- It is fully ready for immediate use during both test recording and batch execution.
-- Can be manually deleted from your Robonito environment if no longer required.
+The status changes to **Downloaded**.
 
-### 2. Mozilla Firefox
-**Initial Status:** `Not Installed`
-- Must be explicitly requested and downloaded within Robonito before it can be used for automation.
-- **To Setup:** Click the **Download** button next to Mozilla Firefox. Once the internal fetching process finishes, Firefox becomes immediately available for your test execution pipelines.
+## Install Microsoft Edge on macOS
 
-### 3. Microsoft Edge
-**Initial Status:** `System Installed`
-- Microsoft Edge is installed system-wide using its official installer, rather than a portable download within Robonito.
-- Robonito will automatically detect its presence and make it available. 
-- *Note for macOS users:* Microsoft Edge requires a manual system installation on macOS before Robonito can detect it.
+1. Select **Download** next to Microsoft Edge.
+2. When you see "Download successful!", select **Launch Installer**.
+3. Complete the installer.
 
-*(Note: Apple Safari/WebKit is currently unsupported in the Robonito Desktop active browser UI).*
+Robonito checks for Edge every few seconds and shows **System Installed** when it finds it. If you closed the installer, the status is **Ready to Install**. Select **Install** to open it again.
 
----
+On Windows and Linux, install Edge from Microsoft. Robonito then detects it in its standard location.
 
-## Managing Your Browsers
+## Remove a browser
 
-### Downloading a New Browser
-- Click the **Download** button located directly next to the required browser name (e.g., Mozilla Firefox).
-- *Wait briefly:* Initial download times may vary based on your local internet configuration and speeds.
-- Once completed, the browser status officially changes to **Downloaded**.
+1. Select the trash icon next to a browser with the status **Downloaded**.
+2. Select **Delete** to confirm.
 
-### Removing an Existing Browser
-- Click the **Delete (Trash)** icon next to an actively downloaded portable browser (like Google Chrome or Firefox).
-- The browser codebase is safely wiped from the local host system, freeing up designated storage space.
-- The removed browser will instantly disappear from your active recording and execution dropdown menus.
+You cannot undo this, but you can download the browser again. Edge has no trash icon. Remove it with your operating system.
 
-*(Note: Because Microsoft Edge relies on system-wide installation, it cannot be deleted directly from via the Robonito UI trash icon).*
+## Status reference
 
----
+| Status | Meaning |
+| --- | --- |
+| **Not Installed** | Robonito did not find the browser |
+| **Downloaded** | A portable copy is ready |
+| **Ready to Install** | The Edge installer is downloaded on macOS but has not finished |
+| **System Installed** | The browser is installed on the computer |
 
-## Browser Availability During Execution
+## Troubleshooting
 
-Robonito explicitly restricts test configurations to guarantee successful runs:
-- Only browsers officially marked as **Downloaded** or **System Installed** can be configured during test recording and execution.
-- Browsers marked as `Not Installed` will be completely hidden from the test browser selection dropdown menus until they are successfully fetched.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Download Failed" for Edge on Windows or Linux | Robonito has no Edge download for these systems. | Install Edge from Microsoft, then reopen the page. |
+| "Download Failed" for another browser | The network or a proxy blocked the download. | Check the connection and try again. |
+| "Delete Failed" | The browser may be in use. | Stop local runs and recordings, then try again. |
+| "Could not launch Edge installer" | The installer could not open. | Download Edge again, or install it from Microsoft. |
+| "Failed to load browser states" | The status check failed. | Reopen the page. |
 
----
+## Related
 
-> **Important Notes & Best Practices:**
-> - **Initial Downloads:** Downloading new browsers directly affects your local machine's storage limit. Ensure your device has sufficient disk space available.
-> - **Network Impact:** Ensure you are on a stable internet connection before initiating a browser download inside the app.
-> - **Proactive Setup:** We highly recommend downloading all your required browser targets simultaneously before actively recording new QA projects!
+- [User settings](/docs/environment-manager/user-settings)
+- [Mobile setup](/docs/environment-manager/mobile-setup)
+- [Record a web test](/docs/web-testing/recording)
+- [Local execution](/docs/executions/local)

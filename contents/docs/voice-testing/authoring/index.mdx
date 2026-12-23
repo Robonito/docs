@@ -1,0 +1,90 @@
+# Author Voice Tests with Chat
+
+Use **Build with AI** to describe a call in plain words and have an assistant build or change the steps of a voice test.
+
+## Before you begin
+
+- [Create a voice test](/docs/voice-testing#create-a-voice-test) and open it.
+- View the default version of the test. **Build with AI** is not available on other versions.
+
+## Build the steps
+
+1. In the voice test, select **Build with AI**.
+2. Describe the call. Include the number or variable to dial, what the caller hears, the keys to press, and the result you expect.
+3. Optional: select the paper clip to attach a file, such as a call flow diagram. You can attach up to three files to a message.
+4. Press Enter to send. Press Shift+Enter for a new line.
+5. If the assistant asks for permission, select **Approve** or **Decline**.
+
+The assistant changes the steps in the test and shows a summary of the change. You can edit any step by hand afterwards.
+
+To stop the assistant while it works, select the stop button.
+
+## Example messages
+
+- Build a test for my IVR: choose English, enter an employee ID, pick Support, then hang up.
+- After the language menu, check that pressing 9 is refused.
+- Make this one test cover every language and department from my data source.
+- It is an AI agent: ask about opening hours and check the answer says nine to six.
+
+## Undo a change
+
+Select **Undo** on the change summary. You can undo only the latest change.
+
+## Test against a data source
+
+Attach a table when you want one call for each row, or when you want to check an AI agent's answers against known facts.
+
+1. Upload the file in [Data sources](/docs/data-source/upload-data-source).
+2. Open a voice test that has at least one step, and expand **What calls are checked against**.
+
+   ![What calls are checked against, with a data source field for calls the test places and calls it answers](/voice-testing/checked-against.png)
+
+3. Under **Calls this test places** or **Calls this test answers**, select **Attach a data source**.
+4. Choose the **Data source** and match its columns:
+
+   | Field | Use |
+   | --- | --- |
+   | **What the caller asks** | The question for the agent. Leave it empty for a table that only feeds the steps |
+   | **What a correct answer says** | The expected answer. If it is empty, accuracy is reported as unproven |
+   | **The facts behind it** | What the agent may rely on. Used to catch answers it makes up |
+
+5. Select **Attach**.
+6. To grade the answers, pick a grading model. Calls stay ungraded until you pick one. Grading uses a model call for each run.
+7. To place a call for each row, turn on **Call once per row**. It covers up to 25 rows.
+8. Select **Save**.
+
+You can use the other columns in steps as variables, for example `{{!language}}`. If an environment variable has the same name, these calls use the value from the table.
+
+Attached tables also appear under **Data Sources** > **Tables**.
+
+<Note title="Each row is a call" type="warning">
+**Call once per row** places a separate billed call for each row. If the test also repeats each call, the number of calls is multiplied.
+</Note>
+
+After a run, the **Knowledge** tab shows each row as **Knew it**, **Got it wrong**, or **Not checked**.
+
+## Check how well the judge agrees with you
+
+**Means this** checks use a model as the judge. To see whether you can trust it, label some replies:
+
+1. Open the run's log and find a **Means this** check.
+2. Answer "Did this reply mean what the check asks?" with **Yes** or **No**.
+3. Label replies that should pass and replies that should fail.
+
+In the test's **Voice Settings**, **How far the judge agrees with people** shows the agreement for each judge model.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Build with AI** is missing | You are viewing another version of the test. | Switch to the default version. |
+| **Undo** is disabled | A newer change exists, or the assistant is working. | Undo the latest change first, or wait. |
+| A file does not attach | The type is not supported, the file is too large, or three files are attached. | Use a smaller file or remove one. |
+| "This workspace has no data sources yet." | Nothing is uploaded. | Upload a file in Data sources. |
+| "No rows have anything in ..." | The chosen column is empty. | Choose another column. |
+
+## Related
+
+- [Voice (IVR) testing](/docs/voice-testing)
+- [Voice connections and settings](/docs/voice-testing/connections)
+- [Data sources](/docs/data-source)

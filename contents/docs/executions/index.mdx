@@ -1,51 +1,132 @@
-# Test Case Execution
+# Run Tests
 
-Robonito allows you to execute your automated test cases using isolated execution environments. The **Execution Configuration** dialog enables you to explicitly define where a test case should run and which browser it should use before starting the automation engine.
+An execution runs a test case, or a batch of test cases, against an environment and records the result, logs and evidence; use this page to choose where and how to run your tests.
 
-This dialog appears automatically when you click the **Execute** button on any test case.
+## Before you begin
 
-![Execution Configuration Dialog](/test-case/execution.png)
+- You need the `executions:trigger` permission to run tests and `executions:read` to open their logs. See [Roles & Permissions](/docs/organization/roles-permissions).
+- Your workspace needs at least one [environment](/docs/environment-manager). Without one, the app shows **At least one environment is required. Create an environment to proceed.**
+- The test case must have recorded steps.
+- Cloud runs must be included in your plan. See [Billing & Usage](/docs/organization/billing).
 
----
+## Choose how to run
 
-## The Execution Configuration
+| Way to run | Use it when | Guide |
+|---|---|---|
+| **Local** | You are building or debugging a test, or the application is reachable only from your computer. | [Local execution](/docs/executions/local) |
+| **Cloud** | You want runs that do not use your computer, on one or more browser configurations. | [Cloud execution](/docs/executions/cloud) |
+| **Run tests in batch** | You want to run several test cases in one session. | [Parallel and batch execution](/docs/executions/parallelization) |
+| **Schedule** | You want the same tests to run daily or weekly. | [Schedules](/docs/schedules) |
 
-The **Execution Configuration** panel provides options to control your test execution footprint:
+What each test type supports:
 
-### 1. Runs On
-Select the underlying infrastructure where you want to execute your test case.
+| Test type | Local | Cloud |
+|---|---|---|
+| Web | Yes | Yes, with at least one execution configuration |
+| API | Yes | Yes, unless the test runs over data rows |
+| Android | Yes, on an emulator or a USB device | Yes, with a complete device configuration |
+| iOS | On macOS only | Yes, on real devices |
+| Voice | No | Yes, always |
 
-- **[Local Execution](./executions/local):** Executes the test case on your current workstation using your natively installed Robonito application.
-  - *Best used for:* Active test development, initial debugging, and script validation.
-- **[Cloud Execution](./executions/cloud) (Premium):** Executes the test case entirely on Robonito-managed servers.
-  - *Best used for:* CI/CD scheduled runs, enterprise scalability, and freeing up your local system resources.
+## Run a test case
 
-### 2. Environment Variables
-Select the target software metadata you want the test case to execute under.
-- Currently defaults to your **Local** profile to use your local browser storage and cache environments seamlessly.
+1. Open the test case in **Test Explorer**.
+2. Click **Execute**. The **Execution Configuration** drawer opens.
+3. Under **Runs on**, select **Local** or **Cloud**. Voice tests have no selector because they always run in the cloud.
+4. Select an **Environment**. The drawer starts with your active environment.
+5. Check the configuration for the test type. For web tests, see [Execution options](#execution-options).
+6. Click **Execute**.
 
----
+![Execution Configuration drawer with Local selected and an environment chosen](/executions/execution-configuration.png)
 
-## Cloud Access
+A local run finishes with **Execution Completed** and opens the test case report. A cloud run closes the drawer and shows **Execution Started**, because the run continues in the cloud.
 
-Cloud execution is available as a scalable **premium feature**.
+If the test case uses a [data source](/docs/data-source), a local run executes once for each data row. All rows are recorded in one session.
 
-If your Robonito workspace does not have an active premium plan:
-- The **Execute** button for cloud runs will dynamically disable itself.
-- A visual prompt will guide you on how to upgrade your workspace.
+## Execution options
 
-To request premium cloud capabilities for your team, please reach out to Robonito Support via email or our community Slack channel.
+### Web configuration
 
----
+A web test case can have several configurations. Click **+ Add New** in **Execution Configurations** to create one, or click an existing configuration to edit it, then click **Save config**. The default configuration carries a **Default** badge and cannot be deleted.
 
-## Executing a Test Case
+| Field | Options | Default |
+|---|---|---|
+| **Platform** | Fixed; shown for information | Linux |
+| **Browser** | Chrome, Firefox, Safari, MicrosoftEdge | Chrome |
+| **Screen Size** | Phone, tablet and desktop presets, listed below | 1280x1024 |
+| **Enable WebGL** | On or off | Off |
+| **Run accessibility check on this test case** | On or off. See [Accessibility](/docs/accessibility). | Off |
 
-To start your automation run:
+The app sets the browser version for you. You cannot enter a custom screen size.
 
-1. Double-check your selected **Runs On** infrastructure and **Environment** dropdowns.
-2. Click the primary **Execute** button to initiate the run.
+| Screen size group | Available sizes |
+|---|---|
+| Phones | 360x740, 320x658, 375x667, 390x844, 393x786, 412x915, 430x932 |
+| Tablets and foldables | 712x1138, 820x1180, 1024x1366, 540x720 |
+| Desktop | 800x600, 1024x786, 1280x720, 1280x960, 1280x1024, 1300x800, 1300x900, 1440x900, 1600x1200, 1680x1050, 1920x1080, 2048x1536, 2560x1440, 2560x1600 |
 
-Once the automated execution starts:
-- The test case begins executing sequentially exactly as you recorded it.
-- Your execution progress is tracked and displayed in real-time.
-- Visual logs and data results are generated immediately upon completion.
+### Mobile configuration
+
+| Field | Applies to | Description |
+|---|---|---|
+| **Device Type** | Local and cloud | A local emulator, an Android device connected by USB, or a cloud device. |
+| **App version** | Local and cloud | Runs this time on another version of the app, without changing the test. |
+| **Device type** | Cloud | **Virtual device** or **Real device**. iOS uses real devices only. |
+| **OS version** | Cloud | Chosen from the versions available in the cloud when you open the list. |
+| **Device model** | Cloud | The device to run on. |
+| **Start Device 2** | Cloud, Android tests that use two devices | Start the second device at its launch step, or when the run starts. |
+| **Continue on failure** | Cloud | Keeps running the remaining steps after a step fails. |
+| **Enable WebGL** | Cloud | Turns on WebGL for the run. |
+
+## Read the results
+
+Click **Logs** on a test case to open its **Test Case Report**. It shows total runs, passed, failed, average duration, the health percentage and a table of runs. The table shows 15 runs per page and refreshes every 20 seconds. Click a run to open **Execution Logs**.
+
+![Execution Logs drawer listing each step with its result](/executions/execution-logs.png)
+
+| Tab in Execution Logs | Test type | What it shows |
+|---|---|---|
+| **All Logs** | All | Each step with its result, screenshots, and expected, actual and difference images for visual checks. Search by step or action type. |
+| **Videos** | Web, mobile | The recording of the run. |
+| **Console** | Web | Browser console output. Search by message, URL or level. |
+| **Network** | Web | Requests with headers, cookies, body, response and timing. Filter by type, or use **Generate API suite from traffic**. |
+| **Appium Logs**, **Device Logs**, **TCP Dump** | Mobile | Automation, device and network output. |
+| **Performance** | Mobile | Device telemetry, captured on local Android runs. |
+| **Smart Insights** | All | Risk, stability, flakiness, new errors and comparison with the baseline. It appears after the execution completes. |
+
+While a test runs, its logs refresh every 5 seconds. API and voice runs have their own report views. See the [API execution report](/docs/api-testing/execution-report) and [Voice testing](/docs/voice-testing).
+
+## Execution statuses
+
+![Test Case Report with total, passed and failed runs and the run history](/executions/test-case-report.png)
+
+| Status | Meaning |
+|---|---|
+| Pending | The run is waiting to start. |
+| Spinning-up | The machine or device for the run is starting. |
+| In-progress | Steps are running. |
+| Passed | Every required step passed. |
+| Failed | A required step failed, or the run could not finish. |
+| Skipped | The test or step was not run. |
+| Aborted | The run was stopped before it finished. |
+| Completed | The session has finished. |
+
+A step that did not run is marked **Pending**, **Skipped**, **Not run** or **No logs**. An optional step that fails does not fail the run.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Execute** is disabled and shows a permission message | Your role does not include `executions:trigger`. | Ask an organization administrator to change your role. |
+| **Please record the test case first.** | The test case has no steps. | [Record the test](/docs/web-testing/recording), then run it again. |
+| The run reports **App unreachable from this runner** | The machine that ran the test cannot reach the application. | Run locally, or make the application reachable from the cloud. |
+| The run reports **App host name does not resolve** | The host name is internal, or wrong in the environment. | Check the URL in the environment. Run locally if the name is internal. |
+| The run reports **Signed out mid-run** | The application ended the session. | Update the login steps or the [saved login](/docs/web-testing/saved-logins). |
+| The run reports **Variable not set** | A step uses a variable that has no value in the selected environment. | Add the value in [Variables](/docs/variables), or select another environment. |
+
+## Related
+
+- [Local execution](/docs/executions/local)
+- [Cloud execution](/docs/executions/cloud)
+- [Parallel and batch execution](/docs/executions/parallelization)
+- [Execution overview report](/docs/reports/execution-overview)

@@ -1,0 +1,55 @@
+# Execution Overview
+
+The execution overview lists every run session in a workspace with its results; use it to check a batch or schedule, open failed tests and download a PDF report.
+
+## Review a session
+
+1. Click **Reports** and select **Execution Overview**.
+2. In **Sessions**, search by suite, schedule or ID, or set a date range. Click **Refresh** to load new sessions.
+3. Select a session. Its passed and failed counts appear in the list, and its details open beside it.
+4. In **Test Cases**, select **All**, **Passed**, **Failed** or **Flaky**.
+5. Click a test case to open its **Execution Logs**.
+
+![Execution Overview with the session list, results chart and test cases](/reports/execution-overview/execution-overview.png)
+
+A session is one run of a test case, a batch, a schedule, or a test with several data rows. For the tabs in the logs, see [Read the results](/docs/executions#read-the-results).
+
+## What the page shows
+
+| Area | What it shows |
+|---|---|
+| **Workspace insights** | **Latest run volume**, **Latest pass rate**, **Latest avg duration** and **Latest failures**, with the change since the start of the period. A label reads **No recent runs**, **All tests passed** or **Attention needed**. |
+| **Session Results** | Passed, failed, flaky and running tests, and the average duration. Click a segment to filter the test cases. |
+| **Top failures** | Up to five failed tests. Click one to open it in **Test Explorer**. |
+| **Session Info** | When the session was triggered, by whom, where it ran, and the environment. |
+| **Test Cases** | Each test with its browser, platform, app version, risk score and linked work items. |
+| **Failure clusters in this workspace** | Failures of the selected session, grouped by cause. |
+
+**Flaky (passed-after-retry)** counts tests that failed first and passed when they were tried again.
+
+## Download a PDF report
+
+1. Select the session.
+2. Click **PDF**.
+
+The report covers the selected session. It can contain names and test data, so check it before you share it.
+
+## Follow failure causes
+
+In **Failure clusters in this workspace**, review the causes. Click **Open Risk Analysis** to see how the affected tests behave over time.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **This session did not run** | The session ended before any test started. | Read the notice for the reason, fix it, and run again. |
+| **This session stopped before all its tests ran** | The session ended early. | Check the last test in the list, then run the remaining tests. |
+| **Waiting for a free parallel slot** | Your plan's parallel slots are in use. | Wait. Runs fail if no slot frees up within 2 hours. See [Parallel and batch execution](/docs/executions/parallelization). |
+| The session is not in the list | The filters or date range exclude it. | Clear the search and widen the range. |
+
+## Related
+
+- [Reports](/docs/reports)
+- [Log analysis](/docs/reports/log-analysis)
+- [Risk analysis](/docs/reports/risk-analysis)
+- [Run tests](/docs/executions)

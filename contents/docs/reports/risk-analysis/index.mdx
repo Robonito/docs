@@ -1,0 +1,57 @@
+# Risk Analysis
+
+Risk analysis scores test cases from their recent executions; use it to find tests that are unstable, getting worse or likely to hide a real defect.
+
+## Find the riskiest tests
+
+1. Click **Reports** and select **Risk Analysis**.
+2. Set the [report filters](/docs/reports#report-filters), then choose a suite or keep **All suites**.
+3. Check **High Risk Failing Now**, **Newly Regressed** and **Unstable Suites**.
+4. In **Risk by Test Case**, click a bar to see the trend of that test.
+5. In **Common Failure Causes**, click a cause to highlight the affected tests. Click **Clear highlight** to remove it.
+6. Use **Test Case Risk Details** to read the factors behind each score.
+
+![Risk Analysis with risk cards, the risk by test case chart and the risk trend](/reports/risk-analysis/risk-analysis.png)
+
+In this report, the **Failed** status shows tests with a stability below 100%. **Passed** shows tests with 100% stability that are not flaky.
+
+## Risk levels
+
+| Category | Risk score |
+|---|---|
+| High | 70 or more |
+| Medium | 40 to 69 |
+| Low | Below 40 |
+
+## Metrics
+
+| Metric | Meaning |
+|---|---|
+| **High Risk Tests** | Tests with a highest score of 70 or more. |
+| **Trending Worse** | Tests whose highest score is more than 10 points above their average. |
+| **Avg Risk Score** | The average for the selection. Below 40 is healthy, and above 60 needs investigation. |
+| **Tests Analysed** | Tests with enough data to score. |
+
+## Charts and table
+
+| Area | What it shows |
+|---|---|
+| **Risk by Test Case** | The highest and average risk of the first 20 tests. |
+| **Suite Risk Trend (Average)** | Risk score, DOM instability, failed requests and console errors over time. It changes to one test when you click a bar. |
+| **Common Failure Causes** | API errors, network timeouts, JavaScript errors, UI mismatches and timeouts. |
+| **Test Case Risk Details** | Test case, suite, highest and average risk, category, number of runs and risk factors. |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A test is missing | It has no analyzed runs in the date window. | Run it, or select a longer window. |
+| The trend shows only one test | A test is selected in the chart. | Click the bar again, or change the suite. |
+| Scores change with the filters | Scores use only the runs that match the filters. | Use the same filters when you compare. |
+
+## Related
+
+- [Log analysis](/docs/reports/log-analysis)
+- [Execution overview](/docs/reports/execution-overview)
+- [Organization reporting](/docs/reports/organization-reporting)
+- [Self-healing locators](/docs/web-testing/self-healing)

@@ -1,33 +1,58 @@
-# Authenticator App Integration
+# Authenticator apps
 
-Integrating Robonito with a secure **Authenticator Secret** allows the test engine to generate valid Time-Based One-Time Passwords (TOTPs) dynamically. The engine uses the same standard cryptographic hashing algorithms as apps like Google Authenticator or Authy.
+Add authenticator accounts so that Robonito can generate time-based one-time codes (TOTP) for sign-in flows with two-factor authentication.
 
-This integration is critical for automating end-to-end user flows that are protected by strict Two-Factor Authentication (2FA) requirements.
+## Before you begin
 
----
+- Use a test account, not a person's account.
+- Get the secret key of the account. Most sites show it as text next to the QR code when you turn on two-factor authentication.
 
-## 1. Registering an Authenticator Account
+## Add an account
 
-You can securely store multiple 2FA secrets within a single Robonito workspace. To bind a new account, you must retrieve your application's raw **secret key** (often provided as a text alternative when a service asks you to scan a QR code).
+1. In the sidebar, select **Integration**.
+2. Open the **Authenticator Apps** card and select **Add Account**.
+3. Fill in the fields and select **Save**.
 
-1. **Navigate to Integrations:** In your main dashboard, open the **Integrations** tab from the left sidebar.
-2. **Select Authenticator App:** Find the Authenticator tile and click `Add Account`.
-3. **Configure the Connection:**
-   - **Account Name:** Enter a recognizable description (e.g., *Staging Admin 2FA*).
-   - **Secret Key:** Paste the 16-32 character cryptographic secret string provided by your software.
-   - **Advanced Options:** Generally, leave these as default (6 digits, 30-second interval, SHA-1).
-4. **Save:** Click `Save` to officially bind the account to your workspace.
+![Add Authentication Config form with the account name, secret key, digits, period and algorithm fields](/integrations/authenticator-apps/setup.png)
 
----
+| Field | Value | Default |
+| --- | --- | --- |
+| **Account Name** | A name you recognize when you record, for example `Staging admin` | |
+| **Secret Key** | The secret in Base32 format | |
+| **Number of Digits** | 3 to 12 | 6 |
+| **Period (seconds)** | 1 to 300 | 30 |
+| **Algorithm** | **SHA1**, **SHA256**, **SHA384** or **SHA512** | **SHA1** |
 
-## 2. Using OTPs During Test Execution
+Keep the defaults unless the site says otherwise. The account appears in **My Accounts**, and the card shows how many accounts are configured.
 
-Once the secret is saved, you can effortlessly fetch live OTP tokens while actively recording a test step.
+## Use a code in a web recording
 
-1. **Start Recording:** Begin recording your test case naturally.
-2. **Trigger the UI:** Reach the specific application screen requesting the 2FA code.
-3. **Fetch OTP:** In your Robonito recording toolbar overlay, click the **Fetch OTP** action button.
-4. **Target the App:** Select **Authenticator App** as your data source.
-5. **Pick the Account:** Select the exact account name (e.g., *Staging Admin 2FA*) you configured earlier.
+1. Record the test up to the page that asks for the code.
+2. In the recording toolbar, select **Fetch OTP**.
+3. Set **OTP Type** to **Authenticator App OTP** and select **Submit**.
+4. In **Select Account**, search for the account and select it.
 
-Robonito will immediately generate a mathematically valid 6-digit code and seamlessly inject it into the active input field on your screen to bypass the security wall.
+Robonito generates the code and fills it in. Each later run generates a new code.
+
+## Use a code in a mobile recording
+
+When you record a one-time code in a mobile test, set **Code source** to **Authenticator TOTP** and select the **Authenticator account**. See [Mobile recording](/docs/mobile-testing/recording).
+
+## Change or remove an account
+
+You cannot edit an account. To change it, delete it in **My Accounts** and add it again, then update the test steps that use it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The site rejects the code | The digits, period, algorithm or secret do not match | Compare the account with the values from the site, and add it again. |
+| The site rejects every code although the values match | The clock of the test system or the site is wrong | Correct the time and try again. |
+| "No Accounts found !" | No account exists in this workspace | Add an account on the **Authenticator Apps** card. |
+| "Unable to find an OTP input field on the page" | The code field is not visible | Open the page with the code field first. |
+
+## Related
+
+- [Email](/docs/integrations/email)
+- [Saved logins](/docs/web-testing/saved-logins)
+- [Recording](/docs/web-testing/recording)

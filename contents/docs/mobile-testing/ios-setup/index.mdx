@@ -1,192 +1,80 @@
-# iOS Testing & Setup Guide
+# iOS Testing
 
-Automating native iOS applications requires specialized tooling and environment configurations due to Apple's security model. Robonito provides an automated, code-free testing engine for iOS apps running on Apple Silicon macOS hardware via the Appium XCUITest driver and Xcode Simulator.
+Use this page to prepare a Mac for iOS simulators, or to test an iOS app on cloud devices from any operating system.
 
-![Mobile Setup page on macOS showing iOS-specific components alongside Android components](/mobile-testing/mobile-setup-macos.png)
+## Before you begin
 
-> **Image Update Note:** The Mobile Setup screenshot (`/mobile-testing/mobile-setup-macos.png`) can be refreshed with a capture showing the latest Apple Silicon component checkmarks and Xcode Command Line Tools status.
+| You want to | You need |
+| --- | --- |
+| Test on a local simulator | A Mac with the full Xcode app and an iOS 17.0 or later simulator runtime |
+| Test on a cloud device | An iOS app in [Resources](/docs/resources). No Mac is needed |
 
----
+Local testing on a USB-connected iPhone is not supported. USB devices are Android only.
 
-## Prerequisites & System Requirements
+## Set up a Mac for simulators
 
-| Requirement | Specification | Why It Is Required |
-|---|---|---|
-| **Operating System** | macOS (Sonoma, Ventura, or later) | Apple iOS simulators run exclusively on macOS. Windows and Linux are not supported for iOS simulation. |
-| **Hardware** | Apple Silicon (M1, M2, M3, M4, or Pro/Max/Ultra) | XCUITest simulator architectures are optimized for ARM64 Apple Silicon. |
-| **Xcode** | Xcode 15 or later (from Mac App Store) | Provides the iOS Simulator runtime, SDK headers, and `simctl` CLI utilities. |
-| **Xcode CLI Tools** | `xcode-select --install` | Command-line developer utilities required to compile WebDriverAgent (WDA). |
-| **Node.js Runtime** | Managed by Robonito | Embedded runtime powering the local Appium server. |
-| **Appium & XCUITest Driver** | Managed by Robonito | The automation driver that bridges Robonito's test steps with iOS accessibility APIs. |
+Robonito installs Node.js, Appium, and the XCUITest driver. You install Xcode and the simulator runtime yourself.
 
----
+1. Install Xcode from the App Store and open it once to finish its setup.
+2. Accept the license in Terminal:
 
-## One-Click Mobile Setup via Robonito
+   ```bash
+   sudo xcodebuild -license accept
+   ```
 
-Robonito automates the entire installation and dependency verification process:
+3. In Xcode, open **Settings** > **Platforms** and download an iOS 17.0 or later runtime.
+4. In Robonito, open the avatar menu and select **User Settings** > **Mobile Setup**.
+5. Switch to **iOS** and select the refresh icon.
+6. When the Xcode items show **Installed**, select **Install Missing Components**.
 
-1. Open Robonito and navigate to **Environment Manager → Mobile Setup**.
-2. Click **Install All**.
-3. Robonito detects your macOS environment and automatically installs:
-   - Isolated Node.js runtime
-   - Appium server
-   - **XCUITest driver** (for iOS simulation)
-   - UiAutomator2 driver (for Android emulation)
-   - WebDriverAgent (WDA) dependencies
-4. Once installation completes, all components will display a green **INSTALLED** badge.
+Every iOS card shows **Installed**. The **Install Missing Components** button stays disabled while an Xcode item is missing.
 
-![Mobile Setup page showing XCUITest Driver and UiAutomator2 Driver both with green INSTALLED status](/mobile-testing/mobile-drivers-installed.png)
+| Card | Who installs it | Action shown when missing |
+| --- | --- | --- |
+| Xcode Application | You | **Install via App Store** |
+| Simulator CLI (simctl) | You | **Open Xcode to Fix** |
+| iOS Simulator Runtimes | You | **Xcode -> Settings** |
+| Node.js Runtime | Robonito | **Missing** |
+| Appium Server | Robonito | **Missing** |
+| XCUITest Driver | Robonito | **Missing** |
 
-### Accepting the Xcode License Agreement
-If you see an error indicating that the Xcode license has not been accepted, open Terminal on your Mac and run:
+## Prepare an app for the simulator
 
-```bash
-sudo xcodebuild -license accept
-```
+A simulator runs only apps that were built for it.
 
-After accepting the agreement, return to Robonito and verify the status in Mobile Setup.
+1. Build the app in Xcode for a simulator destination.
+2. Compress the resulting `.app` bundle to a `.zip` file.
+3. Upload the `.zip` in **Resources** with the type **iOS (.ipa, .zip)**.
+4. Check the **Package Name / Bundle ID** and **Version**.
 
----
+A local simulator rejects an `.ipa` file.
 
-## Simulator Builds vs. App Store Builds
+## Record on iOS
 
-<Note type="important" title="Critical Build Requirement">
-App Store distribution `.ipa` files and production Ad-Hoc builds are compiled for physical device hardware (`arm64-iphoneos`) and cannot run on the Xcode Simulator.
-</Note>
+1. Create a mobile test with **Platform** set to **IOS**.
+2. Select **Record**.
+3. Set **Device Type** to **Local emulator** on a Mac, or to **Cloud device**.
+4. Select the device and the app, then select **Start Recording**.
 
-To test iOS apps on the simulator, ensure your iOS development team compiles a **Simulator Build** (`x86_64` or `arm64-iphonesimulator`):
+The recording workspace opens with a mirror of the device. See [Record a mobile test](/docs/mobile-testing/recording).
 
-### How Developers Generate a Simulator Build
-From the command line in the iOS Xcode project directory:
+These options are Android only: the notification panel button, camera images, snapshots, GPU mode, and a second device. Files you push go to the app's Documents folder.
 
-```bash
-xcodebuild -workspace YourApp.xcworkspace \
-  -scheme YourAppScheme \
-  -configuration Debug \
-  -sdk iphonesimulator \
-  -derivedDataPath build
-```
+## Troubleshooting
 
-This generates an application bundle (`YourApp.app`) inside `build/Build/Products/Debug-iphonesimulator/`. You can zip this `.app` into a `.zip` or `.ipa` archive and upload it directly into Robonito.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The **iOS** switch is disabled | The computer is not a Mac. | Use a cloud device. |
+| "Invalid Xcode Configuration" | Only the command line tools are installed. | Install the full Xcode app from the App Store. |
+| "Xcode License not accepted" | The license is pending. | Run `sudo xcodebuild -license accept`. |
+| "No iOS Simulator Runtimes found" | No runtime is downloaded. | In Xcode, open **Settings** > **Platforms** and download iOS 17.0 or later. |
+| "iOS requires a .app bundle (directory), not an .ipa file." | You uploaded a device build. | Upload a `.zip` of the simulator build. |
+| "No .app bundle found inside the zip file." | The archive has no `.app` at its top level. | Compress the `.app` bundle itself, then upload a new version. |
+| "Simulator failed to boot in time." | The simulator did not start. | Boot it once from Xcode, then try again. |
 
----
+## Related
 
-## Creating and Recording an iOS Test Case
-
-### 1. Initialize the Test Case
-1. In the Test Explorer, click **+ New Test Case**.
-2. Select your mobile suite.
-3. Choose **Mobile** as the test type and **iOS** as the platform.
-4. Click **Create**.
-
-![Test case creation dialog with Mobile type and iOS platform selected](/mobile-testing/mobile-create-ios.png)
-
-### 2. Configure Launch Options
-Click **Record** on the iOS test case. The launch modal opens:
-- **Application Build:** Upload your simulator-compatible `.ipa` or `.app.zip`.
-- **Bundle Identifier:** Enter the app's unique Bundle ID (e.g., `com.company.storefront`). Robonito uses this to launch the app directly.
-- **Simulator Device:** Select your desired iOS device profile (e.g., iPhone 15 Pro, iPhone 16, iPad Air).
-
-![iOS recording configuration dialog showing the .ipa upload field and Bundle ID input](/mobile-testing/mobile-ios-recording-config.png)
-
-### 3. Interactive Mirror & Live Recording
-Click **Start Recording**. Robonito:
-- Boots the selected iOS Simulator (or reuses a warm running simulator).
-- Installs the app package onto the simulator.
-- Launches WebDriverAgent (WDA) and connects the interactive screen mirror.
-- Begins capturing your touch gestures, inputs, and validations.
-
-![Recorded iOS test case timeline showing mobile-tap, mobile-input, and mobile-swipe nodes](/mobile-testing/mobile-ios-timeline.png)
-
-> **Image Update Note:** Update screenshot (`/mobile-testing/mobile-ios-timeline.png`) showing live recorded steps with XCUITest locator badges and variable tokens.
-
----
-
-## iOS Locator Strategies & Best Practices
-
-iOS uses the XCUITest accessibility hierarchy. Robonito evaluates locators in order of resilience:
-
-| Locator Strategy | Example | Stability | Recommendation |
-|---|---|---|---|
-| **Accessibility Identifier** | `accessibilityIdentifier="submit_order_btn"` | 🥇 Highest | **Best Practice:** Ask developers to set `accessibilityIdentifier` in Swift/Objective-C/SwiftUI. Stable across translations and UI refactors. |
-| **Accessibility Label / Name** | `label="Proceed to Payment"` | 🥈 High | User-facing text read by VoiceOver. Stable for static action buttons. |
-| **iOS Class Chain** | `**/XCUIElementTypeButton[`name == "checkout"`]` | 🥉 Medium | Fast, targeted hierarchy traversal supported natively by XCUITest. |
-| **iOS Predicate String** | `name == 'login' AND visible == 1` | 🥉 Medium | Boolean property evaluation on XCUITest attributes. |
-| **XPath** | `//XCUIElementTypeButton[@name='Submit']` | ⚠️ Fallback | Slower and more fragile. Used only when unique accessibility identifiers are absent. |
-
-### SwiftUI & UIKit Accessibility Tip
-In SwiftUI:
-```swift
-Button("Checkout") {
-    // action
-}
-.accessibilityIdentifier("checkout_button")
-```
-
-In UIKit:
-```swift
-checkoutButton.accessibilityIdentifier = "checkout_button"
-```
-
----
-
-## iOS Gestures & Touch Interactions
-
-Robonito translates desktop pointer actions into native XCUITest touch events:
-
-- **Tap (`mobile-tap`):** Direct tap on native iOS elements.
-- **Long Press:** Press and hold for contextual menus or drag states.
-- **Swipe & Scroll (`mobile-swipe`):** iOS momentum scrolling (Up, Down, Left, Right).
-- **Edge Swipe (Back Navigation):** Swipe right from the left edge of the screen to pop view controllers in navigation stacks.
-- **System Buttons (`mobile-system-button`):** Home button, Lock screen, or App Switcher.
-
----
-
-## Handling System Alerts & Biometric Dialogs
-
-### Native Permission Dialogs
-iOS frequently prompts users with system alerts outside the app's DOM/hierarchy:
-- *"Allow [App] to use your location?"*
-- *"Allow [App] to send you notifications?"*
-- *"Allow [App] to access the Camera?"*
-
-When these alerts appear on the simulator mirror, tap **Allow**, **Allow While Using App**, or **Don't Allow**. Robonito records these interactions as system-level alert handler steps so automated playback never stalls waiting for user consent.
-
-![iOS permission alert step in the test case timeline](/mobile-testing/ios-permission-alert.png)
-
-> **Image Update Note:** Add screenshot (`/mobile-testing/ios-permission-alert.png`) showing an iOS system alert on the device mirror with the recorded action node.
-
-### Biometric Simulation (Face ID / Touch ID)
-Robonito supports automated biometric simulation on Xcode Simulators:
-- In the test case editor, add an **iOS Biometric** step.
-- Choose **Match (Success)** or **Non-Match (Failure)** to test biometric authentication and fallback PIN screens.
-
----
-
-## Simulating Geolocation on iOS
-
-To test location-aware iOS applications:
-1. In the mobile recording toolbar, click the **Geolocation** pin icon.
-2. Enter target Latitude and Longitude coordinates.
-3. Robonito communicates with `xcrun simctl location` to simulate the device's location in real time.
-4. A `mobile-geolocation` step is recorded into the test case for automated repeatability.
-
----
-
-## iOS Troubleshooting Guide
-
-| Symptom | Cause | Remediation |
-|---|---|---|
-| **"XCUITest driver not found"** | Driver missing or path broken | Open **Environment Manager → Mobile Setup** and click **Install All**. |
-| **"Failed to install app on simulator"** | Build is signed for physical hardware (`arm64-iphoneos`) | Rebuild the app targeting `SDK=iphonesimulator`. App Store builds cannot run in simulators. |
-| **"Xcode license not accepted"** | Xcode update pending license agreement | Run `sudo xcodebuild -license accept` in Terminal. |
-| **"WebDriverAgent timed out"** | Simulator or WDA runner stalled | Restart the simulator or run `killall -9 com.apple.CoreSimulator.CoreSimulatorService`. |
-| **Element taps miss their target** | Resolution scaling mismatch | Ensure the test case device resolution matches the simulator profile. |
-
----
-
-## Next Steps
-
-- [Mobile Assertions Reference](/docs/mobile-testing/assertions) — Complete guide to element, text, attribute, and visual assertions.
-- [Android Testing Guide](/docs/mobile-testing/android-testing) — Setup, ADB persistent channel, and Android locators.
-- [Execution Reports](/docs/executions) — Reviewing test logs, traces, and mobile failure screenshots.
+- [Mobile setup](/docs/environment-manager/mobile-setup)
+- [Create a mobile test](/docs/mobile-testing/create-mobile-testcase)
+- [Record a mobile test](/docs/mobile-testing/recording)
+- [Resources](/docs/resources)

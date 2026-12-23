@@ -1,5 +1,5 @@
 {
-  "version": "4.1.0",
+  "version": "5.8.0",
   "region": "ap-south-1",
   "linuxBucketName": "robonito-downloads",
   "macBucketName": "robonito-downloads",

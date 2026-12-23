@@ -1,78 +1,122 @@
-# Configuring an API Endpoint
+# Configure an Endpoint
 
-Before executing an API test in Robonito, you must properly configure the endpoint details. This involves specifying the target URL, query parameters, HTTP headers, request body payloads, and any necessary authentication methods.
+Set the method, URL, parameters, headers, body and connection settings of an HTTP request step, so it sends exactly what your API expects.
 
-Follow this guide to securely and accurately configure your API requests.
+## Before you begin
 
-## 1. Defining the Endpoint URL
-The URL is the base address of the API service you are testing.
-- **Action:** Enter the complete URL of the target API endpoint into the `Endpoint URL` field.
-- **Example:** `https://api.example.com/v1/users`
+[Create an API test](/docs/api-testing/create-api-testcase) and select the request in **API flow**.
 
----
+## Set the method and URL
 
-## 2. Setting Query Parameters
-Query parameters let you modify requests and are appended to the URL (e.g., `?search=robonito&sort=asc`).
+1. Choose the **Method**: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS`.
+2. Enter the URL, including `https://`.
+3. Check the context bar above the request. **Sends to** shows the address after variables are filled in.
 
-You can configure query parameters in two ways:
-- **Directly in the URL Field:** Type them directly at the end of the Endpoint URL.
-- **Via the Parameters Tab (Recommended):**
-  1. Navigate to the **Parameters** tab.
-  2. Click **Add new +**.
-  3. Enter the **Key** and **Value** for each parameter. This method is visually cleaner and less prone to syntax errors.
+Keep the host in an environment variable, for example `{{!baseUrl}}/orders`. The same test then runs against each environment. When you add a request, the **Base URL** picker offers the base URLs already in use, and **Use for new requests in this flow** keeps your choice for the next ones.
 
----
+## Add query parameters
 
-## 3. Adding HTTP Headers
-Headers provide critical metadata to the server, such as the type of content you are sending or the client's information.
+1. Open **Params**.
+2. Select **Add Param**, then enter a name and a value.
 
-- **Action:**
-  1. Go to the **Headers** tab.
-  2. Click **Add new +** to define a new header.
-  3. Provide the **Header Name** (e.g., `Content-Type`) and **Value** (e.g., `application/json`).
-- **Common Examples:** `Content-Type`, `Accept`, `User-Agent`. *(Note: For Authorization, it is recommended to use the dedicated Authentication tab).*
+## Add headers
 
----
+1. Open **Headers**.
+2. Select **Add Header**, then enter a name and a value. Common header names are suggested as you type.
 
-## 4. Constructing the Request Body
-If your request involves sending data (typically used with `POST`, `PUT`, or `PATCH` methods), you will configure the payload here.
+Robonito sets `Content-Type` from the body type unless you add the header yourself. For form data, it sets the header with the multipart boundary. If the header and the body type disagree, a warning appears.
 
-- **Format:** Robonito expects the request body to be formatted as **JSON**.
-- **Action:** Paste or type your JSON payload into the body editor.
+If a header you typed sends the same credential as the **Authorization** tab, a warning offers to remove the header.
 
-**Example (Creating a User):**
-```json
-{
-  "username": "johndoe",
-  "email": "johndoe@example.com",
-  "role": "admin"
-}
-```
+## Set the body
 
----
+Open **Body** and choose a **Body Type**.
 
-## 5. Configuring Authentication
-Securely authenticate your test requests using Robonito's built-in Authentication tab.
+![Body tab of a request with a raw JSON body](/api-testing/configure-api-endpoint/request-body-json.png)
 
-- **Action:** Navigate to the **Authentication** tab, select the required format, and provide your credentials.
-- **Supported Methods:**
-  - **Bearer Token:** Supply the token string or reference a dynamic token (e.g., `{{authToken}}`).
-  - **Basic Auth:** Supply your username and password.
-  - **API Key:** Define the key name, its value, and where it should be injected (e.g., Query Params or Header).
-  - **Browser Session:** Reuses the active browser session and cookies from preceding Web steps. This allows API requests to execute directly as the authenticated web user without manually managing session cookies or JWT tokens.
+| Body type | What you enter |
+|---|---|
+| **None** | Nothing is sent |
+| **Raw** | **JSON**, **Text** or **XML**. For JSON, **Beautify JSON** (Ctrl+Shift+F, or Cmd+Shift+F on macOS) formats the text. |
+| **Form Data** | Fields of type **Text** or **File**. A file field takes a file path. |
+| **x-www-form-urlencoded** | Name and value pairs |
+| **GraphQL** | A query and its variables. See [GraphQL](/docs/api-testing/graphql). |
 
----
+To fill the body from a schema, select **Generate body data**. See [Test data](/docs/api-testing/test-data).
 
-## Saving Your Configuration
+## Insert values from other places
 
-> **Important:** Changes made in the API configuration workspace are **not** auto-saved. Remember to explicitly click the **Save** button before navigating away to prevent data loss.
+| Value | Syntax | More |
+|---|---|---|
+| Environment or extracted variable | `{{!name}}` | [Variables in API tests](/docs/api-testing/variables-in-api) |
+| Data source column | `{{@Source.Sheet.Column}}` | [Data sources](/docs/data-source) |
+| Generated value | Type `{{$` and pick a generator | [Fake data](/docs/variables/fake-data-generation) |
 
----
+Beside a parameter or header value, **Use a value from a previous response** lists the fields and variables that earlier steps provide.
 
-## Executing the Test
+## Change connection settings
 
-Once your configuration is complete and saved:
+Open **Settings**. An empty field uses the default.
 
-1. Click the **Run Test** button located at the top of the interface.
-2. Robonito will dispatch the request to the target server.
-3. Review the captured response in real-time, including the HTTP status code, response time, server headers, the JSON body payload, and the results of any configured assertions.
+![Settings tab with timeout, TLS, redirect and response streaming fields](/api-testing/configure-api-endpoint/request-settings.png)
+
+| Setting | Default | Range | What it does |
+|---|---|---|---|
+| **Timeout (seconds)** | 60 | 1–600 | Total time for the request |
+| **Connection timeout (seconds)** | 30 | 1–120 | Time to establish the connection |
+| **Verify TLS certificate** | Off | On or off | Rejects a server whose certificate cannot be verified |
+| **TLS / client certificate** | Automatic, by host | A TLS profile, or none | The certificate authorities to trust and the client certificate to present. See [TLS certificates](/docs/api-testing/authentication#use-tls-certificates). |
+| **Follow redirects** | On | On or off | Follows `3xx` responses |
+| **Maximum redirects** | 10 | 0–20 | Stops a redirect loop |
+| **Body size limit (MB)** | 32 | 1–1024 | Keeps this much of the response. The rest is counted, not kept. |
+| **Idle limit (seconds)** | Off | 0–600 | Gives up when the server sends nothing for this long. `0` turns it off. |
+
+<Note title="Certificate verification is off by default" type="warning">
+
+An HTTP request accepts any server certificate unless you turn on **Verify TLS certificate**. Turn it on when the test must fail for an expired, self-signed or mismatched certificate.
+
+</Note>
+
+## Read a streamed response
+
+By default, Robonito detects a stream from its `Content-Type`. To change this, open **Settings** and set **Read the response as**.
+
+| Option | Use it for |
+|---|---|
+| **Automatic, from the Content-Type** | Most requests |
+| **Whole body** | Treat a stream as one body |
+| **Server-Sent Events** | `text/event-stream` responses |
+| **Newline-delimited JSON** | One JSON value per line |
+| **Multipart frames (e.g. MJPEG)** | A camera feed or other multipart stream |
+
+**A stream is done** decides when to stop reading:
+
+| Option | Setting |
+|---|---|
+| **Until the stream ends** (default) | None |
+| **For an observation window** | 1–600 seconds |
+| **After a number of events** | 1–100,000 events |
+| **Until an event matches** | Event type, JSON path, operator and value |
+
+**Event limit** stops a stream that never ends. The default is 10,000 events and the maximum is 1,000,000. When Robonito stops a stream because you asked it to, the result is reported as observed, not as a timeout.
+
+## Send and save
+
+1. Select **Send** to try the request.
+2. Read the result in the **API Response** pane.
+3. Select **Save Request**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Sends to** shows an unresolved variable | The selected environment does not define it | Select another **Environment**, or add the variable in [Environments](/docs/environment-manager) |
+| **Body cut at its size limit** | The response is larger than **Body size limit (MB)** | Raise the limit |
+| The request times out on an endpoint that streams | The stream does not end before the timeout | Set **A stream is done** to a window, a number of events, or a match |
+| `415` or a parsing error from the server | A typed `Content-Type` header does not match the body type | Remove the header, or change the body type |
+
+## Related
+
+- [Authentication and TLS](/docs/api-testing/authentication)
+- [Assertions](/docs/api-testing/assertions)
+- [Test data and negative checks](/docs/api-testing/test-data)

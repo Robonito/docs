@@ -1,0 +1,141 @@
+# API Drift
+
+Compare a suite with the current version of its API specification, see which changes break its tests, and repair the requests before they fail in a run.
+
+## Before you begin
+
+- The suite must hold tests that were [imported from a specification](/docs/api-testing/import-collections). The import stores a copy of the document. That copy is the baseline that later checks compare against.
+- Repairs save changes to test cases, so you need the `test_cases:write` permission.
+
+## Check a suite
+
+1. In **Test Explorer**, open the suite's menu and select **Check API spec drift**.
+2. Wait for **Comparing specifications…** to finish.
+3. Review the tabs.
+
+| Tab | Contents |
+|---|---|
+| **Breaking** | Changes that will make tests in this suite fail |
+| **Other changes** | Changes that do not break these tests |
+| **Coverage** | Operations with no test, tests whose operation is gone, and requests that match no operation |
+| **Log** | Operations that could not be compared, and why |
+
+Each finding shows what changed, its old and new value, and the test cases and steps it affects. When a later step uses a value from the changed response, the finding names that step too.
+
+If the specification matches and every operation has a test, the drawer says there is nothing to review.
+
+## Read the badges on a suite
+
+| Badge | Meaning |
+|---|---|
+| "12/15 endpoints" | 12 of the 15 operations in the specification have a test |
+| "2 breaking" | Two changes will break tests |
+| "3 changed" | The specification changed, but nothing breaks these tests |
+| "no baseline" | There is no stored copy to compare with, so changes cannot be listed |
+| "check from the desktop" | The scheduled check could not reach the specification |
+| "scheduled check failed" | The scheduled check did not finish. Point to the badge for the reason. |
+
+A suite with no badge has not been checked.
+
+## Repair requests
+
+Each finding is one of three kinds.
+
+| Kind | Selected for you | Example |
+|---|---|---|
+| Automatic | Yes | The new value comes from the specification: a moved path, a removed query parameter, or an updated response schema |
+| Suggested | No | The repair rests on a guess: a field that looks renamed, a required parameter with no example, a regenerated body, or a test for a new endpoint |
+| Needs you | Cannot be selected | The right change depends on what the test is for |
+
+1. Select the findings to repair. Read the reason on each suggestion before you select it.
+2. Select **Preview**. You see every changed part with its old and new value, who last changed the test, and any step the change would break.
+3. Optional: choose an environment in **Replay in** and replay the changed tests.
+4. Select **Apply … of … automatic**.
+
+The requests are updated and the repair is recorded in **Repair history**.
+
+<Note title="Replay sends real requests" type="warning">
+
+A replay sends every request of the edited tests to the environment you choose, including requests that create, change or delete data. It does not save anything in the tests.
+
+</Note>
+
+| Replay result | Meaning |
+|---|---|
+| **validated** | Every step passed with the changes in place |
+| **failed** | The changed request ran and failed |
+| **blocked** | An earlier step failed, so the changed request was not reached, or it could not be judged |
+| **unverified** | The change was not replayed. A new test can be run only after it is added. |
+
+## Leave a finding as it is
+
+Use this when the suite differs from the specification on purpose.
+
+1. On the finding, select **Leave as it is…**.
+2. Enter the reason, up to 500 characters, and confirm.
+
+The finding shows who decided and why. You can take the decision back later.
+
+## Link a request that matches no operation
+
+1. In **Coverage**, find the unmapped request and select **Map to an operation**.
+2. Choose one of the likely operations, or pick one in **Another operation**.
+3. Confirm.
+
+The request now counts towards coverage, and later checks include it.
+
+## Test the changes with journeys
+
+Select **Journeys through these changes** to see multi-step tests that pass through the operations that were added or changed. Review and import them as you do [suggested flows](/docs/api-testing/chaining#import-suggested-flows).
+
+## Move the baseline
+
+When you accept the new specification without repairs, select **Accept as baseline**. The next check compares against this version. Nothing is repaired by accepting.
+
+## Undo a repair
+
+1. In the drift drawer, select **History**. **Repair history** opens.
+2. Find the repair and select **Roll back**.
+3. Read what will happen, then select **Roll back this repair**.
+
+Each request returns to what it was before the repair. Anything edited since is kept and listed, so that you can fix it by hand. A repair can be rolled back once.
+
+## Check on a schedule
+
+1. In the drift drawer, set **Scheduled check** to every 6 hours, every 12 hours, daily or weekly. The default is **Off**.
+2. Select **Run now** to check at once.
+
+The scheduled check runs on Robonito's server, so it can read only specifications at a public URL. For a private or uploaded specification, check from the desktop app. The check reports changes. It does not repair anything.
+
+## Check proto files
+
+For tests made from proto files, select **Check against new proto files…** and choose proto files, a folder of proto files, or a protoset. Robonito compares the baseline with the files you pick.
+
+## What each format supports
+
+| Specification | Report | Repairs |
+|---|---|---|
+| OpenAPI or Swagger | Yes | Yes |
+| GraphQL | Yes | No |
+| gRPC proto files | Yes | No |
+| AsyncAPI | Yes | No |
+| Postman | Yes | No |
+
+For formats without repairs, use the report to update the tests yourself, and use **Leave as it is…** to record a decision.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "no baseline" | The tests do not record which specification they came from, or its copy is not stored | Import the specification again |
+| The check asks for the specification to be imported again | No URL is recorded for the specification, for example because it was uploaded from a file | Import the current specification from a URL |
+| **Could not check for drift** | The document cannot be reached or read | Open its URL from this computer, then check again |
+| "check from the desktop" | The server cannot reach the specification | Run **Check API spec drift** in the app |
+| A finding cannot be selected | It needs a decision that the specification does not answer | Edit the test, or use **Leave as it is…** |
+| The report may be missing changes | A schema was too large to compare in full | Read the **Log** tab, and check those operations by hand |
+
+## Related
+
+- [Import collections and specs](/docs/api-testing/import-collections)
+- [Chaining and AI workflows](/docs/api-testing/chaining)
+- [Schedules](/docs/schedules)

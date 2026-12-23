@@ -1,68 +1,55 @@
-# Asana Integration
+# Asana
 
-The Asana integration connects Robonito to your Asana workspace, enabling you to create Asana tasks from failed test runs and reference Asana tasks as context in AI Studio sessions.
+Connect Asana to create a task from a failed test, with the failure details already filled in.
 
-![Asana integration tile in the Integrations page](/integrations/asana/asana-tile.png)
+## Before you begin
 
----
+You need an Asana account that can create tasks in the target project.
 
-## What It Does
+## Connect Asana
 
-- **Create Asana tasks from test failures** — log bugs as Asana tasks directly from an execution report, with failure details auto-filled.
-- **Link Asana tasks to AI Studio** — reference an Asana task when running the AI agent so it uses the task description and requirements as context for test generation.
+1. In the sidebar, select **Integration**.
+2. On the **Asana** card, select **Connect**.
+3. In the browser, sign in to Asana and approve access.
+4. Return to Robonito.
 
----
+The card shows **Configure**.
 
-## Connecting Asana
+## Set the defaults
 
-1. Navigate to **Integrations** in the left sidebar.
-2. Click the **Asana** tile.
-3. Click **Connect with Asana**. A browser window opens requesting OAuth authorization.
-4. Select the Asana workspace to connect and approve the permissions.
-5. Return to Robonito — the status updates to **Connected**.
+1. On the **Asana** card, select **Configure**.
+2. Choose the Asana **Workspace**, **Project** and **Assignee**.
+3. Save your changes.
 
-![Asana OAuth authorization screen requesting workspace permissions](/integrations/asana/asana-oauth.png)
+The Asana workspace is not the same as your Robonito workspace.
 
----
+## Log a failed test
 
-## Configuring Defaults
+1. In **Test Explorer**, open a test case whose latest run failed.
+2. In the test details panel, find **Log failures** and select the plus icon.
+3. Under **Integration App:**, select **Asana**.
+4. Check the workspace, project and assignee.
+5. Edit the **Task Name** and **Task Notes**, then select **Submit**.
 
-1. Open the Asana tile in Integrations.
-2. Click **Edit Defaults**.
-3. Set:
-   - **Workspace** — the Asana workspace for task creation.
-   - **Project** — the default Asana project where tasks are created.
-   - **Assignee** — the default task assignee.
-4. Save.
+The task appears in Asana and is listed under **Log failures** on the test case. The notes contain the same failure details as for [Jira](/docs/integrations/jira).
 
-![Asana defaults form showing Workspace, Project, and Assignee dropdowns](/integrations/asana/asana-defaults.png)
+## Use an Asana task in AI Studio
 
----
+Type `/asana` in the AI Studio message box and paste the task URL. The agent uses it as context.
 
-## Creating an Asana Task from a Failure
+## Remove access
 
-When a test run fails:
+The app has no disconnect action for Asana. To stop access, remove Robonito from the connected apps in your Asana account settings.
 
-1. Open the **Execution Report** for the failing test case.
-2. Click **Log Issue** (or **Create Asana Task**) near the failed step.
-3. A task creation form opens, pre-filled with:
-   - **Task Name** — the test case name and failure description.
-   - **Description** — failure logs, DOM state, and screenshot links from the execution report.
-   - **Project** and **Assignee** — from your defaults (editable).
-4. Click **Create Task**. The task appears in Asana and a link appears in the execution report.
+## Troubleshooting
 
-![Asana task creation form pre-filled with test failure details](/integrations/asana/asana-task-form.png)
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Robonito says that Asana is not integrated with this workspace | Asana is connected in another workspace, or not at all | Select **Go to Integrations** and connect it. |
+| A project is missing from the list | The account that approved access cannot see it | Get access to the project in Asana. |
 
----
+## Related
 
-## Using Asana Tasks in AI Studio
-
-Type `/asana` in the AI Studio chat input to attach an Asana task as context. The agent reads the task title and description to guide test generation.
-
-See [AI Studio →](../ai-studio) for more.
-
----
-
-## Disconnecting Asana
-
-Open the Asana tile in Integrations and click **Disconnect**. Existing tasks in Asana are unaffected.
+- [Jira](/docs/integrations/jira)
+- [Linear](/docs/integrations/linear)
+- [Integrations](/docs/integrations)

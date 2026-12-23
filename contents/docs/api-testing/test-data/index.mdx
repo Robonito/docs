@@ -1,0 +1,108 @@
+# Test Data and Negative Checks
+
+Generate request bodies from a schema, run a flow over many rows of data, and create checks that confirm your API refuses bad input and wrong credentials.
+
+## Before you begin
+
+Generation reads a schema. A request imported from an OpenAPI document already has one. For any other request, link an operation or paste a JSON Schema when you are asked.
+
+## Generate one request body
+
+1. Select the request and open **Body**.
+2. Select **Generate body data**.
+3. If the request has no schema, choose **Link an operation** and pick the **Specification** and **Operation**, or choose **Paste a JSON Schema**.
+4. Choose what to generate.
+5. In the field table, clear **Replace** for any value you want to keep. Use the refresh button to generate another value for one field.
+6. Check **The body after applying**.
+7. Apply, then save the step.
+
+| Mode | Generates |
+|---|---|
+| Realistic | Valid values that suit each field |
+| Boundary | Values at the schema's limits. **Lower bounds** sets required fields to their minimums. **Upper bounds** sets every field to its maximum. |
+| Negative | A body that breaks one rule. Choose which one in **Constraint to break**. |
+
+References such as `{{!orderId}}`, credentials and values you typed are kept unless you choose to replace them. For a `PATCH` request, use **Fields to send** to choose which fields to include.
+
+The **Seed** decides the values. The same seed makes the same body. Select **New seed** for a different one.
+
+Body generation is not available for GraphQL bodies, or for methods that send no body.
+
+## Generate many rows
+
+1. In **Generate body data**, use the realistic mode and set **Rows** to more than 1. The maximum is 500.
+2. Tick the fields that become columns.
+3. Enter a **Data source name**.
+4. Select **Save rows and apply**.
+
+Robonito saves the rows as a [data source](/docs/data-source), replaces the ticked fields with references to its columns, and sets the flow to run over the rows. You can also export the rows as CSV or Excel.
+
+## Run a flow over data rows
+
+1. Open the test. The data rows control shows **No data rows** or the current selection.
+2. Select it to open **Data rows**.
+3. Choose the data source and the sheet.
+4. Set **From row** and **To row**.
+5. Select **Use these rows**.
+
+**Run flow** and **Execute** now make one pass for each row. Refer to a column as `{{!column}}`. **Send** uses the first row. To stop, open **Data rows** and select **Run once, without rows**.
+
+<Note title="Local runs only" type="warning">
+
+Cloud runs do not read data rows. Run a flow with data rows with **Local** as the execution mode.
+
+</Note>
+
+## Generate data for a whole suite
+
+1. Open the suite's menu and select **Generate request data**.
+2. Set **Values** to realistic, **Lower bounds** or **Upper bounds**.
+3. Set the **Seed**. One seed is used for every request.
+4. Choose **Fill empty fields**, or **Replace typed values too**.
+5. Select **Preview … requests** and check each body. Requests that cannot be changed show the reason.
+6. Select **Apply to … requests**.
+
+References and credentials are always kept.
+
+## Create negative and role checks
+
+A negative check sends a request that your API should refuse, and expects a `4xx` status. Checks are built from the specification, not by an AI model.
+
+1. Open a request that is saved in a suite and linked to a specification.
+2. Select **Negative checks**.
+3. In **Negative and role checks**, review the list. Each row shows what changes and which status is expected.
+4. Clear the checks that do not apply.
+5. Select **Save … checks as test cases**.
+
+The checks appear in the suite, named after the request.
+
+| Part changed | Example |
+|---|---|
+| **Body** | A required field is left out, or a value breaks a type, length or range rule |
+| **Query**, **Path**, **Header** | A required parameter is left out, or a value is not valid |
+| **Credentials** | The request is sent with no credentials, or as another auth profile |
+
+- Role checks use up to 5 other auth profiles in the environment. Clear the check for any role that is allowed to make the call.
+- A pasted schema gives body checks only. Parameter and role checks need a link to an operation in a stored specification.
+- Body checks cover JSON bodies. Form bodies and GraphQL bodies get parameter and credential checks only.
+
+## Use generated values in fields
+
+To insert a random name, email or id in a single field, type `{{$` and pick a generator. The value is new on each run. See [Fake data](/docs/variables/fake-data-generation).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **This request has no body schema** | The request was not imported from a specification | Link an operation, or paste a schema |
+| **The body schema could not be read** | The specification is no longer stored in the workspace | Import it again, or link another |
+| **These rows cannot share one body** | Generated rows have different fields | Reduce the optional fields, or generate one body at a time |
+| **Not honoured, so a body may not meet these** | The schema has rules the generator cannot follow | Edit those fields by hand |
+| No credential checks are offered | The operation declares no security in the specification | Add the security requirement to the specification and import it again |
+| A negative check fails with `200` | The API accepted input its contract forbids | Report the defect, or correct the specification |
+
+## Related
+
+- [Data sources](/docs/data-source)
+- [Fake data](/docs/variables/fake-data-generation)
+- [API drift](/docs/api-testing/api-drift)

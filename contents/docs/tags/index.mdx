@@ -1,81 +1,70 @@
 # Tags
 
-Tags are colored labels you attach to test cases to categorize, filter, and organize your test suite at a glance. A tag could represent a feature area (`checkout`), a test priority (`smoke`), a team (`mobile-squad`), or a release milestone (`v2.1`).
+Tags are colored labels that you attach to test cases. Use them to mark priority, feature, or purpose, and to find related tests in a suite.
 
-Tags are **workspace-scoped** — they are shared across all suites and test cases in a workspace, so teams can standardize their taxonomy without duplicating effort.
+## Before you begin
 
-![Test case list with colored tags like smoke, checkout, and P0 applied](/tags/tags-test-list.png)
+Creating and editing tags, deleting tags, and changing a test case are separate permissions. See [Roles and permissions](/docs/organization/roles-permissions).
 
----
+## Create a tag
 
-## Creating a Tag
+1. Open **Test Explorer** and select the **Tags** icon above the suite list. The **Tags & Labels** drawer opens.
+2. Select **New**.
+3. Enter a **Tag Name**, choose a **Tag Color**, and optionally add a **Description**.
+4. Select **Create Tag**.
 
-1. Navigate to any test case in the Test Explorer.
-2. Click the **Tags** section in the test case detail panel (or click the tag icon in the suite sidebar context menu).
-3. Click **+ New Tag** or the **Edit Tags** button.
-4. In the Tag Editor:
-   - **Name** — enter a short, descriptive label (e.g., `regression`, `smoke`, `P0`).
-   - **Description** — optional note explaining what this tag represents.
-   - **Color** — pick from swatches or enter a custom hex color. The color is used as the pill background in the UI.
-5. Click **Save**.
+![The Tags and Labels drawer](/tags/tags-and-labels.png)
 
-![Tag Editor drawer showing Name, Description, and Color picker fields](/tags/tags-editor-drawer.png)
+The tag is available to every test case in the workspace.
 
----
+## Apply tags to a test case
 
-## Applying Tags to a Test Case
+1. Open the test case and show the details panel with the information icon.
+2. Select the gear icon next to **Tags**.
+3. Search for tags and select them.
+4. Close the menu to save.
 
-1. Open the test case you want to label.
-2. In the **Tags** field, click the input and type to search existing tags, or select from the dropdown list.
-3. Select one or more tags — multiple tags can be applied to a single test case.
-4. Changes are saved automatically.
+You can also choose tags when you create a test case.
 
-![Tag selector on a test case showing multi-select dropdown with colored tag pills](/tags/tags-selector.png)
+## Filter tests by tag
 
----
+1. In **Test Explorer**, open a suite.
+2. Select the **Filter by tags** icon.
+3. Select one or more tags, then **Apply**.
 
-## Filtering by Tag
+The list shows tests that have at least one of the selected tags. The number on the icon shows how many tags are applied. To remove the filter, open it again and select **Clear**.
 
-You can filter the test case list to show only tests that carry a specific tag:
+## Manage tags
 
-1. In the Test Explorer, open the **Filters** panel.
-2. Select one or more tags from the **Tags** filter.
-3. The list updates in real-time to show only matching test cases.
+Open the **Tags & Labels** drawer.
 
-This is particularly useful when you need to run a specific subset of tests — for example, filtering for `smoke` tests before a release, or `P0` critical-path tests during an incident.
+| Action | How |
+| --- | --- |
+| Find a tag | Use the search field, or **Sort** to change the order. |
+| Edit | Open the tag's menu, select **Edit Tag**, then **Save Changes**. The change applies to every test case that has the tag. |
+| Delete | Open the tag's menu and select **Delete Tag**. This cannot be undone. |
+| Copy to another workspace | Select **Clone**, choose the target workspace and the tags, then select **Clone Tags**. Tags whose names already exist there cannot be selected. |
 
-![Filters panel with Tags filter expanded and a tag selected](/tags/tags-filter-panel.png)
+## Suggested naming
 
----
+| Purpose | Examples |
+| --- | --- |
+| Priority | `P0`, `P1` |
+| Run type | `smoke`, `regression` |
+| Feature | `checkout`, `billing` |
 
-## Managing Tags
+Agree on a short list and describe each tag, so that people do not create near duplicates.
 
-### Editing a Tag
-1. Open the Tag Manager (accessible from the workspace settings or the tag editor).
-2. Find the tag and click the edit icon.
-3. Update the name, description, or color and save.
+## Troubleshooting
 
-All test cases that carry this tag will immediately reflect the updated label and color.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "No test cases match the selected tags" | No test in this suite has any of the tags | Select **Clear**, or open another suite. |
+| **Clone** is unavailable | There is no tag to copy | Create a tag first. |
+| A tag cannot be selected for cloning | The target workspace has a tag with the same name | Use the existing tag. |
 
-### Deleting a Tag
-1. Open the Tag Manager.
-2. Click the delete icon on the tag you want to remove.
-3. Confirm the deletion.
+## Related
 
-The tag is removed from all test cases it was applied to. **This action is permanent and cannot be undone.**
-
-![Tag Manager showing list of tags with edit and delete action buttons](/tags/tags-manager.png)
-
----
-
-## Tips for Organizing with Tags
-
-Use a consistent taxonomy across your team to get the most out of tags:
-
-- **Priority tags:** `P0`, `P1`, `P2` — lets you quickly filter critical-path tests before a deployment.
-- **Type tags:** `smoke`, `regression`, `exploratory` — for quick pre-release smoke runs.
-- **Feature tags:** `auth`, `checkout`, `payments`, `onboarding` — filter tests by product area.
-- **Team tags:** `frontend`, `backend`, `mobile-squad` — useful in larger orgs with multiple QA teams.
-- **Release tags:** `v2.1`, `sprint-42` — temporarily label tests related to a specific release cycle.
-
-Tags can be combined freely. A test might carry `smoke`, `checkout`, and `P0` at the same time, making it eligible for any of those filtered views.
+- [Suites](/docs/suites)
+- [Test cases](/docs/test-case)
+- [Workspace](/docs/workspace)

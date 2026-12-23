@@ -1,124 +1,89 @@
-# AI Studio — Quick Start
+# AI Studio quick start
 
-This tutorial walks you through your first run: describe a test in plain language, watch the agent execute it on a live browser, and save the generated test case to a suite — no code written.
+Use this guide to describe a web flow, let the agent test it, and find the saved test case in your suite.
 
-![AI Studio main interface showing the chat panel, browser mirror, and platform selector](/ai-studio/ai-studio-overview.png)
+## Before you begin
 
----
+- Select a workspace where you can create test cases.
+- Install a browser. AI Studio needs Chrome for web runs. See [Browsers](/docs/environment-manager/browsers).
+- Have the URL of a test or staging environment. The agent performs real actions on the site you name.
 
-## Before you start
+## Create your first test
 
-- The **Robonito desktop app** is open and you're signed in.
-- You have at least one **workspace** with a **test suite** to save into. If you have none yet, ask your workspace administrator — a run with no suite has nowhere to store its results.
-- For this tutorial, test a safe demo page so nothing real is touched: `https://www.saucedemo.com` (the Sauce Labs demo store, user `standard_user` / `secret_sauce`).
-
----
-
-## 1. Open AI Studio
-
-Click the **AI Studio** icon (the sparkles icon) in the left sidebar.
-
-![Sidebar with the AI Studio icon highlighted](/ai-studio/ai-studio-sidebar-icon.png)
-
-The screen has three panes:
-
-- **Left — Workspace:** your active suite, its artifacts, and past conversations. Click **New chat** to start fresh.
-- **Center — Chat:** where you type, and where the agent's output streams in.
-- **Right — Results:** live progress, a browser mirror, and screenshots.
-
----
-
-## 2. Select a platform
-
-At the top of the chat, the platform is set to **Web** by default (other options: **Android**, **iOS**, **Desktop**). Keep **Web** for this tutorial.
-
----
-
-## 3. Select a model
-
-The **model selector** shows the model the agent will run on. The default — **Robonito (Default)** — is vision-capable and needs no key of your own. Keep it for now; you can switch providers later.
-
-![Model selector dropdown showing all available AI providers](/ai-studio/ai-studio-model-selector.png)
-
-> See [Configure a provider and model](/docs/ai-studio/provider-models) to use Claude, GPT, Gemini, OpenRouter, or a local Ollama model instead.
-
----
-
-## 4. Choose a suite to save into
-
-In the composer strip above the input, select the **suite** your generated test case should be saved to.
-
-<Note type="warning" title="A suite is required to send">
-Until you pick a suite, the **Send** button stays greyed out with a small hint above the input. This is deliberate — it prevents a run that has nowhere to store its results.
-</Note>
-
----
-
-## 5. Describe your goal and send
-
-Click the input (it reads *"Describe what to test, paste a URL, paste an API spec, or type a JIRA ID…"*) and type a specific request:
-
-```
-Test that I can log in and check out on https://www.saucedemo.com with the user standard_user and the password secret_sauce. Then confirm the order-confirmation page appears.
-```
-
-Press **Enter** to send. Hold **Shift** and press **Enter** for a line break.
-
----
-
-## 6. Watch the run
-
-The agent streams its work in the center pane. Expect, in order:
+![Suite picker open above the AI Studio message box](/ai-studio/quick-start/suite-picker.png)
 
 <Stepper>
-   <StepperItem title="Text and thoughts">
-   What the agent is reasoning about, as it goes.
-   </StepperItem>
-   <StepperItem title="Tool calls">
-   Actions such as *Read Page*, *Fill Form*, and *Submit*, shown with a spinner while they run.
-   </StepperItem>
-   <StepperItem title="A todo list">
-   The agent's plan, with items ticking off as complete.
-   </StepperItem>
-   <StepperItem title="Browser mirror and screenshots">
-   What the page looks like as the agent moves through it, in the right pane.
-   </StepperItem>
- </Stepper>
+<StepperItem title="Start a chat">
 
-![Browser mirror panel showing the live agent session](/ai-studio/ai-studio-browser-mirror.png)
+Select **AI Studio** in the sidebar, then **New chat**. Leave the platform set to Web.
 
-At the top of the chat you'll find **Stop** and **Pause** controls. Use **Stop** to cancel, or **Pause** to hold and resume with **Play**.
+</StepperItem>
+<StepperItem title="Choose where tests are saved">
 
-<Note type="note" title="If the agent gets stuck">
-It may ask you a question or hand you the browser manually. See [Human-in-the-loop](/docs/ai-studio/human-in-the-loop).
+Above the message box, select **Select or create a suite…** and pick a suite. To make a new one, select **Create suite**, enter a **Suite name**, then select **Create & select**.
+
+The suite is locked to the chat when you send the first message.
+
+</StepperItem>
+<StepperItem title="Describe the flow">
+
+Give a URL, the steps that matter and the result you expect. For example:
+
+```text
+Go to https://shop.example.com. Search for "desk lamp", add the first result
+to the cart and check that the cart shows one item with the correct price.
+```
+
+</StepperItem>
+<StepperItem title="Send and watch">
+
+Press `Enter`. The results pane opens and shows the browser with a **Live** badge. The chat lists what the agent is doing.
+
+</StepperItem>
+<StepperItem title="Answer the agent if it asks">
+
+If a card titled "Agent needs your input" or "Agent needs your approval" appears, respond to it. The run waits for you.
+
+</StepperItem>
+<StepperItem title="Review the test case">
+
+Expand the test case card to read its steps, expected result and execution results. If the card still shows **Save**, select it. A **Saved** badge confirms that the test is in the suite.
+
+</StepperItem>
+</Stepper>
+
+Press `Alt+A` to open Test Explorer. The new test case is in the suite you chose.
+
+## Write a useful message
+
+- Name one flow, or a small group of related flows.
+- State the expected result, not only the clicks.
+- Say what to leave out, such as payments or account deletion.
+- Reference the requirement. You can attach a document or add a Jira, Linear or Asana issue. See [Add context](/docs/ai-studio/concepts#add-context).
+
+<Note title="Credentials" type="warning">
+Use a test account. Do not put production credentials in a chat message. For reusable sign-ins, see [Saved logins](/docs/web-testing/saved-logins).
 </Note>
 
----
+## Pause or stop a run
 
-## 7. Save the generated test case
+Use the icons at the bottom of the chat:
 
-When the agent is confident, it shows a generated test case inline in the chat with a **Save to Suite** control:
+- **Pause run** holds the run. **Resume run** continues it.
+- **Stop run** ends it. Test cases that were already saved stay in the suite.
 
-1. Pick the target suite (the one you chose in step 4).
-2. Click **Save**.
+## Troubleshooting
 
-![Generated test case card with Save to Suite button and ✓ Saved indicator](/ai-studio/ai-studio-save-test.png)
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Select or create a suite before starting this chat" | No suite is selected | Choose or create a suite, then send again |
+| "Chrome isn't installed, so the AI agent can't open a browser" | The app found no browser to launch | Install it from the Browsers page in settings, then try again |
+| "That message was not sent…" | The run was refused before it started | Your text is back in the message box. Fix the reported problem, then send again |
+| "Save failed" or "Auto-Save failed" | The test case could not be stored | Select **Save** on the test case card. If it fails again, check your connection |
 
-The card shows a **✓ Saved** indicator, and the test case is immediately available in the Test Explorer inside your suite.
+## Related
 
----
-
-## You did it ✅
-
-You described a test, watched an agent run it, and shipped a reusable test case to your suite.
-
-### Where to go next
-
-- [Choose an agent mode](/docs/ai-studio/agent-modes) — run with **Plan** (approve before acting) or **Explore** (map the app).
-- [Test as a persona](/docs/ai-studio/personas) — have the agent act the way a specific user would.
-- [Add a testing focus](/docs/ai-studio/testing-focus) — responsive, accessibility, or performance checks.
-- [Understand the key concepts](/docs/ai-studio/concepts) — thread, suite, persona, HITL, recipe, and bug ledger.
-
----
-
-> **Prefer the terminal?** The same web agent runs from the `robonito-cli`. See [Advanced — CLI and API](/docs/ai-studio/cli-api).
+- [Choose an agent mode](/docs/ai-studio/agent-modes)
+- [Human-in-the-loop](/docs/ai-studio/human-in-the-loop)
+- [Edit a web test](/docs/web-testing/edit-web-test)
+- [Executions](/docs/executions)

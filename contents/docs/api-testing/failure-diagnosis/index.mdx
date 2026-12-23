@@ -1,0 +1,71 @@
+# Failure Diagnosis
+
+Find out why an API request failed and apply a reviewed fix, using the evidence from its last run.
+
+## Before you begin
+
+Run the request with **Send** or **Run flow**. Diagnosis reads the last run of the selected step, and is available only when that run failed.
+
+## Diagnose a failed request
+
+1. Select the failed step in **API flow**.
+2. Select **Diagnose**.
+3. In **Why this request failed**, read each cause and its evidence.
+4. Select the fixes you want. No fix is selected for you.
+5. Optional: select **Send it again after applying**. For a request that writes data, the label says "(it writes)".
+6. Select **Apply 1 fix**, or **Apply … fixes**.
+7. Check the result, then select **Save Request**.
+
+Fixes are added to your unsaved edits. One kind of fix is different: when an earlier step needs to capture a value, that change is saved to the earlier step.
+
+If two fixes change the same thing, Robonito asks you to keep one.
+
+## Read the causes
+
+Each cause is tagged with the place where the fault lies.
+
+| Tag | Meaning | Who fixes it |
+|---|---|---|
+| **Request** | The request is wrong, for example its URL, header, body or credentials | You, often with a suggested fix |
+| **Environment** | A variable, credential or connection is wrong for the selected environment | You, in [Environments](/docs/environment-manager) |
+| **Test** | The test expects something that is not stable or no longer true | You, in the step's assertions |
+| **API** | The service returned an error, or broke its own specification | The team that owns the API |
+
+Causes that diagnosis can recognize:
+
+- The request was not sent, timed out, or could not connect
+- A variable has no value, or a value of the wrong kind
+- Credentials are missing, were rejected, or are not allowed to make the call
+- The path has moved or does not exist. When a [drift check](/docs/api-testing/api-drift) found the new path, it is offered as a fix.
+- The content type does not match, or the server refused the body
+- The status is unexpected, or the server failed
+- The response is not JSON, or does not match the specification
+- A variable could not be taken from the response
+- An assertion checks a value that changes on each run, or an expected value that is out of date
+- The API has probably regressed
+
+## What diagnosis does not do
+
+Diagnosis never changes a failing assertion to make it pass. When the test's expectation is the problem, it tells you, and you decide.
+
+## The AI reading
+
+The causes are worked out from the run itself. An AI model can add a short explanation and next steps, labelled **AI reading**, with the model's name at the bottom of the drawer. You cannot apply the explanation, only the listed fixes.
+
+Credentials are redacted from the evidence. If no AI key is available for the workspace, you still get the causes, and a note says that there is no AI explanation.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Diagnose** is unavailable | The last run of this step passed, or the step has not run | Send the request, then try again |
+| **Nothing in this run explains the failure.** | The evidence does not match a known cause | Read the response and the **Assertions** tab. See [Execution report](/docs/api-testing/execution-report). |
+| The fix did not help | The request had more than one problem | Send it again and repeat the diagnosis |
+| **Execute** still fails after a fix | The step was not saved | Select **Save Request** |
+
+## Related
+
+- [Execution report](/docs/api-testing/execution-report)
+- [Assertions](/docs/api-testing/assertions)
+- [API drift](/docs/api-testing/api-drift)
+- [Troubleshooting](/docs/troubleshooting)

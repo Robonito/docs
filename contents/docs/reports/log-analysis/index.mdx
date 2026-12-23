@@ -1,0 +1,48 @@
+# Log Analysis
+
+Log analysis combines the logs, network data and insights from the recent runs of one test; use it to find out why the test fails or is flaky.
+
+## Investigate a test
+
+1. Click **Reports** and select **Log Analysis**.
+2. Set the [report filters](/docs/reports#report-filters) and select a suite.
+3. Select a test in the list. Tests with the highest risk come first, with their flaky percentage and category.
+4. Choose one of its last 10 runs in the date window.
+5. Read **Smart Insights** for the main error and likely cause, then check the evidence.
+6. Click **View Screenshots & Video** to see what happened on screen.
+
+![Log Analysis with the test list and smart insights for one test](/reports/log-analysis/log-analysis.png)
+
+Treat a suggested root cause as a starting point. It comes with a confidence value, so confirm it in the evidence.
+
+## What the analysis shows
+
+| Area | What it shows |
+|---|---|
+| Summary | Flaky tests (30% or more), high-risk tests, and the average risk out of 100. |
+| **Smart Insights** | Risk, stability, evidence, the most frequent error, and the root cause with its confidence. |
+| **Environment Compare** | Runs, pass rate, failures and flake rate for each environment. |
+| **Network Performance** | Time to first byte, load time, comparison with the baseline, up to four failed requests and up to three slowest requests. |
+| **Console** | Console messages in groups, with noise filtered out and new errors marked. |
+
+## Decide what to do
+
+| What you see | Likely meaning | Next step |
+|---|---|---|
+| The test fails in one environment only | The data or configuration of that environment differs. | Compare its [variables](/docs/variables) with a working environment. |
+| Failed requests appear in failed runs only | The application or a service it calls returned errors. | Open the request in the **Network** tab of the [execution logs](/docs/executions#read-the-results). |
+| Results alternate with no new error | The test depends on timing or changing content. | Review its waits and [locators](/docs/web-testing/self-healing). |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| No analysis for a run | Analysis runs automatically for cloud executions with sufficient log data. | Run the test in the [cloud](/docs/executions/cloud). |
+| **insufficient samples** in **Environment Compare** | There are too few runs in that environment. | Run the test there more often, or select a longer window. |
+| No runs are listed | The filters exclude them. | Change the environment, status or date window. |
+
+## Related
+
+- [Risk analysis](/docs/reports/risk-analysis)
+- [Execution overview](/docs/reports/execution-overview)
+- [API failure diagnosis](/docs/api-testing/failure-diagnosis)

@@ -1,86 +1,52 @@
-# AI-Generated Assertions & Live Perception
+# AI-generated assertions
 
-During web test recording, Robonito's **Live Perception Engine** continuously inspects the active document object model (DOM), computed geometry, and element states. Instead of manually composing complex XPath or CSS selector rules, you can use the **Suggestion Bulb** to insert pre-filled, confidence-ranked validation assertions with a single click.
+Robonito can suggest checks for the element you are pointing at and can evaluate a check you describe in plain language. Use these when a check is quicker to describe than to configure.
 
----
+## Accept a suggested assertion
 
-## What are AI-Generated Assertions?
+1. Start a recording and go to the page you want to check.
+2. Point to an element and select the bulb, **Robonito suggestions**, at its corner.
+3. Select a suggestion.
 
-When you hover over elements or interact with dynamic components during a recording session, Robonito analyzes the element's visual perceptibility, accessible name, text content, and visibility state.
+The assertion is recorded. Suggestions depend on the element and can include:
 
-The engine then surfaces a floating **Suggestion Bulb** containing context-aware assertion chips tailored to that exact element:
+| Suggestion | What it records |
+| --- | --- |
+| **Assert this element exists** | An existence check |
+| **Assert this element is visible** | A visibility check |
+| **Assert this element stays hidden** | A hidden check |
+| A text assertion with the element's text | A text check |
+| **Visually assert this area** | A visual comparison of the element's area |
+| **Smart assert (describe in words)** | Opens the smart assertion window |
 
-- **Element Visible:** Offered when an element is visibly rendered on the viewport.
-- **Element Exists:** Validates that the element exists in the DOM regardless of display state.
-- **Text Equals / Contains:** Pre-populated with the exact text or label currently perceived by the engine.
-- **Element Hidden / Stays Hidden:** When an element is present in the DOM but cannot be seen by the user, Robonito explains *why* (e.g., zero-size, transparent, detached, or obscured) and offers an honest "Element Hidden" assertion rather than an assertion that would fail at playback.
-- **Held-Open Tooltips & Hover Overlays:** Accurately pins and validates dynamic tooltips and hover menus using Chrome DevTools Protocol (CDP) forced pseudo-states.
+When a toast or alert appears, the recorder offers to assert its text for about 10 seconds.
 
-![AI assertion suggestion dialog during recording showing AI-proposed validations](/web-testing/web-ai-assertion.png)
+## Describe a check in words
 
----
+1. Select **Smart Assertion** in the toolbar.
+2. Click the element the check is about.
+3. Describe what must be true, in up to 500 characters.
+4. Select **Save Assertion**.
 
-## How Live Perceptibility Works
+AI evaluates the description during each run. See [Smart assertion](/docs/assertions/smart-assertion) for guidance on wording.
 
-Robonito differentiates between simple programmatic DOM presence and **real human perceptibility**:
+## Get suggestions for a saved test
 
-| Perceived State | Offered Assertion Chip | Confidence Rating | Behavior & Explanation |
-|---|---|---|---|
-| **Fully Visible** | `Visible` | High (0.85) | Verifies the element is rendered, non-transparent, and has measurable dimensions in the viewport. |
-| **Visible via Hover** | `Visible (Hover Held)` | High (0.85) | Explains that the element is currently visible because a hover trigger is actively held open. |
-| **Element Hidden** | `Stays Hidden` | High (0.80) | Explains why the element is hidden (e.g., `transparent`, `hidden`, `not-rendered`, `no-size`, `detached`). |
-| **Text Content** | `Assert Text: "<value>"` | Dynamic | Pre-fills the exact visible string extracted from the element. If the element is hidden, confidence is lowered with an explanation. |
-| **DOM Existence** | `Exists` | Medium (0.30) | Asserts presence in the DOM without requiring visual rendering. |
+1. Open the test case in **Test Explorer**.
+2. Select the bulb icon, **Suggestions to harden this test**.
+3. Apply or dismiss each suggestion, such as a page assertion after a navigation.
 
----
+If the test needs nothing, the drawer shows "No suggestions right now — your steps look solid."
 
-## How to Use Suggestions During Recording
+## Troubleshooting
 
-Follow these steps to add AI-generated assertions during an active web recording session:
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Suggestions are unavailable right now." | The suggestions could not be loaded | Select **Retry suggestions**. |
+| A smart assertion gives different results between runs | The description leaves room for interpretation | Make it specific, or replace it with a text or UI assertion. |
 
-### Step 1: Hover Over the Target Element
-In the recording browser window, move your pointer over the element you want to validate (e.g., a success alert, a user profile name, a shopping cart badge, or a dropdown menu).
+## Related
 
-### Step 2: Open the Suggestion Bulb
-Hovering near the element displays the **Suggestion Bulb** icon next to the element highlight box:
-1. Click the **Bulb** icon to reveal the contextual suggestion popover.
-2. Review the offered assertion chips and confidence ratings.
-3. If an element is hidden or transient, a callout banner at the top of the popover explains its exact state (e.g., *"Element has zero height and is not perceptible to users"*).
-
-### Step 3: Click to Open the Pre-Filled Assertion Modal
-Clicking any suggestion chip (e.g., **Assert Text** or **Assert Visible**) immediately opens the **Add Assertion Modal**:
-- The modal opens directly on the corresponding assertion card (e.g., UI Assertion, Text Assertion).
-- The target selector, condition, operator, and expected values are already filled in based on the live perception data.
-
-### Step 4: Confirm and Save
-1. Review the pre-filled fields. You can adjust the expected text or operator if needed.
-2. Click **Save Assertion**.
-3. Robonito commits the assertion into your test step sequence and automatically resumes standard recording mode.
-
----
-
-## Handling Hover Menus and Tooltips
-
-Testing dynamic navigation menus or informational tooltips is often difficult because moving the mouse away to click an "Assert" button can cause the menu to disappear.
-
-Robonito solves this automatically:
-1. Hover over the trigger element (e.g., "Products" dropdown or info icon).
-2. Robonito pins the `:hover` pseudo-state using Chrome DevTools Protocol to keep the menu or tooltip rendered on screen.
-3. You can click the Suggestion Bulb on the revealed menu items or tooltip text without the menu collapsing.
-4. Once the assertion is saved, the hover pin releases and normal interaction resumes.
-
----
-
-## Best Practices
-
-- **Use Suggestions for Dynamic Data:** When validating dynamic outputs (e.g., order reference numbers, dates, status badges), click the text suggestion chip to capture the exact string format without typing mistakes.
-- **Validate Negative States with "Element Hidden":** When checking that a modal has closed or an error alert has vanished, choose the **Element Hidden** suggestion rather than asserting text on an invisible element.
-- **Combine with Smart Assertions:** If you need to test a complex visual rule that spans multiple conditions (e.g., *"Button should be disabled until terms are accepted"*), use [Smart Assertions](/docs/assertions/smart-assertion) for plain-English AI evaluation.
-
----
-
-## Related Documentation
-
-- [Smart Assertions](/docs/assertions/smart-assertion) — Define natural language validations evaluated by AI.
-- [Recording a Web Test](/docs/web-testing/recording) — End-to-end guide to recording user journeys.
-- [Self-Healing Locators](/docs/web-testing/self-healing) — How Robonito automatically heals broken element selectors during regression runs.
+- [Smart assertion](/docs/assertions/smart-assertion)
+- [Manual assertions](/docs/web-testing/assertions/manual)
+- [AI recording](/docs/web-testing/record-test-case/ai-recording)

@@ -13,14 +13,16 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import Anchor from "./anchor";
 import { advanceSearch, cn } from "@/lib/utils";
+import { searchDocs, type SearchEntry } from "@/lib/search";
 
 export default function Search() {
   const [searchedInput, setSearchedInput] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const [entries, setEntries] = useState<SearchEntry[] | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey && event.key === "k") {
+      if ((event.ctrlKey || event.metaKey) && event.key === "k") {
         event.preventDefault();
         setIsOpen(true);
       }
@@ -32,10 +34,31 @@ export default function Search() {
     };
   }, []);
 
-  const filteredResults = useMemo(
-    () => advanceSearch(searchedInput.trim()),
-    [searchedInput]
-  );
+  useEffect(() => {
+    if (!isOpen || entries) return;
+    let cancelled = false;
+    fetch("/search-index.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setEntries(data);
+      })
+      .catch(() => {
+        // Page-title search below still works without the full-text index.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, entries]);
+
+  const filteredResults = useMemo((): {
+    title: string;
+    href: string;
+    snippet?: string;
+  }[] => {
+    const query = searchedInput.trim();
+    if (query && entries) return searchDocs(entries, query);
+    return advanceSearch(query);
+  }, [searchedInput, entries]);
 
   return (
     <div>
@@ -80,7 +103,7 @@ export default function Search() {
           <div className="max-h-[350px] overflow-y-auto">
             <div className="flex flex-col items-start overflow-y-auto sm:px-2 px-1 pb-4">
               {filteredResults.map((item) => {
-                const level = (item.href.split("/").slice(1).length -
+                const level = item.snippet ? 1 : (item.href.split("/").slice(1).length -
                   1) as keyof typeof paddingMap;
                 const paddingClass = paddingMap[level];
 
@@ -100,7 +123,14 @@ export default function Search() {
                         )}
                       >
                         <FileIcon className="h-[1.1rem] w-[1.1rem] mr-1" />{" "}
-                        {item.title}
+                        <span className="flex flex-col">
+                          {item.title}
+                          {item.snippet && (
+                            <span className="text-xs text-muted-foreground">
+                              {item.snippet}
+                            </span>
+                          )}
+                        </span>
                       </div>
                     </Anchor>
                   </DialogClose>

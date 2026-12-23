@@ -1,0 +1,129 @@
+# Roles and permissions
+
+A role is a named set of permissions that controls what a Member can do in a workspace; use this page to create roles and to look up every permission.
+
+## How access is decided
+
+1. Owners and Admins pass every permission check in every workspace.
+2. A Member needs access to the workspace. The role assigned for that workspace must include the permission.
+
+A Member can have a different role in each workspace. See [Manage members](/docs/organization/members) to assign roles.
+
+## Before you begin
+
+You must be an Owner or Admin to open **Roles & Permissions**.
+
+## System roles
+
+Every organization starts with two system roles, **Full Access** and **Viewer**. They have a **system** badge. You can open a system role to see its permissions, but you cannot change or delete it.
+
+![Roles & Permissions page with the Full Access and Viewer system roles](/organization/roles-permissions/role-list.png)
+
+| Role | Permissions |
+| --- | --- |
+| **Full Access** | All 41 permissions |
+| **Viewer** | `read` on all 15 resources, and nothing else. A Viewer cannot run, create, change, delete, invite or remove |
+
+![The Viewer role with only the read permission selected for each resource](/organization/roles-permissions/viewer-role.png)
+
+## Create a role
+
+1. Open the avatar menu, select **Organization Settings**, then **Roles & Permissions**.
+2. Select **New role**.
+3. Enter a **Role name** and a **Description**.
+4. Select the permissions for each resource.
+5. Select **Create role**.
+
+![New role editor with the permission checkboxes for each resource](/organization/roles-permissions/new-role.png)
+
+The role appears in the list and in the role selector for members.
+
+Some permissions select others for you:
+
+- **delete** also selects **write** and **read**.
+- **write**, **execute**, **trigger**, **invite** and **remove** also select **read**.
+- Clearing **read** clears the permissions that depend on it.
+
+## Edit or delete a role
+
+1. In the role list, find the role.
+2. To change it, select **Edit**, update the permissions and save. To remove it, select the delete action.
+
+Before you delete a role, assign another role to the members who use it.
+
+## Permissions matrix
+
+This table lists every permission. "Yes" means that the resource has the permission. Combine the resource and the action to get the code, for example `suites:write`.
+
+| Resource | Code | read | write | delete | Other |
+| --- | --- | --- | --- | --- | --- |
+| Test case library | `test_cases` | Yes | Yes | Yes | `execute` |
+| Test suites | `suites` | Yes | Yes | Yes | |
+| Schedules | `schedules` | Yes | Yes | Yes | |
+| Test runs and results | `executions` | Yes | | | `trigger` |
+| Environments | `environments` | Yes | Yes | Yes | |
+| Data sources | `data_sources` | Yes | Yes | Yes | |
+| Integrations | `integrations` | Yes | Yes | Yes | |
+| Tags | `tags` | Yes | Yes | Yes | |
+| AI feature configuration | `ai_configs` | Yes | Yes | Yes | |
+| Alerts and notifications | `notifications` | Yes | Yes | | |
+| Workspace preferences | `workspace_settings` | Yes | Yes | | |
+| Members | `members` | Yes | | | `invite`, `remove` |
+| Resources | `resources` | Yes | Yes | Yes | |
+| Agent evaluation | `agent_eval` | Yes | Yes | | |
+| Billing and usage | `billing` | Yes | Yes | | |
+
+What each action means:
+
+| Action | Allows |
+| --- | --- |
+| `read` | View |
+| `write` | Create and change |
+| `delete` | Remove permanently |
+| `execute` | Run executions |
+| `trigger` | Start runs manually |
+| `invite` | Invite members |
+| `remove` | Remove members |
+
+## Access by member type
+
+| Task | Owner | Admin | Member |
+| --- | --- | --- | --- |
+| Edit the organization profile and thresholds | Yes | Yes | No |
+| Transfer ownership or delete the organization | Yes | No | No |
+| Invite and remove members | Yes | Yes | No |
+| Promote or demote members | Yes | No | No |
+| Create, edit and delete roles | Yes | Yes | No |
+| View **Billing & Plans** | Yes | Yes | Needs `billing:read` |
+| Create and delete workspaces | Yes | Yes | No |
+| Create, import and edit test cases | Yes | Yes | Needs `test_cases:write` |
+| Delete test cases | Yes | Yes | Needs `test_cases:delete` |
+| Run a test case | Yes | Yes | Needs `executions:trigger` |
+| Open run logs | Yes | Yes | Needs `executions:read` |
+| Create and edit suites | Yes | Yes | Needs `suites:write` |
+| Delete suites | Yes | Yes | Needs `suites:delete` |
+| Create and edit schedules | Yes | Yes | Needs `schedules:write` |
+| Delete schedules | Yes | Yes | Needs `schedules:delete` |
+| Create and edit environments and variables | Yes | Yes | Needs `environments:write` |
+| Delete environment variables | Yes | Yes | Needs `environments:delete` |
+| Add and edit data sources | Yes | Yes | Needs `data_sources:write` |
+| Delete data sources | Yes | Yes | Needs `data_sources:delete` |
+| Add and edit resources | Yes | Yes | Needs `resources:write` |
+| Delete resources | Yes | Yes | Needs `resources:delete` |
+| Create and edit tags | Yes | Yes | Needs `tags:write` |
+| Delete tags | Yes | Yes | Needs `tags:delete` |
+| Edit workspace locations and the CircleCI connection | Yes | Yes | Needs `workspace_settings:write` |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A button is disabled and its tooltip says "Requires ... permission" | Your role in this workspace does not include it | Ask an Owner or Admin to add the permission or assign another role. |
+| You cannot edit a role | It is a system role | Create a new role with the permissions you need. |
+| **Roles & Permissions** is missing | You are a Member | Ask an Owner or Admin. |
+
+## Related
+
+- [Manage members](/docs/organization/members)
+- [Organization settings](/docs/organization)
+- [Teams](/docs/teams)

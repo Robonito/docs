@@ -1,49 +1,54 @@
-# Microsoft Teams Integration
+# Microsoft Teams
 
-The Microsoft Teams integration posts test execution summaries and failure alerts to a Teams channel using an incoming webhook connector.
+Add a Microsoft Teams webhook to post a message to a channel when test runs start and finish.
 
----
+## Before you begin
 
-## Prerequisites
+In Microsoft Teams, create an incoming webhook for the channel and copy its URL. If you cannot, ask your Teams administrator.
 
-- A Microsoft Teams workspace where you have permission to configure connectors
-- A Robonito workspace with Admin or Owner access
+## Add a webhook
 
----
+1. In the sidebar, select **Integration**.
+2. On the **Microsoft Teams** card, select **Connect**, or **Configure** if a webhook already exists.
+3. Select **Add Webhook**.
+4. Fill in the fields and select **Save**.
 
-## Setup
+![Microsoft Teams Channels drawer with the Add Webhook button](/integrations/microsoft-teams/setup.png)
 
-### Step 1 — Create an Incoming Webhook in Teams
+| Field | Value | Default |
+| --- | --- | --- |
+| **Channel Name** | A name that helps you recognize the target | |
+| **Webhook URL** | The URL from Microsoft Teams | |
+| **Verbosity** | **Summary** or **Detailed** | **Detailed** |
+| **Event Filter** | **All Events**, **Failures Only** or **Completions Only** | **All Events** |
+| **Active** | Turns messages on or off | |
 
-1. In Microsoft Teams, navigate to the channel where you want Robonito notifications.
-2. Click **⋯** (More Options) next to the channel name and select **Connectors**.
-3. Search for **Incoming Webhook** and click **Configure**.
-4. Enter a name (e.g., "Robonito") and optionally upload an icon.
-5. Click **Create** and copy the webhook URL.
+The webhook appears in the list. Start a test run to check that a message arrives. You can add more webhooks, for example one for all events and one for failures only.
 
-> **Note:** If your organization uses the new Teams experience, webhooks are configured via the Teams admin center or through Power Automate flows.
+Messages cover runs that people start one at a time or in bulk, scheduled runs and CI/CD runs.
 
-### Step 2 — Connect in Robonito
+## Edit, pause or delete a webhook
 
-1. In Robonito, navigate to **Integrations → Microsoft Teams**.
-2. Paste the webhook URL into the **Webhook URL** field.
-3. Click **Save**.
+1. On the **Microsoft Teams** card, select **Configure**.
+2. Open the menu of the webhook and select **Edit** or **Delete**.
 
-![Microsoft Teams integration panel showing the Webhook URL field](/integrations/microsoft-teams/teams-webhook.png)
+To pause messages, edit the webhook and turn off **Active**. The list marks it as **Inactive**.
 
----
+<Note title="Keep the URL private" type="warning">
 
-## What Gets Posted
+Anyone who has the webhook URL can post to the channel. If it leaks, delete it in Microsoft Teams and create a new one.
 
-Robonito sends an Adaptive Card to the Teams channel after each suite or scheduled run with:
+</Note>
 
-- Execution summary (total, passed, failed, pass rate)
-- Status indicator (green / red / yellow)
-- Top failed tests with error snippets
-- A button linking to the full report in Robonito
+## Troubleshooting
 
----
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No messages arrive | The webhook is inactive, or the event filter excludes the run | Edit the webhook and check **Active** and **Event Filter**. |
+| Messages stopped | The webhook was removed in Microsoft Teams | Create a new webhook and update the **Webhook URL**. |
 
-## Updating or Disconnecting
+## Related
 
-Navigate to **Integrations → Microsoft Teams** and update the webhook URL or click **Disconnect** to remove the integration.
+- [Slack](/docs/integrations/slack)
+- [Google Chat](/docs/integrations/google-chat)
+- [Schedules](/docs/schedules)

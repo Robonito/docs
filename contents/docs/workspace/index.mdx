@@ -1,38 +1,61 @@
-# Understanding Robonito Workspaces
+# Workspaces
 
-A Workspace in Robonito is the highest-level organizational unit. It acts as an isolated sandbox for your automation projects, ensuring that your test cases, suite executions, environment variables, and third-party integrations remain entirely separate from other projects.
+A workspace is a separate project area inside an organization, with its own suites, environments, integrations and results; use one per product or team.
 
-Using separate workspaces helps teams enforce strict logical separation between drastically different software environments (e.g., separating your staging mobile app from your production web app).
+## Before you begin
 
----
+Only Owners and Admins can create or delete workspaces. Members see the workspaces assigned to them.
 
-## Creating a Workspace
+## Create a workspace
 
-Upon logging into Robonito for the very first time, the system will prompt you to create an initial workspace to house your data.
+1. In the top bar, open the workspace list and select **Create new workspace**.
+2. Enter a **Workspace Name**. Robonito saves the name in lowercase.
+3. Select **Create**.
 
-![Workspace Creation Prompt](/workspace/CreateNewWorkSpace.png)
+![New workspace form with the Workspace Name field](/workspace/create-workspace-form.png)
 
-### Steps to Create
+The new workspace appears in the workspace list. Set up its [environments](/docs/environment-manager) and [integrations](/docs/integrations), because these are not shared between workspaces.
 
-1. **Access the Menu:**
-   - Returning users can click the current workspace dropdown menu located globally in the top-left navigation bar (next to the Robonito icon).
-   - Select **Create Workspace**.
-2. **Name the Workspace:**
-   - Enter a clean, recognizable name (e.g., *Frontend E-Commerce* or *Payment API QA*).
-   - Click **Create**.
+## Switch workspace
 
-Your active dashboard will immediately refresh and switch over to the newly generated database boundaries.
+- In the top bar, open the workspace list and select a workspace.
+- To move between organizations, open the avatar menu and select **All Workspaces**. Choose an organization, select **Continue**, and open a workspace.
 
-![Dashboard Workspace Dropdown](/test-case/workspace.png)
+![Workspace cards showing the role and member count for each workspace](/workspace/all-workspaces.png)
 
----
+Each workspace card shows your role and the number of members.
 
-## Managing Your Workspaces
+## Give people access
 
-Once a workspace is initialized, you can explicitly manage its specific capabilities:
+Workspace access is managed in the organization. Open **Organization Settings**, then **Members**, and assign a workspace and a role. See [Manage members](/docs/organization/members).
 
-- **Isolated Resources:** Variables, data sources, and scripts created within this workspace cannot be accessed by other workspaces.
-- **Team Access Control:** You can invite individual team members exclusively to this specific workspace.
-- **Custom Integrations:** Bind Slack channels, Jira projects, or GitHub repositories uniquely to this workspace.
+## Delete a workspace
 
-> **Next Step:** Learn how to grant access to your test boundaries by adding **[Team Members](./teams)**.
+<Note title="Deletion is permanent" type="danger">
+
+Deleting a workspace also deletes its suites, test cases and data. You cannot undo it.
+
+</Note>
+
+1. Switch to a different workspace. You cannot delete the one you are in from the workspace list.
+2. Open the workspace list and select the trash icon, **Delete workspace**, next to the workspace.
+3. Type the workspace name to confirm.
+4. Select **Delete permanently**.
+
+An organization must keep at least one workspace.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Create new workspace** is missing | You are a Member | Ask an Owner or Admin. |
+| "Workspace name cannot be empty" | The name field is blank | Enter a name. |
+| "You must have at least one workspace. Create another before deleting this one." | This is the last workspace | Create another workspace first. |
+| "Ask an owner or admin to create a workspace." | No workspace is available to you | Ask an Owner or Admin to create one or give you access. |
+| A name ends with a number in parentheses | Two workspaces have the same name | Use distinct names for new workspaces. |
+
+## Related
+
+- [Core concepts](/docs/core-concepts)
+- [Manage members](/docs/organization/members)
+- [Environments](/docs/environment-manager)

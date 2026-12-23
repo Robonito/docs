@@ -1,54 +1,46 @@
-# Zephyr Integration
+# Zephyr
 
-The Zephyr integration connects Robonito to **Zephyr Scale** (for Jira) or **Zephyr Squad**, letting you export Robonito test suites as Zephyr test cases and synchronize execution results back to your Zephyr test cycles.
+Connect Zephyr to export the test cases of a Robonito suite to a Zephyr project.
 
-![Zephyr integration tile in the Integrations page](/integrations/zephyr/zephyr-tile.png)
+## Before you begin
 
----
+- You need a Zephyr API access token. To create one, follow the [SmartBear instructions](https://support.smartbear.com/zephyr/docs/en/rest-api/api-access-tokens-management.html).
+- Robonito exports test cases only. It does not import tests from Zephyr or send run results to it.
 
-## What It Does
+## Connect Zephyr
 
-- **Export Robonito suites to Zephyr** — converts your Robonito test cases into Zephyr test cases inside a Zephyr project and folder.
-- **Push execution results** — after a Robonito test run, results are reported back to Zephyr as test executions within a test cycle.
+1. In the sidebar, select **Integration**.
+2. On the **Zephyr** card, select **Connect**.
+3. In **Configure Zephyr integration**, enter the **API Key**.
+4. Select **Save**.
 
----
+![Zephyr setup form with the API Key field](/integrations/zephyr/setup.png)
 
-## Connecting Zephyr
+The card shows that Zephyr is connected.
 
-### Prerequisites
+## Export a suite to Zephyr
 
-You need a **Zephyr API key**. To generate one:
-- In Zephyr Scale: go to **Zephyr Scale Settings → API Access Tokens → Generate token**.
-- In Zephyr Squad: go to your Jira profile → **Zephyr Squad → API Key**.
+1. In **Test Explorer**, open the menu of the suite and select **Export to TestRail**. The same dialog serves both tools.
+2. In **Export Suite**, set **Select Integration** to Zephyr.
+3. Select the **Zephyr Project**. The list shows project keys.
+4. Select **Export**.
+5. Check **Logs** for the result of each test case, then select **Close**.
 
-### Setup Steps
+The exported test cases appear in the Zephyr project.
 
-1. Navigate to **Integrations** in the left sidebar.
-2. Click the **Zephyr** tile.
-3. Paste your **Zephyr API Key** in the input field.
-4. Click **Save**. Robonito validates the key and shows a **Connected** status.
+## Change or remove the connection
 
-![Zephyr configuration form with API key input field and Save button](/integrations/zephyr/zephyr-config.png)
+On the **Zephyr** card, open the menu. Select **Configure** to replace the key, or **Disconnect** to remove the connection.
 
----
+## Troubleshooting
 
-## Exporting a Suite to Zephyr
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The project list is empty | The token is invalid, or its owner has no project access | Create a new token and select **Configure**. |
+| Some test cases fail in **Logs** | Zephyr rejected those test cases | Read the message, fix the cause and export again. |
 
-Once connected:
+## Related
 
-1. In the Test Explorer, click the **three-dot menu** (⋯) next to the suite you want to export.
-2. Select **Export to Zephyr**.
-3. In the export dialog, select:
-   - **Zephyr Project** — the project where test cases will be created.
-   - **Folder** — the folder or component within the project (optional).
-4. Click **Export**.
-
-Robonito creates a Zephyr test case for each Robonito test case in the suite, including step descriptions.
-
-![Export to Zephyr modal showing project and folder selectors](/integrations/zephyr/zephyr-export.png)
-
----
-
-## Disconnecting Zephyr
-
-To remove the connection, open the Zephyr tile and click **Disconnect** or clear the API key. Previously exported test cases remain in Zephyr unaffected.
+- [TestRail](/docs/integrations/testrail)
+- [Xray](/docs/integrations/xray)
+- [Suites](/docs/suites)

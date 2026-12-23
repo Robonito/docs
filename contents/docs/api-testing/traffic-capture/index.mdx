@@ -1,0 +1,88 @@
+# Build Tests from Traffic
+
+Turn the requests your web app already makes into an API test, from a HAR file, a web test's network log, or an AI Studio run.
+
+## Before you begin
+
+- You need the `test_cases:write` permission and an environment to run the test in.
+- A capture can contain passwords, tokens and personal data. Record it with a test account.
+
+## Choose a source
+
+![Network tab of a web test run with the Generate API suite from traffic button](/executions/network-tab.png)
+
+| Source | How to start |
+|---|---|
+| HAR file | In **Test Explorer**, open the import menu and select **Import captured traffic (HAR file)** |
+| A web test run | Open the run's **Execution Logs**, select **Network**, then select **Generate API suite from traffic** |
+| An AI Studio run | When the **API suite ready** card appears, select **Review API suite** |
+
+To record a HAR file, open the network panel of your browser's developer tools, go through the scenario, then export the requests as HAR. The file can be up to 50 MB.
+
+A capture that you import while a suite is open is saved to that suite. Otherwise it goes to the workspace's **Drafts** suite. To move a request out of **Drafts** later, open it and select **Save to suite**.
+
+## Review the capture
+
+The review drawer groups what was found. Nothing is saved until you confirm.
+
+| Tab | Contents | What to do |
+|---|---|---|
+| **Steps** | The API requests, in the order they were sent | Clear the ones you do not want |
+| **Wiring** | Values that one response provides and a later request uses | Links that were verified are selected. Check the others before you select them. |
+| **WebSocket sessions** | Captured WebSocket conversations | Each one is saved as its own test case |
+| **Variables** | Credentials and other values that became variables | Fill in the empty ones after you save |
+| **Filtered** | Requests that were left out, with the reason | Select **Restore** to bring one back |
+
+1. Review each tab.
+2. Choose the environment.
+3. Select **Save … of …**.
+4. Open the environment and fill in any variable that has no value.
+5. Open the test and select **Run flow**.
+
+The first 40 requests are kept. If the capture has more, a warning tells you.
+
+## What is filtered out
+
+- Static files, such as images, fonts, scripts and stylesheets
+- Requests to known analytics services
+- CORS preflight (`OPTIONS`) requests
+- Requests that never completed, and `304` responses served from the cache
+- Page navigations on the app's own origin
+- Repeated and polling requests, where one copy is kept
+- HTTP methods that Robonito does not support. These cannot be restored.
+
+Browser headers such as `User-Agent`, `Referer` and `Accept-Language` are removed from the requests that are kept.
+
+## How credentials are handled
+
+Robonito replaces values that look like credentials with variables: headers, parameters and body fields with names such as `authorization`, `token`, `password` or `api-key`, and values that look like tokens or keys. Cookies are dropped, because a session is never replayed.
+
+A WebSocket conversation is left out when a message holds a credential that cannot become a variable.
+
+<Note title="Check the result" type="warning">
+
+Detection works on names and patterns, so it can miss a secret in an unusual field. Read the steps before you save and share the suite. To sign in on each run, use an [auth profile](/docs/api-testing/authentication).
+
+</Note>
+
+## What each test checks
+
+Each request gets an assertion for the status it returned. JSON responses also get a **JSON Schema** assertion inferred from the captured body. GraphQL requests also check for errors. Adjust these when the captured response was not typical.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Capture too large** | The file is over 50 MB | Export only the requests you need |
+| **Not a HAR capture** | The file is not in HAR format | Export it again from the browser's network panel |
+| "That capture does not contain requests we can turn into an API suite." | Every request was filtered out | Record again while the app calls its API |
+| "hardcoded id in the path — may not replay" | A step uses an id that existed only during the capture | Extract the id from an earlier step. See [Chaining](/docs/api-testing/chaining). |
+| Steps return `401` | The captured session was not kept | Set an auth profile, or add a sign-in request as the first step |
+| The save button is disabled | No environment is chosen | Choose one in the drawer |
+
+## Related
+
+- [Chaining and AI workflows](/docs/api-testing/chaining)
+- [Import collections and specs](/docs/api-testing/import-collections)
+- [AI Studio](/docs/ai-studio)
+- [Web test execution](/docs/web-testing/execution-flow)

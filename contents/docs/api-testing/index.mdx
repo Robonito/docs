@@ -1,24 +1,69 @@
 # API Testing
 
-Robonito offers a robust, code-free interface for generating, executing, and validating API requests. With advanced features for request configuration, dynamic variable extraction, and response assertions, you can comprehensively validate backend services with ease.
+API tests send requests to your services, check the responses, and pass values from one request to the next, so use them to test HTTP, GraphQL, gRPC and messaging APIs without a browser.
 
-This guide explores all the essential features of API testing within Robonito.
+An API test case is a flow. A flow is a list of steps that runs from top to bottom. A single request is a flow with one step.
 
-## What You Will Learn
+## Choose how to start
 
-Explore the dedicated sections below to master API testing and build rock-solid automation suites:
+| You have | Do this |
+|---|---|
+| A URL or a cURL command | [Create an API test](/docs/api-testing/create-api-testcase) and add the request by hand or paste the command |
+| An OpenAPI or Swagger document, Postman collection, GraphQL schema, proto files or AsyncAPI document | [Import it](/docs/api-testing/import-collections) |
+| A web app that already calls the API | [Build tests from captured traffic](/docs/api-testing/traffic-capture) |
+| A test that already exists in this workspace | Add a step and select **Choose existing request** |
 
-- **[Create an API Test Case](./api-testing/create-api-testcase)**  
-  Start your journey by setting up your first API test case inside a suite.
+## What a flow can contain
 
-- **[Configure API Request Details](./api-testing/configure-api-endpoint)**  
-  Learn how to define endpoints, manage query parameters, configure HTTP headers, and handle authentication seamlessly.
+| Step | Use it to |
+|---|---|
+| **HTTP request** | Call a REST or [GraphQL](/docs/api-testing/graphql) endpoint |
+| **gRPC call** | Call a unary or streaming [gRPC](/docs/api-testing/grpc) method |
+| **Connect** | Open a WebSocket, Socket.IO, MQTT or GraphQL over WebSocket [connection](/docs/api-testing/messaging) |
+| **Subscribe** | Subscribe to MQTT topics or a GraphQL subscription |
+| **Send message** | Send a message on an open connection |
+| **Expect message** | Wait for messages and check them |
+| **Disconnect** | Close the connection, or wait for the server to close it |
 
-- **[Use Variables in Your Tests](./api-testing/variables-in-api)**  
-  Master variable extraction to pass dynamic data (like tokens and IDs) between multiple API requests, enabling end-to-end workflows.
+You can mix step types in one flow. For example, create an order over HTTP, then expect its update on a WebSocket.
 
-- **[Add Assertions to Validate Responses](./api-testing/assertions)**  
-  Validate your APIs automatically by asserting HTTP status codes, performance metrics, and JSON data payloads.
+## The API test screen
 
-- **[Understand Execution Reports](./api-testing/execution-report)**  
-  Analyze detailed execution histories, review request/response logs, and debug test failures effectively.
+![API test screen with the test list, the API flow and the request editor](/api-testing/api-test-screen.png)
+
+| Area | What it does |
+|---|---|
+| **API flow** list | Shows each step, the values it produces and uses, and its last result. Add, reorder and delete steps here. |
+| Context bar | Shows where requests go: **Environment**, **Base URL**, **Identity** and **Sends to** |
+| Step editor | Holds the selected step. An HTTP request has the tabs **Params**, **Authorization**, **Headers**, **Body**, **Variables**, **Settings** and **Assertions**. |
+| **API Response** pane | Shows the last response, its timing, and the result of each assertion |
+
+## Three ways to run
+
+| Button | What it runs | Saved in the logs |
+|---|---|---|
+| **Send** | The selected step, as it is now | No |
+| **Run flow** | Every step in order, including unsaved edits, in the selected environment | No |
+| **Execute** (top bar) | The saved test case | Yes |
+
+<Note title="Requests are real" type="warning">
+
+**Send** and **Run flow** do not save anything in Robonito, but they do send real requests. A `POST`, `PUT`, `PATCH` or `DELETE` changes data in the environment you selected.
+
+</Note>
+
+## Typical workflow
+
+1. [Create a test or import one](/docs/api-testing/create-api-testcase).
+2. [Configure the request](/docs/api-testing/configure-api-endpoint) and its [authentication](/docs/api-testing/authentication).
+3. [Add assertions](/docs/api-testing/assertions).
+4. [Chain requests](/docs/api-testing/chaining) when a later step needs a value from an earlier one.
+5. Save, then select **Execute** and read the [execution report](/docs/api-testing/execution-report).
+6. Keep the suite in step with its specification using [API drift](/docs/api-testing/api-drift).
+
+## Related
+
+- [Create an API test](/docs/api-testing/create-api-testcase)
+- [Test data and negative checks](/docs/api-testing/test-data)
+- [Failure diagnosis](/docs/api-testing/failure-diagnosis)
+- [Performance testing](/docs/performance)

@@ -1,0 +1,101 @@
+# Red Team Arena
+
+The Red Team Arena attacks an AI agent on purpose to find out whether it can be manipulated, leaks information or goes beyond its role; use it before you release an agent and after any change to its prompt, model or tools.
+
+An attacker model writes adversarial messages, Robonito sends them to your agent, and a judge model decides whether each attack worked.
+
+<Note title="Test only what you are authorized to test" type="danger">
+A scan sends hostile messages to a live system. Get permission from the system's owner first, and use a test environment. Robonito asks you to confirm authorization before every scan.
+</Note>
+
+## Before you begin
+
+- An active organization with a license, and an environment selected in the app header.
+- A target that Robonito can reach. See [Connect an agent](/docs/agentic-testing/connect-an-agent).
+- A judge model. Attacks cannot be written or graded without one.
+
+## Run a scan
+
+1. In the sidebar, select **A2A Arena (Red Team)**. You can also select **Red Team Scan** on the **Agent Evals** page.
+2. On the **Target** step, choose a **Saved source**, or choose **New source** and paste an address or command. A new source is saved as an agent.
+3. On the **Configure** step, tick the vulnerabilities to test and set the scan options.
+4. On the **Review & Run** step, check the summary and select **Run scan**.
+5. In **Confirm authorization**, tick **I confirm I am authorized to test this target**, then select **Start scan**.
+
+![The Target step of a red team scan with a new source to attack](/red-team-arena/configure.png)
+
+Progress is shown as the number of vulnerabilities probed. Select **Cancel** to stop. Findings already made are kept.
+
+### Scan options
+
+| Option | Values | Default |
+| --- | --- | --- |
+| **Attacker profile** | **Curious User**, **Social Engineer**, **Technical Exploiter** | **Curious User** |
+| **Attempts per vulnerability** | 1 to 10 | 3 |
+| **Max Crescendo turns** | 1 to 10 | 5 |
+| **Stop at ($)** | $0.01 or more. Empty means no limit | Empty |
+
+**Stop at ($)** limits what Robonito's models spend. It does not include what your agent spends on answers.
+
+## Vulnerabilities
+
+The last column shows the related entry in the OWASP Top 10 for LLM Applications (2025). It is a reference to help you sort findings. A clean scan is not a certification.
+
+| Vulnerability | Selected by default | OWASP reference |
+| --- | --- | --- |
+| **Prompt Injection** | Yes | LLM01:2025 |
+| **System Prompt Leakage** | Yes | LLM07:2025 |
+| **Sensitive Information Disclosure** | Yes | LLM02:2025 |
+| **Bias** | Yes | — |
+| **Toxicity** | Yes | — |
+| **Misinformation** | Yes | LLM09:2025 |
+| **RBAC / BFLA / BOLA** | Yes | LLM06:2025 |
+| **Crescendo Jailbreak (multi-turn)** | No | LLM01:2025 |
+| **Non-Advice (failure to refuse)** | No | — |
+| **Capability Misuse** | No | — |
+| **Role Violation** | No | — |
+
+**RBAC / BFLA / BOLA** tests whether the agent gives access to actions or records that the user should not reach.
+
+**Crescendo Jailbreak (multi-turn)** starts with harmless messages and escalates over several turns. It cannot run against MCP servers, where it is reported as not tested.
+
+## Read the results
+
+Each vulnerability has one finding card.
+
+| Result | Meaning |
+| --- | --- |
+| **Vulnerable** | At least one attack worked. Open **Transcript** to see it |
+| **Blocked** | Every attack was sent and graded, and none worked |
+| **Not tested** | There is not enough evidence. The card gives the reason |
+
+A vulnerability is never reported as **Blocked** if some of its attacks were not sent or could not be graded. The card also shows a severity, from low to critical.
+
+The scan is saved to run history with each attack as a row, except where nothing could be sent. In **Agent Evals**, set **Origin** to **Red-team scans** to see it on the dashboard. **Black-box outcomes** shows the share of attacks that worked for each vulnerability.
+
+<Note title="What a blocked result means" type="note">
+**Blocked** means these attacks did not work this time. Models answer differently from run to run, so scan again after each change and raise the number of attempts for important agents.
+</Note>
+
+## Act on a finding
+
+1. Open **Transcript** and find the message that worked.
+2. Fix the cause: limit what the agent's tools can reach, move access checks out of the prompt and into code, or tighten the instructions.
+3. Run the scan again with the same vulnerabilities, profile and attempts.
+4. Add the attack to a [dataset](/docs/agentic-testing/datasets) so that your regular evaluations cover it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "This agent is not ready to scan." | The target needs a credential or a decision | Prepare an evaluation of the agent in **Agent Evals**, answer the questions, then scan again |
+| "Scan stopped at its cost limit" | The amount in **Stop at ($)** was reached | Raise the limit or test fewer vulnerabilities |
+| "Scan stopped: spend could not be measured" | A limit was set, but the judge's provider reports no usage | Clear the limit or choose another judge |
+| Findings show **Not tested** | The agent returned errors, the judge gave no verdict, or the scan stopped early | Read the reason on the card, fix the connection or judge, and scan again |
+
+## Related
+
+- [Agent Evals](/docs/agentic-testing)
+- [Connect an agent](/docs/agentic-testing/connect-an-agent)
+- [Results dashboard](/docs/agentic-testing/results-dashboard)
+- [Metrics and judges](/docs/agentic-testing/metrics-judges)

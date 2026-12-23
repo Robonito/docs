@@ -1,0 +1,170 @@
+# Results dashboard
+
+The **Agent Evals** page shows how every tested agent in the workspace is doing, from headline pass rates down to a single scenario; use it to spot regressions, compare runs and decide whether an agent is ready to release.
+
+## Before you begin
+
+- Run at least one agent evaluation. See [Agent Evals](/docs/agentic-testing).
+- Select the workspace in the app header.
+
+## Read the dashboard
+
+Select **Agent Evals** in the sidebar. The **Dashboard** tab opens first.
+
+![The Agent Evals dashboard with its filters and dashboard tabs](/agentic-testing/results-dashboard/overview.png)
+
+### Filter the figures
+
+| Filter | Options | Default |
+| --- | --- | --- |
+| **Tested agents** | One or more saved agents | All agents |
+| **Tests** | One or more agent tests | All tests |
+| **Range** | **7 days**, **30 days**, **90 days** | **30 days** |
+| **Group by** | **Day**, **Week** | **Day** |
+| **Origin** | **All runs**, **Test runs (pre-release)**, **Experiments**, **Production**, **Red-team scans**, **Bare-model baselines** | **All runs** |
+| **Set** | A saved test set | Any set |
+| **Capability** | A capability, such as RAG grounding or tool use | Any capability |
+
+Red-team scans and bare-model baselines are left out of the general figures unless you choose them in **Origin**.
+
+### Dashboard tabs
+
+| Tab | Answers |
+| --- | --- |
+| **Overview** | How often does the agent pass, and is that changing? |
+| **Failure modes** | Which known failures occur most? Choose exactly one agent first |
+| **Black-box outcomes** | How does each test, simulated user, vulnerability and policy rule do? |
+| **Judge trust** | Can the judges be believed? |
+| **Performance & cost** | How fast and how expensive are the agent and the judging? |
+| **Review coverage** | How much of what the agent did has a person looked at? |
+
+### Overview tiles
+
+Select **Scenarios passed**, **Could not prove**, **Harness failed** or **Agent crashes** to open the runs behind the figure.
+
+| Tile | Meaning |
+| --- | --- |
+| **Scenarios passed** | Pass rate, with the count and 95% interval it rests on |
+| **Could not prove** | Scenarios without enough evidence either way |
+| **Harness failed** | Scenarios Robonito could not run or grade |
+| **Agent crashes** | Scenarios where the agent itself failed. Not counted in the pass rate |
+| **Reliability (pass^3)** | The chance that a scenario passes 3 separate runs in a row. Needs scenarios of a saved test run at least 3 times |
+| **Open high-impact failure modes** | Failure modes marked high impact and still open |
+| **Spend** | Metered agent cost and judge cost |
+
+An **Unvalidated judge** badge means the figure rests on a judge that has not been measured against your team's labels. The trend chart marks the dates when the agent was changed or a new agent model was first seen.
+
+Costs include only what was metered. An agent that reports no usage is not counted as free, and **Cost per passed scenario** is left blank until every scenario reports a cost.
+
+## Browse runs
+
+1. Open the **Runs** tab.
+2. Narrow the list with **All**, **Passed** or **Needs attention**, by scenario outcome, or by failure mode.
+3. Select a run to expand it.
+
+![The Runs tab with the latest result, scenario count, recent reliability and average run duration](/agentic-testing/results-dashboard/runs.png)
+
+Each expanded run shows a summary, the verdict, the run environment and every scenario. For a scenario you can open:
+
+| Control | Shows |
+| --- | --- |
+| **Details** | The full input, output and check results |
+| **Graded by** | Each judge's score and reasoning |
+| **Trace** | Steps, tool calls, timing, and spans your agent sent |
+| **RAG evidence** | Retrieved passages and the verdict on each claim |
+| **Save as regression case** | Adds the scenario to its dataset |
+
+After you mark an answer as right, the last button reads **Use as expected output**. These buttons appear only when the run used a dataset.
+
+### Scenario statuses
+
+![The Results tab of an agent test case with the latest result and all runs](/agentic-testing/results-dashboard/test-results.png)
+
+| Status | Meaning |
+| --- | --- |
+| **Passed** | The checks passed |
+| **Failed** | At least one deciding check failed |
+| **Could not prove** | There was not enough evidence |
+| **Excluded** | The scenario could not be run or graded, so it is left out of scores |
+
+## Compare runs
+
+When history has two or more runs, Robonito compares the latest run with the saved baseline, or with the previous run if there is no baseline. To compare others:
+
+1. Tick two runs.
+2. Select **Compare**.
+
+The comparison starts with a plain sentence such as "2 scenarios got worse, 1 scenario got better", followed by metric changes, cost change and changed rows. A warning appears if the environments or browser conditions differ.
+
+Runs can be compared only when they used the same dataset contents, or the same saved target.
+
+### Set a baseline
+
+1. Open an agent test case and its **Results** tab.
+2. Expand a run and select **Use as baseline**.
+
+"Baseline updated" confirms the change. The run must belong to the test's current target.
+
+## Export results
+
+- **Download report** offers **Shareable report (PDF)** and, under **Advanced formats**, **Full report (JSON)**, **Run records (JSON)**, **Evidence rows (CSV)**, **Capabilities (CSV)** and **Changes (CSV)**. It appears only if your role can read agent evaluations.
+- **Export evidence** downloads a JSON file for one run. It lists each metric with its score, result and mapped controls.
+
+### What the evidence file contains
+
+The file maps metrics to reference points in three published frameworks: the OWASP Top 10 for LLM Applications (2025), the Measure and Manage functions of the NIST AI Risk Management Framework, and clauses 6, 8 and 9 of ISO/IEC 42001. It also carries a SHA-256 hash of its contents so that a later change can be detected. The hash is not a digital signature.
+
+<Note title="A mapping is not a certification" type="warning">
+The file shows which control a metric relates to. It does not certify your agent, and it does not state that you meet a framework or standard. Only the risks that a metric tests are mapped.
+</Note>
+
+## Run agent tests as an experiment
+
+An experiment runs several saved agent tests together, or one test against several targets.
+
+1. Open any agent test case and select **Run agent tests in batch**.
+2. Select the tests. Each one must have been run once from its **Run** tab.
+3. Set **Repetitions**, from 1 to 100. The default is 3.
+4. Optional: set **Maximum model cost (USD)** and **Maximum model tokens**.
+5. Start the experiment. Select **Experiment history** later to reopen it.
+
+The budget covers the models Robonito uses for evaluation. It is checked after usage is reported, so one operation can go over the limit. Preparation and your agent's own costs are not included. When the budget runs out, the experiment pauses. You can choose **Increase budget and resume** or **Cancel experiment**.
+
+### Compare several targets
+
+1. Select one saved test.
+2. Select **Compare targets with this evaluation**.
+3. Choose 2 to 10 **Candidate target profiles** and a **Matrix baseline**, then start the experiment.
+
+Tool approvals are not copied between targets. **Compare with a bare model** instead runs the same scenarios against Robonito's own model without tools, which shows how much your agent adds. A test with checks that need tool evidence cannot be compared this way.
+
+### Save and schedule a set
+
+1. Select tests, then type a name in **Save the selection as a set** and save it.
+2. Under **Saved sets**, select **Schedule** for the set.
+3. Set **Frequency** (**Daily** or **Weekly**), **Time**, **Timezone** and **Scheduled environment**. For a weekly schedule, also set **Day**.
+4. Optional: set **Scheduled cost limit (USD)** and **Scheduled token limit**.
+5. Turn on **Schedule enabled** and select **Save schedule**.
+
+Each scheduled run uses the set's latest saved tests and repetitions.
+
+## Compare workspaces
+
+Organization owners and admins can open the organization settings and select **Agent quality**. The table lists every workspace with its scenarios, pass rate, harness failures, open high-impact failure modes, validated judge checks and spend.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "No runs in this range." | No runs match the filters | Widen **Range** or clear filters |
+| "Choose exactly one agent above." | **Failure modes** covers one agent at a time | Select one agent in **Tested agents** |
+| A run cannot be ticked for comparison | It has incomplete scenario or dataset records | Point to the checkbox to read the reason, then run the test again |
+| "The selected runs evaluated different targets" | The runs belong to different agents | Use **Compare targets with this evaluation** |
+| An agent test is refused in a batch | It has never been run | Open it and run it once from its **Run** tab |
+
+## Related
+
+- [Error discovery and review](/docs/agentic-testing/error-discovery)
+- [Metrics and judges](/docs/agentic-testing/metrics-judges)
+- [Red Team Arena](/docs/red-team-arena)
+- [Organization reporting](/docs/reports/organization-reporting)

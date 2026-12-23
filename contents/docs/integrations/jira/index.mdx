@@ -1,42 +1,77 @@
-# Jira Integration
+# Jira
 
-Integrating Robonito with Atlassian Jira creates a seamless bridge between your automated testing pipeline and your active development backlog. When a test officially fails in Robonito, QA engineers can immediately generate a complex bug ticket directly from the dashboard without switching context.
+Connect Jira to create an issue from a failed test, with the failure details already filled in.
 
----
+## Before you begin
 
-## 1. Connecting Your Jira Workspace
+- You need a Jira account that can create issues in the target project.
+- Your browser opens for the Atlassian sign-in, so allow Robonito to open it.
 
-To connect Jira, you must grant Robonito secure OAuth access to interact with your Atlassian projects:
+## Connect Jira
 
-1. **Navigate to Integrations:** In the main Robonito dashboard, open the **Integrations** tab from the left sidebar.
-2. **Select Jira:** Locate the designated Jira tile and click `Connect`.
-3. **Authorize Access:** A secure browser window will open requesting Atlassian OAuth permissions explicitly. Follow the on-screen prompts to grant access safely.
-4. **Confirm:** Return to Robonito; the status panel will display `Connected`.
+1. In the sidebar, select **Integration**.
+2. On the **Jira** card, select **Connect**.
+3. In the browser, sign in to Atlassian and approve access.
+4. Return to Robonito.
 
----
+The card shows that Jira is connected.
 
-## 2. Configuring Ticket Defaults
+## Set the defaults
 
-To dramatically speed up the bug-logging workflow, configure your default project mapping variables:
+Defaults fill in the issue form for you.
 
-- **Site:** Set the default Atlassian URL (if your organization uses multiple Jira instances).
-- **Project:** Select the primary Jira Board/Project where engineering bugs are tracked.
-- **Assignee:** Assign a default team member (e.g., your QA Lead) who will triage the incoming bug.
-- **Issue Type:** Default to standard classifications like `Bug` or `Task`.
+1. On the **Jira** card, open the menu and select **Configure**.
+2. Choose the values and select **Save**.
 
-*These defaults are flexible and can be manually overridden when creating individual tickets.*
+| Field | Meaning |
+| --- | --- |
+| **Site** | The Atlassian site to use |
+| **Project** | The project that receives new issues |
+| **Assignee** | The person assigned by default |
+| **Submission issue type** | The type for bugs you log from failed tests |
+| **Test generation issue type** | The issue type used when you generate test cases from Jira issues |
 
----
+## Log a failed test
 
-## 3. Creating a Jira Bug Ticket
+1. In **Test Explorer**, open a test case whose latest run failed.
+2. In the test details panel, find **Log failures** and select the plus icon.
+3. Under **Integration App:**, select **Jira**.
+4. Check the site, project, assignee and issue type.
+5. Edit the **Summary** and **Description**, then select **Submit**.
 
-When an automation suite eventually fails, you can leverage the integration directly from the failure forensics screen:
+Robonito shows "Jira issue created successfully". The issue is listed under **Log failures** on the test case with its status and a link.
 
-1. **Review Failure Logs:** Open the **Execution Report** for the failing test case.
-2. **Log a Bug:** Click the `Log a Bug` action button prominently displayed near the failed step.
-   ![Log a Bug Button UI](/integrations/log-a-bug.png)
-3. **Edit the Ticket Details:** 
-   - A creation module will open, pre-filled with your default Jira Project and Assignee.
-   - **Summary:** Write an actionable bug title.
-   - **Description:** Robonito autonomously injects deep failure logs, DOM state output, and direct image snapshot URLs into the body of the ticket. Add any manual QA context required.
-4. **Submit:** Click **Create Ticket** to push the comprehensive report directly into your developer's Jira backlog pipeline.
+The description contains:
+
+- For each failed step, the error message and a link to the screenshot
+- For API steps, the request, response status, reason and failed assertions. Variables appear as references, not values
+- Links to the network logs and the video, if they exist
+
+Read the description before you submit, because error messages can contain data from your application.
+
+## Use a Jira issue in AI Studio
+
+Type `/jira` in the AI Studio message box and enter the issue key, for example `PROJ-123`. The agent uses it as context. See [AI Studio](/docs/ai-studio).
+
+## Disconnect Jira
+
+1. On the **Jira** card, open the menu and select **Disconnect**.
+2. In **Disconnect Jira**, select **Yes**.
+
+You cannot undo this. To use Jira again, connect it again. [Xray](/docs/integrations/xray) also needs this connection.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Your Jira connection has expired or was revoked by Atlassian" | The approval is no longer valid | Select **Reconnect** and approve access. |
+| "Jira is not integrated with this workspace!" | Jira is connected in another workspace, or not at all | Select **Go to Integrations** and connect it. |
+| **Log failures** is not visible | The latest run has no failed steps, or no integration is set up | Check the latest run and the connection. |
+| The menu shows "No integrations available" | No issue tracker is connected in this workspace | Connect Jira, Linear or Asana. |
+
+## Related
+
+- [Linear](/docs/integrations/linear)
+- [Asana](/docs/integrations/asana)
+- [Xray](/docs/integrations/xray)
+- [Log analysis](/docs/reports/log-analysis)

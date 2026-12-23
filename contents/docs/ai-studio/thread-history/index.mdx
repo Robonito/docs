@@ -1,45 +1,64 @@
-# Thread history, rewind & fork
+# Thread history
 
-Use this guide to back a conversation up to an earlier point (**rewind**) or branch it into a new conversation (**fork**), without losing your work.
+Every AI Studio chat is kept as a thread that you can reopen, rename and read later.
 
-A **thread** is one continuous conversation with the agent; everything you save and learn in it sticks around. When a thread drifts off track, you can rewind to a checkpoint or fork from it.
+## Find a chat
 
-![History drawer showing a list of past AI Studio threads](/ai-studio/ai-studio-history.png)
+- In the left pane, look under **Recents**, or open a suite under **Suites** to see its chats. Use **Search chats and suites** to filter.
+- In the header, select **Chat history** to open the **Chat History** panel.
 
----
+Each entry in the panel shows the platform, the name, when it was last active, the tokens it used and its status. **Current** marks the open chat. Select **Load more chats** to see older ones.
 
-## 1. Rewind
+| Status | Meaning |
+| --- | --- |
+| active | The run is in progress |
+| paused | The run was paused or stopped, or waits for you |
+| completed | The run finished |
+| failed | The run ended with an error |
 
-Rewind moves the thread back to an earlier **checkpoint** — a saved point in the conversation — and continues from there.
+AI Studio reopens the last chat you used in the workspace.
 
-1. Open the **history** for the thread (the history icon in the chat header, or past conversations in the left **Workspace** pane).
-2. Pick the checkpoint you want to return to.
-3. Resume — the agent continues from that point as if the later turns hadn't happened.
+## Rename a chat
 
----
+1. Open **Chat history**.
+2. Select the pencil icon next to the chat.
+3. Enter the new name and confirm.
 
-## 2. Fork
+## Continue from an earlier chat
 
-Fork creates a **new thread** that starts from a chosen checkpoint, leaving the original intact. Use it to explore an alternative approach without disturbing the main run.
+What happens when you send a message depends on the mode of the open chat:
 
-1. Open **history** and pick a checkpoint.
-2. Choose **Fork at this point**.
-3. A new thread is created from that checkpoint; work in it freely — the original is unchanged.
+| Open chat | Result |
+| --- | --- |
+| Explore | The message continues the same chat |
+| Default or Plan, with earlier messages | The message starts a new chat in the same suite. The earlier chat stays in the history. |
 
-<Note type="note" title="Your place is remembered">
-The most recent thread you opened is persisted per user and workspace, so reopening AI Studio returns you to where you left off.
+<Note title="Repeat the context you need" type="note">
+A new chat does not include the earlier conversation. State the URL, the flow and any constraints again. Decisions the agent remembered for the site still apply.
 </Note>
 
----
+## Fork a chat
 
-## 3. When to use which
+After a run, **Fork from checkpoint** creates a copy of a thread from an earlier point.
 
-- **Rewind** — “that last part was a mistake; start over from here.”
-- **Fork** — “this could go two ways; try the other one *without* touching the main thread.”
+1. Select **Fork from checkpoint**.
+2. In **Fork Thread From Checkpoint**, enter the **Checkpoint ID**.
+3. Select **Create Fork**.
 
----
+<Note title="Checkpoint IDs" type="warning">
+The app does not currently display checkpoint IDs, so for most work start a new chat instead.
+</Note>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "No previous chats found" | The workspace has no chats yet | Check that the correct workspace is selected |
+| **Suite unavailable** on a chat | The suite was deleted | Start a new chat in another suite |
+| "The conversation has grown too long for the AI model" | The chat filled the context window | Start a new chat |
 
 ## Related
 
-- What a **thread**, **checkpoint**, and **recipe** are — [Concepts](/docs/ai-studio/concepts).
-- Modes you can combine with a fork — [Choose an agent mode](/docs/ai-studio/agent-modes).
+- [Concepts](/docs/ai-studio/concepts)
+- [Human-in-the-loop](/docs/ai-studio/human-in-the-loop)
+- [Test Suites](/docs/suites)

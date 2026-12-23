@@ -1,0 +1,74 @@
+# Core concepts
+
+This page explains how Robonito organizes people, tests and results, so that you can plan your setup before you create tests.
+
+## How everything fits together
+
+Each level contains the next one:
+
+| Level | What it is | What it holds |
+| --- | --- | --- |
+| Organization | Your company or team account | Workspaces, members, roles, the plan and reporting thresholds |
+| Workspace | A separate project area | Suites, environments, integrations, schedules, data sources and results |
+| Suite | A named group of test cases | Test cases |
+| Test case | One scenario with a type, a status and an expected outcome | Steps |
+| Step | One action or check | Settings such as a target element, a value or an assertion |
+
+Members of one organization can have access to all of its workspaces or to selected ones. Integrations and environments belong to one workspace, so you set them up again in each workspace.
+
+## Test cases and steps
+
+You choose the type when you create a test case:
+
+![Test Explorer showing a suite, its test cases and the steps of one test case](/core-concepts/suite-and-steps.png)
+
+| Type | Tests | Guide |
+| --- | --- | --- |
+| **Web** | Web applications in a browser | [Web testing](/docs/web-testing) |
+| **API** | API requests and flows | [API testing](/docs/api-testing) |
+| **Mobile** | Android and iOS apps | [Mobile testing](/docs/mobile-testing) |
+| **Agent** | AI agents | [Agentic testing](/docs/agentic-testing) |
+| **Voice (IVR)** | Phone and voice systems | [Voice testing](/docs/voice-testing) |
+
+A test case has the status **Published** or **Draft**. Its steps run in order unless you add [control flow](/docs/test-case/control-flow). You can record steps, edit them by hand or create them with [AI Studio](/docs/ai-studio). To share steps between tests, use [reusable test cases](/docs/reusable-test-cases).
+
+## Environments
+
+An environment is a named set of variables, such as the base URL and credentials for staging. The environment selected in the top bar supplies the values. The same test can then run against staging and production without changes. See [Environments](/docs/environment-manager).
+
+## Executions and sessions
+
+An execution is one run of one test case. A session groups the executions that you start together, for example when you run a batch, a schedule or a CI trigger.
+
+A run uses one of these hosts:
+
+- **Local** runs on your computer and uses the browsers and devices you set up there.
+- **Cloud** runs on Robonito infrastructure and counts toward your plan.
+
+| Status | Meaning |
+| --- | --- |
+| Pending | The run waits in a queue |
+| Spinning-up | The run environment is starting |
+| In-progress | The run is active |
+| Passed | The run finished and met all criteria |
+| Failed | The run finished and at least one criterion was not met |
+| Skipped | The test was not run |
+| Aborted | The run stopped because of a system problem, not a test failure |
+| Completed | The session finished. This status applies to sessions, not to single tests |
+
+See [Executions](/docs/executions).
+
+## Reports
+
+Each execution keeps its step results and logs. [Reports](/docs/reports) combine results across a workspace. Organization reports use the thresholds set in [Organization Settings](/docs/organization) to rate pass rate and flakiness.
+
+## Access
+
+Every person has a member type in the organization: Owner, Admin or Member. Owners and Admins can use every feature in every workspace. A Member gets access per workspace through a role, which is a set of permissions. See [Roles and permissions](/docs/organization/roles-permissions).
+
+## Related
+
+- [Glossary](/docs/glossary)
+- [Organization settings](/docs/organization)
+- [Workspaces](/docs/workspace)
+- [Quick tour](/docs/quick-tour)

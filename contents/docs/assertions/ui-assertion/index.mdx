@@ -1,65 +1,55 @@
-# UI / Element-Based Assertions
+# UI assertion
 
-UI / Element-Based Assertions are strictly designed to validate the physical presence, visibility, quantity, and aesthetic styling of specific DOM elements on a web page. 
+A UI assertion checks an element itself: whether it exists, whether a person can see it, how many there are, or how it looks. Use it for buttons, menus, icons, lists, and layout.
 
-These assertions guarantee that your application's architecture renders correctly and provides visual feedback exactly as expected.
+## Add a UI assertion while recording
 
-![UI Assertions Menu](/test-case/ui-assertion.png)
+1. In the toolbar, select **Assertion** and click the element.
+2. Open the **UI/Element-Based** tab.
+3. Select an assertion and complete its **Configuration**, if it has one.
+4. Select **Add Assertion**.
 
----
+## Assertion reference
 
-## Available UI Assertion Types
+| Assertion | Passes when | Configuration |
+| --- | --- | --- |
+| **Element Exists** | At least one matching element is in the page, visible or not | None |
+| **Element Visible** | A person could see the element | None |
+| **Element Hidden** | The element is in the page but a person could not see it | None |
+| **Element Count** | The number of matches meets the comparison | **Expected Count**, **Comparison** (**Equals**, **Greater Than**, **Less Than**), **Arithmetic Expression** |
+| **CSS** | A CSS property equals the expected value | **CSS Property**, **Expected Value**, **Case Sensitive**, **Arithmetic Expression**, visibility option |
 
-Robonito supports four primary UI assertion categories:
+An element counts as visible when it is displayed, has a size, and is not almost fully transparent.
 
-### 1. Element Exists
-Validates that a specific HTML element physically exists within the document's DOM structure.
+To check that an element is not in the page at all, use an **Assert** step with **Assertion type** set to **Element count**, **Assert equal**, and an expected value of `0`.
 
-- **Behavior:** This assertion passes if the element is in the code natively, regardless of whether it is currently visible on the screen or hidden via CSS (e.g., `display: none`).
-- **Use Case:** Ensuring that a hidden modal container or tracking script tag was successfully injected by the server.
+## Compare an area visually
 
----
+1. In the toolbar, select **Visual Assert**. The toolbar hides.
+2. Drag a rectangle around the area.
 
-### 2. Element Visible
-Validates that a specific DOM element is actively rendering and visible to the end-user.
+The area is saved as the reference image. Later runs capture the same area and compare the two.
 
-- **Behavior:** Fails if the element exists in the code but is hidden from the user viewport.
-- **Use Case:** Confirming that a critical "Submit" button or a red validation error banner is actually visible before the test attempts to interact with it.
+To change how strict the comparison is, open the step and edit **Tolerance**. A higher value accepts larger color differences. The recorded default is 0.1.
 
----
+When a visual check fails, the logs include the expected image, the actual image, and an image that highlights the differences. If the change is intended, record the assertion again to replace the reference.
 
-### 3. Element Count
-Validates the exact mathematical number of structural elements matching your selected CSS/XPath selector.
+<Note title="Choose stable areas">
+Avoid areas with dates, advertisements, or animation. Run visual checks with the same browser and screen size they were recorded with.
+</Note>
 
-- **Configuration:** You must provide an **Expected Count Value (Integer)**.
-- **Use Case:** Verifying that a search result grid dynamically rendered exactly 12 product cards, or that a dropdown menu contains 5 distinct selectable items.
+## Troubleshooting
 
----
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Element Exists** passes but users cannot see the element | The element is in the page but hidden | Use **Element Visible**. |
+| **Element Hidden** fails after the element is removed | The assertion expects the element to be in the page | Check for an element count of 0. |
+| "Visual assertion FAILED check diff and actual image for more details." | The area differs from the reference | Open the difference image, then fix the page, raise the tolerance, or record the area again. |
+| A CSS check fails on a color | The browser reports a computed value, such as `rgb(34, 139, 230)` | Use the value the recorder filled in. |
 
-### 4. CSS Assertion
-Validates the dynamic output value of a specific CSS stylistic property attached to an element.
+## Related
 
-- **Configuration:** 
-  - **CSS Property Name:** The CSS key (e.g., `background-color`, `font-size`, `z-index`).
-  - **Expected Property Value:** The expected CSS computed result (e.g., `rgb(255, 0, 0)`, `16px`).
-- **Use Case:** Ensuring precise aesthetic rules, such as verifying that an input border turns red (`#FF0000`) during a form validation error.
-
----
-
-## Configuring Matching Rules
-
-When configuring your UI assertion logic, Robonito allows you to define precision rules:
-
-- **Expected Value:** The explicit condition you are checking against.
-- **Match Type:** Choose between an `Exact Match` (must be perfect) or a `Partial Match` (contains the value).
-- **Case Sensitive:** Toggle strict capitalization enforcement.
-
----
-
-## Adding the Assertion
-
-To attach a UI validation to your test:
-
-1. Review your chosen assertion type and the associated configuration settings.
-2. Click the **Add Assertion** button.
-3. The assertion is now bound to the active test step. During execution, Robonito will evaluate the DOM exactly at that moment and log a definitive **Pass** or **Fail** timeline status in your test report.
+- [Assertions](/docs/assertions)
+- [Text assertion](/docs/assertions/text-assertion)
+- [Custom assertion](/docs/assertions/custom-assertion)
+- [Accessibility](/docs/accessibility)

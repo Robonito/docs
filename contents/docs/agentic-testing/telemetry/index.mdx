@@ -1,142 +1,73 @@
-# Robonito Eval with Telemetry & Distributed Tracing
+# Telemetry
 
-Modern AI agents are complex distributed systems. When an agent fails a test or hallucinates, inspecting the final user-facing text alone is rarely enough to diagnose the root cause. You need to know:
-- Did the model spend 12 seconds in a hidden reasoning loop?
-- Did the vector database query return empty passages?
-- Did a specific tool call fail with a 500 error that the agent silently swallowed?
-- How many input and output tokens were consumed at each step in the loop?
+Telemetry shows the steps your agent took inside each test run by reading the OpenTelemetry traces it already sends; use it when the final answer is not enough to explain a result, or when you want to score tool calls made inside your agent.
 
-Robonito unifies agent evaluation with **OpenTelemetry (OTel)** distributed tracing. Every test run injects standard W3C trace contexts, ingests agent spans over OTLP, aligns timelines, and cites exact trace spans as evidence for every evaluation verdict.
+This page covers how traces are linked to test runs and used in results. To create a token and configure your agent, see [OpenTelemetry integration](/docs/integrations/opentelemetry).
 
----
+## How traces are linked to a run
 
-## Architecture: Unified Agent Trace Hierarchy
+Robonito starts a trace for each attempt and passes its identifier to your agent in the W3C `traceparent` format. Your agent continues that trace, and Robonito matches the spans it receives to the attempt.
 
-Traditional testing tools treat the agent as a disconnected black box. Robonito stitches its own execution spans and your agent's internal spans into a single, unified trace hierarchy:
+| Target | Where the identifier is sent |
+| --- | --- |
+| **HTTP agent** | The `traceparent` request header |
+| **Browser chat** | The `traceparent` header on the page's requests to the chat's own origin |
+| **Command-line agent** | The `TRACEPARENT` environment variable, set when the command starts |
+| **MCP server** | `params._meta.traceparent` on each tool call |
 
-```mermaid
-graph TD
-    A[Robonito Evaluation Attempt: Root Span] --> B[Robonito Step 1: Prompt Dispatch]
-    A --> C[Robonito Step 2: Tool Call 'query_customer_db']
-    C --> D[Agent Runtime: DB Connection Span]
-    C --> E[Agent Runtime: SQL Query Span]
-    A --> F[Agent Runtime: LLM Completion 'claude-3-5-sonnet']
-    F --> G[Robonito Evaluator: Faithfulness Judge]
-```
+OpenTelemetry's automatic instrumentation usually reads the HTTP header for you. For a command-line agent or an MCP server, your code may need to read the value and use it as the parent of its spans.
 
-Every attempt receives a fresh, globally unique W3C Trace ID. All downstream spans emitted by your agent, framework, or MCP server nest cleanly under the attempt that caused them.
+Robonito keeps only spans that belong to a trace it started. Other traffic from your agent is not stored in your runs.
 
----
+## View a trace
 
-## W3C Trace Context Propagation
+1. Connect your agent by following [OpenTelemetry integration](/docs/integrations/opentelemetry).
+2. Run an evaluation of the agent.
+3. In **Agent Evals**, open the **Runs** tab and expand the run.
+4. Select **Trace** on a scenario.
 
-Robonito automatically injects W3C trace context across all supported target protocols:
+The panel shows Robonito's call to the target, the spans your agent sent, and any recorded tool calls. Use **Copy trace ID** to find the same trace in your own observability tool.
 
-| Target Protocol | Carrier | Specification |
-|---|---|---|
-| **REST / HTTP APIs** | `traceparent` HTTP Header | Standard W3C Trace Context format (`00-<trace_id>-<span_id>-01`). |
-| **CLI / Process Executables** | `TRACEPARENT` Environment Variable | Read automatically by OpenTelemetry SDKs in Node.js, Python, Go, and Java. |
-| **Model Context Protocol (MCP)** | `params._meta.traceparent` | Included in every MCP `tools/call` JSON-RPC payload, ensuring stdio and SSE servers inherit trace context. |
+## Score tool calls read from traces
 
-Because Robonito uses standard W3C headers, any agent instrumented with standard OpenTelemetry libraries (such as OpenInference, Langfuse, or native OpenTelemetry SDKs) automatically captures the context without custom code.
+HTTP, browser chat and command-line agents call tools where Robonito cannot see them. If the agent sends a span for each tool call, Robonito can score those calls.
 
----
+1. Open the saved agent's settings:
+   - For a command-line or browser chat agent, select **Show how this agent's tool calls are read**.
+   - For an HTTP agent, select **Show where this agent's replies keep the answer**.
+2. Turn on **Read the tools it calls from the traces it sends**.
+3. Set **Wait for its spans (seconds)**, from 1 to 120. The default is 10.
+4. Select **Save settings**.
 
-## Native OTLP Ingestion Endpoint
+The next evaluation checks the agent again with these settings, and tool metrics become available.
 
-Robonito provides a built-in OpenTelemetry collector endpoint running directly on your workspace app server:
+Your agent's spans need these OpenTelemetry generative AI attributes:
 
-- **Endpoint URL:** `POST /app-server/otlp/v1/traces`
-- **Supported Encodings:**
-  - `application/x-protobuf` (Default for OpenTelemetry exporters)
-  - `application/json`
+| Attribute | Used for |
+| --- | --- |
+| `gen_ai.operation.name` set to `execute_tool` | Recognizing a tool call |
+| `gen_ai.tool.name` | The tool that was called |
+| `gen_ai.tool.definitions` | The list of available tools. Needed only for the MCP Use metric |
 
-### Configuring Your Agent's OpenTelemetry Exporter
+Spans that arrive after the wait are still read once when the run ends.
 
-You can route your agent's distributed traces to Robonito using standard environment variables:
+## Page evidence from browser chats
 
-```bash
-# Point exporter to Robonito's OTLP endpoint
-export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4000/app-server/otlp"
-export OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
+For **Browser chat** targets, turn on **Capture a screenshot at each browser step** under **Checks & settings**, **Runtime checks and evidence**. By default, evidence is kept only for failing scenarios.
 
-# Authenticate using your Robonito Workspace Ingest Token
-export OTEL_EXPORTER_OTLP_HEADERS="x-robonito-ingest-token=rb_ingest_live_948f3b21e8"
-```
+## Troubleshooting
 
-In Python with LangChain or LlamaIndex:
-```python
-from opentelemetry import trace
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Your agent sent no spans for this trace." | The agent is not exporting, or it started a new trace instead of continuing Robonito's | Check the exporter settings, then check that the agent reads `traceparent` |
+| Spans appear in your own tool but not in Robonito | They belong to a trace Robonito did not start | Run an evaluation, and use **Copy trace ID** to confirm that the identifiers match |
+| "Some values were cut when this span was stored." | Long values are shortened | Turn on longer values in the OpenTelemetry data controls |
+| Tool metrics are missing for an HTTP agent | Tool calls are not read from traces, or spans arrive too late | Turn on the setting above and raise the wait time |
+| MCP Use does not run | The spans do not list the available tools | Send `gen_ai.tool.definitions` |
 
-# Configure OTLP exporter pointing to Robonito
-exporter = OTLPSpanExporter(
-    endpoint="http://localhost:4000/app-server/otlp/v1/traces",
-    headers={"x-robonito-ingest-token": "rb_ingest_live_948f3b21e8"},
-)
+## Related
 
-provider = TracerProvider()
-provider.add_span_processor(BatchSpanProcessor(exporter))
-trace.set_tracer_provider(provider)
-```
-
-![OpenTelemetry configuration drawer in Robonito showing ingest endpoint, token management, and integration snippets](/agentic-testing/telemetry-otlp-config.png)
-
-> **Image Update Note:** Add screenshot (`/agentic-testing/telemetry-otlp-config.png`) displaying the workspace OTLP configuration drawer with the token generator and language code snippets.
-
----
-
-## Workspace Ingest Tokens
-
-To keep your test traces secure, Robonito uses **Workspace Ingest Tokens**:
-- Ingest tokens grant permission exclusively to send trace spans; they cannot read data, modify tests, or execute runs.
-- Tokens can be rotated or revoked at any time from **Settings → Telemetry & Ingest Tokens**.
-- Shared exporters can send all staging traffic safely—Robonito automatically matches incoming spans by Trace ID, keeping traces linked to active test runs and expiring unclaimed traces after 24 hours.
-
----
-
-## Trace Waterfall & Span Inspection
-
-During and after test execution, the **Trace Waterfall Viewer** lets you explore every millisecond of the agent's reasoning loop:
-
-| Timeline Element | Insights Revealed |
-|---|---|
-| **Root Attempt Span** | Total elapsed test execution time and overall pass/fail status. |
-| **Tool Execution Spans** | Tool name, exact serialized inputs, return payloads, and execution latency. |
-| **LLM Inference Spans** | Model name, system prompt, temperature, input token count, output token count, and time-to-first-token (TTFT). |
-| **Vector DB Search Spans** | Query string, similarity metric, top-$k$ returned passages, and retrieval duration. |
-
-![Distributed trace waterfall viewer showing agent reasoning spans joined with Robonito tool steps](/agentic-testing/telemetry-trace-waterfall.png)
-
-> **Image Update Note:** Add screenshot (`/agentic-testing/telemetry-trace-waterfall.png`) displaying an expanded waterfall view showing LLM calls, tool spans, and token count badges.
-
----
-
-## Evaluator Evidence Citations
-
-When an evaluator scores an agent step (e.g., flagging a hallucination or an incorrect tool call), Robonito does not just output an abstract score. Every verdict explicitly cites the exact span and data that caused the decision:
-
-- *"Evaluator **Faithfulness** failed on Claim 3 because retrieved context in Span `span-db-fetch-82` does not substantiate the claim."*
-- *"Evaluator **Tool Precision** failed because Span `span-tool-call-14` invoked `export_user_data` which violated the Omission Policy."*
-
-Clicking any citation in the evaluation report jumps directly to that span in the trace waterfall, showing the full raw payload.
-
----
-
-## Token Budgets & Cost Governance
-
-Testing non-deterministic agents across large evaluation datasets can quickly burn cloud credits if an agent gets stuck in a recursive loop. Robonito provides built-in cost governance:
-
-- **Per-Attempt Token Caps:** Set hard limits on input and output tokens (e.g., max 10,000 tokens per attempt). If exceeded, the run terminates with a `BudgetExceededError`.
-- **Durable Operation Receipts:** Every attempt records an immutable cost receipt tracking model family, prompt tokens, completion tokens, and dollar cost based on published provider pricing.
-- **Cost vs. Quality Benchmarks:** Compare whether switching from a lightweight model to a frontier model produced a statistically significant gain in task completion to justify the cost increase.
-
----
-
-## Next Steps
-
-- [Agent Evaluation Workbench](/docs/agentic-testing) — Setting up test runs and candidate comparisons.
-- [MCP Testing Guide](/docs/agentic-testing/mcp-testing) — Tool validation and credential slot challenges.
-- [RAG Evaluation & Hallucinations](/docs/agentic-testing/rag-evaluation) — Context precision, recall, and claim-level faithfulness.
+- [OpenTelemetry integration](/docs/integrations/opentelemetry)
+- [Connect an agent](/docs/agentic-testing/connect-an-agent)
+- [Metrics and judges](/docs/agentic-testing/metrics-judges)
+- [Results dashboard](/docs/agentic-testing/results-dashboard)

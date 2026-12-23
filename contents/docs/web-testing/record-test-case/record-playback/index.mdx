@@ -1,62 +1,126 @@
-# Record & Playback
+# Record and playback
 
-Record & Playback is the core recording workflow in Robonito. You interact with your web application naturally, and Robonito captures every action as a test step. Those steps can then be replayed automatically — on demand or on a schedule — to verify your application works correctly.
+The recorder toolbar adds the steps that ordinary clicking and typing cannot express, such as assertions, hover actions, passcodes, and relative dates. Use this page as the reference for each tool, and to play a recording back.
 
----
+## Before you begin
 
-## How It Works
+Start a recording. See [Recording](/docs/web-testing/recording). The toolbar floats over the page; drag its header to move it, and select **Automation Tools** to show or hide the tools.
 
-1. **Record:** You open the Robonito recorder, interact with your app (clicking, typing, navigating), and every action is captured as a step.
-2. **Save:** The recording is saved as a structured test case in Robonito.
-3. **Playback:** Robonito replays your steps exactly as recorded, checking that the app behaves the same way each time.
+## Toolbar reference
 
----
+| Group | Tool | What it records |
+| --- | --- | --- |
+| **Assertions** | **Smart Assertion** | A check written in plain language and evaluated by AI |
+| **Assertions** | **Assertion** | A text, element, or CSS check on one element |
+| **Assertions** | **Page Assertion** | A check on the page title or URL |
+| **Variables & Logic** | **Record Local Variable** | An element's text or value, stored in a variable |
+| **Variables & Logic** | **Use Variable** | Input that comes from a variable |
+| **Variables & Logic** | **Optional Step** | A click that may fail without failing the test |
+| **Actions & System** | **Visual Assert** | A screenshot comparison of a selected area |
+| **Actions & System** | **Hover** | A hover over an element |
+| **Actions & System** | **Fetch OTP** | A one-time passcode from email or an authenticator app |
+| **Actions & System** | **Dynamic Date** | A date relative to the day of the run |
+| **Actions & System** | **New Browser** | A second, separate browser session |
+| **Actions & System** | **Agent Output Node** | An element mapping used to evaluate an AI agent |
 
-## Starting a Recording
+**Optional Step** also appears under **Actions & System**. Both buttons do the same thing.
 
-1. Open a Web Test Case in the **Test Explorer**.
-2. Click the **Record** button at the top of the interface.
-3. In the **Configure Launch Options** dialog, verify:
-   - **Browser** (e.g., Chrome)
-   - **Target URL** (the starting page of your app)
-   - **Viewport** (e.g., `1280×1024` for desktop)
-   - **Auth Test Case** (optional — skip the login screen automatically)
-4. Click **Start Recording**.
+## Record a hover
 
-![Configure Launch Options dialog before starting a recording session](/test-case/configure-web-test-case.png)
+1. Select **Hover**.
+2. Select the element, for example a menu that opens on hover.
 
----
+The step is recorded and the element is not clicked.
 
-## During the Recording
+## Mark a click as optional
 
-A browser window opens and Robonito begins listening. Every action you take is converted into a step:
+Use this for elements that do not always appear, such as a cookie banner.
 
-| Action | Step Created |
-|--------|-------------|
-| Click a button | `Click` step |
-| Type into a field | `Input` step |
-| Navigate to a URL | `Navigation` step |
-| Hover over an element | `Hover` step |
+1. Select **Optional Step**.
+2. Click the element.
 
-![Recording session with steps appearing in the sidebar as actions are captured](/test-case/recording.png)
+That one click is recorded as optional, and the recorder returns to normal. You can make any other step optional later with **Mark optional** in the step editor.
 
----
+## Fill in a one-time passcode
 
-## Stopping and Saving
+<Tabs defaultValue="email">
+<TabsList>
+<TabsTrigger value="email">Email OTP</TabsTrigger>
+<TabsTrigger value="app">Authenticator App OTP</TabsTrigger>
+</TabsList>
+<TabsContent value="email">
 
-When you've finished recording your flow:
-1. Click the **Stop** button in the recording toolbar.
-2. Robonito finalizes all captured steps.
-3. Your test case is saved and ready to run.
+Connect a mailbox first. See [Email](/docs/integrations/email).
 
----
+1. Trigger the passcode email in your application and stay on the page that asks for the code.
+2. Select **Fetch OTP** and choose **Email OTP**.
+3. Enter all or part of the **Email Subject**. It is case-sensitive.
+4. Select **Submit**.
 
-## Running Playback
+</TabsContent>
+<TabsContent value="app">
 
-To replay your recorded test:
-1. Open the test case in the Test Explorer.
-2. Click **Execute**.
-3. Choose **Local** or **Cloud** as the execution target.
-4. Robonito replays every step in order and logs a **Pass** or **Fail** for each.
+Add the account first. See [Authenticator apps](/docs/integrations/authenticator-apps).
 
-> **See also:** [Execution Guide](/docs/executions) | [Editing Steps](/docs/web-testing/edit-web-test)
+1. Stay on the page that asks for the code.
+2. Select **Fetch OTP** and choose **Authenticator App OTP**.
+3. Select the account.
+
+</TabsContent>
+</Tabs>
+
+Robonito finds the passcode field with AI and types the code. A new code is fetched on every run.
+
+## Pick a relative date
+
+1. Open the page that contains the date picker.
+2. Select **Dynamic Date**.
+3. Choose the **Timezone** that decides what "today" means.
+4. Enter an **Offset** and choose a **Unit**: days, weeks, months, or years. Use a negative offset for a past date.
+5. Select **Resolve and select date**.
+
+The step is recorded as a relative date, so each run selects a new date.
+
+## Compare part of the page visually
+
+1. Select **Visual Assert**. The toolbar hides.
+2. Drag a rectangle around the area to compare.
+
+The captured area becomes the reference image. See [UI assertion](/docs/assertions/ui-assertion) for the tolerance setting.
+
+## Open a second browser
+
+Use a second session for flows with two users, such as a request and its approval.
+
+1. Select **New Browser**.
+2. Enter the **Target url** and select **Open Browser**.
+
+The new browser does not share cookies with the first one. In the step list, badges such as **Browser 1** and **Browser 2** show where each step runs.
+
+## Use the suggestion bulb
+
+Point to an element and select the bulb that appears at its corner. Robonito offers actions for that element, such as asserting its text or visibility, capturing its value into a variable, or filling in a username or password from the environment. When a short-lived message such as a toast appears, the recorder offers to assert its text for about 10 seconds.
+
+## Play the recording back
+
+1. Select **Save Recording** in the toolbar header.
+2. In the app, open the test case and select **Execute**.
+3. Set **Runs on** to **Local**, choose an **Environment**, and select **Execute**.
+
+The browser opens and repeats the steps. When the run finishes, the test case report opens. See [Execution flow](/docs/web-testing/execution-flow).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Unable to find an OTP input field on the page" | The page does not show the passcode field yet | Go to the passcode page, then use **Fetch OTP** again. |
+| "No authenticator app config found" | No authenticator account is set up | Add one in the integrations. |
+| **Use Variable** does nothing when you click | The element is not a text field | Click an input or a text area. |
+| "Error: URL is required OR not a valid url" | The **New Browser** URL is blank or incomplete | Enter a full URL, including `https://`. |
+
+## Related
+
+- [Recording](/docs/web-testing/recording)
+- [Recording variables](/docs/web-testing/recording-variables)
+- [Manual assertions](/docs/web-testing/assertions/manual)
+- [Execution flow](/docs/web-testing/execution-flow)

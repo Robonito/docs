@@ -1,0 +1,112 @@
+# Accessibility
+
+Accessibility checks scan the pages your web tests visit with the axe rules engine and collect the issues by application and route; use them to find and fix barriers for people who use assistive technology.
+
+## Before you begin
+
+- You need a web test case and a workspace. Accessibility checks apply to web tests.
+- Checks are off by default. You turn them on in an execution configuration.
+- Automated rules find only part of all accessibility problems. A route with no issues still needs manual testing, and a clean result is not proof of WCAG conformance.
+
+## Turn on accessibility checks
+
+1. Open a web test case in **Test Explorer** and click **Execute**.
+2. In **Execution Configurations**, click the configuration to edit it, or click **+ Add New**.
+3. Turn on **Run accessibility check on this test case**.
+4. Click **Save config**.
+5. Select that configuration for the run and click **Execute**.
+
+When the run ends, the scanned pages appear in **Accessibility**. The setting is saved with the configuration, so later runs that use it are also scanned.
+
+A web test can also contain an accessibility audit step, for example one that [AI Studio](/docs/ai-studio) creates. Select **Fail when violations are found** in the step to fail the test when the audit finds a violation.
+
+## Review an application
+
+1. Click **Accessibility** in the sidebar. Applications are grouped by origin.
+2. Find the application, then click **View full report**.
+3. Review the summary: **Affected elements**, **Violated rules**, **Routes tested** and **Contributing tests**.
+4. Find a route and click **View route**.
+
+![Accessibility page with the search, severity, audited and sort filters](/accessibility/accessibility.png)
+
+The route page opens on **Current issues**. This list reflects the latest successful audit of the route.
+
+## Fix an issue
+
+1. On the route page, select an issue in the list.
+2. Read the rule, its severity and its tags. Click **Open rule documentation** for the full rule.
+3. Read the impact on users, the suggested fixes, and the incorrect and correct examples when they are available.
+4. Use **Affected element** to find the element. It shows the selector, the HTML and the failure summary.
+5. Optional: click **Generate AI fix** for a suggestion based on this element. Review the suggestion before you use it. A **Cached result** badge means the suggestion was generated earlier.
+6. Change your application, then run the test again.
+
+If the next audit does not find the issue, it leaves **Current issues**.
+
+## Review audit history
+
+Open the **Audit history** tab on a route to see each scan.
+
+| Column | What it shows |
+|---|---|
+| **Scanned** | When the scan ran. |
+| **Status** | `completed` or `failed`, with the failure message. |
+| **Trigger** | `automatic` for a scan from the execution configuration, or `explicit assertion` for an audit step. |
+| **Test execution** | The execution that ran the scan. |
+| **Result** | The number of affected elements and rules, or **Scan failed**. |
+| **Raw report** | **Open report**, **Preparing**, **Not retained** or **Unavailable**. |
+
+When the latest scan failed, the page shows **Latest audit attempt failed** and keeps the issues from the last successful one.
+
+## Filters
+
+| Page | Filters | Sort options |
+|---|---|---|
+| Applications | **Search applications**, **Severity**, **Audited** (**All time**, **Last 7 days**, **Last 30 days**, **Last 90 days**) | **Recently audited**, **Most affected**, **Most routes**, **Domain** |
+| Application | **Search routes**, **Severity** | **Recently audited**, **Most affected**, **Route** |
+| Route | **Search issues**, **Severity**, **Rule IDs**, **WCAG tags** | **Severity**, **Rule ID**, **Last seen** |
+
+Enter several rule IDs or WCAG tags separated by commas, for example `wcag2aa, wcag143`. Each list shows 20 items per page.
+
+## Severity and standards
+
+Issues use the four axe severity levels: **Critical**, **Serious**, **Moderate** and **Minor**.
+
+There is no setting to choose a standard or conformance level for a scan. Each issue carries the tags of its rule, and you filter by those tags on the route page. The table lists the rules that have built-in guidance and the WCAG 2.1 criterion that the app shows for each one. Other rules show general guidance.
+
+| Rule ID | Problem | WCAG 2.1 reference |
+|---|---|---|
+| `aria-valid-attr` | Invalid ARIA attributes | 4.1.2 Name, Role, Value |
+| `button-name` | Buttons missing accessible names | 4.1.2 Name, Role, Value |
+| `color-contrast` | Insufficient color contrast | 1.4.3 Contrast (Minimum) |
+| `duplicate-id` | Duplicate IDs found | 4.1.1 Parsing |
+| `focus-order-semantics` | Focus order issues | 2.4.3 Focus Order |
+| `heading-order` | Heading levels skipped | 1.3.1 Info and Relationships |
+| `image-alt` | Images missing alternative text | 1.1.1 Non-text Content |
+| `keyboard-navigation` | Keyboard navigation issues | 2.1.1 Keyboard |
+| `label` | Form inputs missing labels | 1.3.1 Info and Relationships |
+| `link-name` | Links missing accessible names | 2.4.4 Link Purpose (In Context) |
+| `list` | List structure issues | 1.3.1 Info and Relationships |
+| `meta-viewport` | Viewport meta tag issues | 1.4.4 Resize text |
+| `page-has-heading-one` | Page missing main heading | 1.3.1 Info and Relationships |
+| `region` | Page content not contained by landmarks | 1.3.1 Info and Relationships |
+
+## How pages are grouped into routes
+
+Addresses that differ only in the part after `#`, in the letter case of the host name, or in tracking parameters such as `utm_source` and `gclid` count as the same route. Only `http` and `https` pages are scanned.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **No accessibility reports yet** | No run has used a configuration with accessibility checks on. | Turn on the check in the configuration and run the test. |
+| A local run produced no report | The run used no configuration, or one with the check off. | Select the correct **Configuration for this run**. |
+| **No completed audit** | Every scan of the route failed. | Open **Audit history** and read the failure message. |
+| **Raw report** shows **Not retained** | The full report of that scan was not kept. | Run the test again and check the new scan. |
+| **Generate AI fix** returns an error | The suggestion could not be generated. | Click **Retry AI fix**. The built-in guidance remains available. |
+
+## Related
+
+- [Run tests](/docs/executions)
+- [Assertions](/docs/assertions)
+- [AI Studio testing focus](/docs/ai-studio/testing-focus)
+- [Reports](/docs/reports)

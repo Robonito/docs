@@ -1,0 +1,119 @@
+# gRPC
+
+Call unary and streaming gRPC methods, check their status, messages and metadata, and create one test per method from proto files or server reflection.
+
+## Before you begin
+
+- Know the target address, for example `grpcs://api.example.com:443`.
+- Have a source for the service definition: a server with reflection turned on, `.proto` files, or a protoset.
+
+## Add a gRPC call
+
+1. In **API flow**, select **Add request** and choose **gRPC call**.
+2. Enter the **Target**.
+3. Choose a **Proto source**. **Server reflection (read when the call runs)** needs no files.
+4. Choose the method from the list. Use **Search methods** to filter it. The list shows whether each method is **Unary**, **Server stream**, **Client stream** or **Bidi stream**.
+5. Enter the request message as JSON in the **Message** tab.
+6. Select **Send**.
+
+![gRPC call editor with the target, proto source, method and message fields](/api-testing/grpc/grpc-call-editor.png)
+
+The response pane shows the gRPC status, the messages, the headers and the trailers.
+
+To check only that the server is reachable, select **Test connection**. It uses the server's health check or reflection.
+
+## Add a proto source
+
+Use a kept source when the server has no reflection, or when the test must use a fixed version of the definition.
+
+1. In **Proto source**, select **Add source…**.
+2. Choose a tab:
+   - **Files**: select `.proto` files.
+   - **Folder**: select a folder of `.proto` files.
+   - **Protoset**: select a compiled descriptor set.
+   - **Server reflection**: select **Read from server**.
+3. Select **Keep source**.
+
+The source appears in the **Proto source** list. To export the definition a call uses, open the call's menu and select **Save descriptor set…**.
+
+## Send several messages
+
+For client and bidirectional streams, select **Add message** for each message. Set **Delay before sending (ms)** to pause before one. Use **Move up**, **Move down** and **Remove** to arrange them.
+
+## Set metadata
+
+In **Metadata**, add names and values. gRPC metadata names are lowercase. A name that ends in `-bin` holds a Base64 value.
+
+**Authorization** works as it does for HTTP requests, with two differences: **Browser Session** is not available, and an API key cannot go in the query. See [Authentication and TLS](/docs/api-testing/authentication).
+
+## Call settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Deadline (seconds)** | 60 | Total time for the call |
+| **Idle timeout (seconds)** | Off | For a stream, stops when nothing arrives for this long |
+| **TLS** | **Automatic (grpcs:// or port 443)** | Or **On**, or **Off (plaintext)** |
+| **Verify the server's certificate** | On | Rejects a certificate that cannot be verified |
+| TLS profile | Automatic, by host | The CAs to trust and the client certificate to present |
+| **Server name (SNI)** | The target's host | The name checked against the certificate |
+| **Authority** | The target's host | The `:authority` value sent to the server |
+| **Compression** | **None** | Or **gzip**, or **deflate** |
+| **Largest message received (MB)** | 4 | A larger message fails the call |
+| **Largest message sent (MB)** | No limit | |
+| **Keepalive (seconds)** | Off | |
+| **Messages kept** | Shown in the field | How many stream messages stay in the result. The rest are counted, not kept. |
+
+For a server stream or a bidirectional stream, **A stream is done** decides when to stop reading. The choices match those for [streamed HTTP responses](/docs/api-testing/configure-api-endpoint#read-a-streamed-response).
+
+## Check the result
+
+gRPC calls use the same assertion editor as HTTP requests, with these differences:
+
+- **Status Code** is chosen by gRPC name, for example **0 OK**.
+- **Header Exists** and **Header Value** have a **Read from** choice: **Headers, then trailers**, **Headers only** or **Trailers only**.
+- The binary, media and GraphQL assertions are not offered.
+- **Suggest with AI** is not available.
+
+| Code | Name | Code | Name |
+|---|---|---|---|
+| 0 | OK | 9 | FAILED_PRECONDITION |
+| 1 | CANCELLED | 10 | ABORTED |
+| 2 | UNKNOWN | 11 | OUT_OF_RANGE |
+| 3 | INVALID_ARGUMENT | 12 | UNIMPLEMENTED |
+| 4 | DEADLINE_EXCEEDED | 13 | INTERNAL |
+| 5 | NOT_FOUND | 14 | UNAVAILABLE |
+| 6 | ALREADY_EXISTS | 15 | DATA_LOSS |
+| 7 | PERMISSION_DENIED | 16 | UNAUTHENTICATED |
+| 8 | RESOURCE_EXHAUSTED | | |
+
+## Import a service as tests
+
+1. In the suite list, open the import menu and select **Import from a gRPC proto**.
+2. Choose the **Suite** and the environment.
+3. Enter the **Target**.
+4. Check the **Target variable**. The default is `grpcTarget`. The import keeps the target in this environment variable, so each environment can point the tests at its own server. Clear the field to write the target into each test instead.
+5. Choose the **Proto source**.
+6. Select the methods. Methods that the suite already tests, and deprecated methods, are marked.
+7. Confirm the import.
+
+The suite gets one test case for each method.
+
+## Copy as grpcurl
+
+Open the call's menu and select **Copy as grpcurl** to run the call in a terminal. The command can contain credentials, so check it before you share it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| No methods load | The server does not offer reflection | Add a proto source from files or a protoset |
+| The call fails to connect to a plaintext server | **TLS** is on, or the target uses port 443 | Set **TLS** to **Off (plaintext)** |
+| `UNIMPLEMENTED` | The method is not on this server, or the definition is out of date | Reload the methods, or add a newer source |
+| `DEADLINE_EXCEEDED` on a stream | The stream stays open past the deadline | Raise the deadline, or set **A stream is done** |
+| `RESOURCE_EXHAUSTED` for a large response | The message is larger than the receive limit | Raise **Largest message received (MB)** |
+
+## Related
+
+- [Authentication and TLS](/docs/api-testing/authentication)
+- [Assertions](/docs/api-testing/assertions)
+- [Check proto files for drift](/docs/api-testing/api-drift#check-proto-files)

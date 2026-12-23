@@ -1,131 +1,72 @@
-# Recording a Web Test in Robonito
+# Recording
 
-Recording is the fastest, most effective way to build a Web (UI) test case in Robonito. Instead of writing complex scripts, you simply interact with your application as a real user would. Robonito captures these interactions instantly and converts them into structured, automated test steps.
+Recording turns your actions in a browser into test steps. Use it to capture a new journey, or to insert steps into a test you already have.
 
-This guide explores the recording workflow, from launching the session to utilizing advanced mid-recording automation tools.
+## Before you begin
 
----
+- Create a web test case. See [Create a web test](/docs/web-testing/create-web-test).
+- Your role must include permission to write test cases.
+- Select the environment whose variables you want to use. A target URL such as `{{!baseUrl}}` must exist in it.
 
-## 1. Launching the Recorder
+## Start a recording
 
-To begin recording your automation flow:
+1. Open the test case in **Test Explorer** and select **Record**.
+2. In **Configure Web Test Case Launch Options**, check the browser, target URL, and device.
+3. Select **Start Recording**. If you changed the configuration, select **Update and Start Recording** to save it and record, or **Update Config** to save it only.
+4. Wait for the browser to open with the Robonito toolbar on the page.
+5. Use your application as a user would.
+6. Select the **Save Recording** icon in the toolbar header.
 
-1. Open an existing Web Test Case or [create a new one](/docs/web-testing/create-web-test).
-2. Click the **Record** button located at the top of the interface.  
-   ![Record](/test-case/record.png)
-3. The **Configure Launch Options** dialog will appear, allowing you to fine-tune the recording environment.  
-   ![Configure Web Test Case](/test-case/configure-web-test-case.png)
+![The launch options window shown before a recording starts](/web-testing/recording/launch-options.png)
 
-### Launch Options Configuration
+Robonito saves the steps as a new version of the test and publishes the test. Earlier versions stay available in the **Version** field.
 
-Before the recording starts, ensure your environment is set up correctly:
+To discard a recording, select **Cancel** in the app instead of saving.
 
-- **Browser:** Select the target browser (e.g., Google Chrome).
-- **Target URL:** Verify the starting URL. The browser will instantly navigate here.
-- **Device Viewport:** Choose the correct screen resolution (e.g., `Laptop 11 (1366 × 768)`).
-- **Auth Test Case (Optional):** Attach an authentication sequence to automatically inject valid session cookies, allowing you to bypass login screens and record authenticated flows immediately.
+<Note title="One web recording at a time">
+A web recording drives a single browser. If another test is recording, stop it before you start a new one.
+</Note>
 
-Once verified, click **Start Recording**.
+## What is recorded automatically
 
----
+| Your action | Recorded step |
+| --- | --- |
+| Open the page, follow a link, or refresh | **Navigate** |
+| Click or double-click | **Click**, **Double Click** |
+| Type in a field | **Input** |
+| Choose from a drop-down list | **Select** |
+| Tick or clear a checkbox | **Checkbox** |
+| Press a supported key | **Keypress** |
+| Drag an element | **Drag & Drop** |
+| Choose a file | **File Upload** |
+| Answer an alert, confirm, or prompt | **Dialog** |
 
-## 2. The Recording Session
+The first step is always **Open browser**. It also stores the session's cookies and site storage, which another test can reuse through **Auth Test Case**.
 
-When the recording begins, Robonito takes control:
-- A pristine browser window launches using your specified device configuration.
-- The browser navigates to the Target URL.
-- Robonito immediately starts "listening" to your actions.
+Hovering, assertions, variables, and passcodes need a toolbar tool. See [Record and playback](/docs/web-testing/record-test-case/record-playback).
 
-### What Actions Are Captured?
+## Insert steps into an existing test
 
-As you navigate the app naturally, Robonito automatically records:
-- **Mouse Clicks & Double Clicks** (Buttons, links, dropdowns)
-- **Text Inputs & Form Submissions**
-- **Page Navigations** (URL changes)
-- **Hover Actions** (Revealing tooltips or nested menus)
+1. Point to the step that should come before the new steps and select **+**.
+2. Select **Add via recorder**.
+3. Wait while Robonito replays the test up to that step.
+4. Record the additional actions and select **Save Recording**.
 
-Each interaction is instantly converted into a modular, readable test step within your Robonito test case.  
-![Recording steps](/test-case/recording.png)
+The combined steps are saved as a new version.
 
----
+## Troubleshooting
 
-## 3. Advanced Automation Tools
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Browser not available." | The selected browser is not on this computer | Download it from the settings, then record again. See [Browsers](/docs/environment-manager/browsers). |
+| "URL variables not found" | The target URL uses a variable that the environment does not have | Add the variable, or select the right environment. |
+| "Another recording is in progress" | A different test is recording | Save or cancel that recording first. |
+| "Extension Error" | The Chrome extension could not be prepared | Check that the resource is a valid extension `.zip`. |
+| Inserting steps stops with an error | A step before the insertion point failed during replay | Run the test, fix the failing step, then insert again. |
 
-While the recording session is active, Robonito overlays a powerful suite of **Automation Tools** to help you build resilient tests without stopping the flow.
+## Related
 
-![Automation Tools](/test-case/tools2.png)
-
-### Validation Tools
-
-- **Smart Assertion:** Validate UI states using plain English. Simply describe what should be explicitly true about an element, and Robonito's AI handles the underlying validation logic automatically. [Learn more](/docs/assertions/smart-assertion).
-- **Standard Assertions:** Manually add assertions to verify text content, element visibility, or attributes mid-recording. [Learn more](/docs/assertions).
-- **Page Assertion:** Validate that the browser has navigated to the exact correct URL and that the entire page has loaded successfully. [Learn more](/docs/assertions/page-assertion).
-- **Visual Assert:** Take a snapshot of a specific element or the entire page to detect pixel-level visual layout regressions in future runs.
-
-### Interaction & Logic Tools
-
-- **Hover:** Explicitly record a mouse-hover event over dynamic elements like CSS menus.
-- **Record Local Variable:** Extract text or attributes straight from the UI and save them as dynamic variables (e.g., capturing a generated Order ID).
-- **Use Variable:** Inject previously saved variables directly into input fields during the recording.
-- **Fetch OTP:** Intercept and input One-Time Passwords automatically to automate 2FA flows seamlessly.
-- **New Browser:** Spawns a secondary browser window mid-test snippet. Extremely useful for testing multi-user collaboration tools (e.g., User A sends a message in Browser 1; User B receives it in Browser 2).
-- **Optional Step:** Flag a specific action as non-critical. If the step fails during execution, the test will log a warning but continue running.
-
----
-
-## 4. Finalizing the Recording
-
-Once you have completed your desired user journey:
-
-1. Stop the recording session manually via the Robonito recording toolbar.
-2. Robonito will finalize all captured actions, saving them dynamically to the test case sequence.
-3. Your test case is now complete! You can immediately execute it, or fine-tune it by reordering, editing, or deleting specific steps from the Robonito dashboard.
-
----
-
-## Why Use the Recorder?
-
-Building tests via the Robonito Recorder offers massive advantages:
-- **Zero Coding Required:** Generate complex automation workflows simply by clicking.
-- **Extreme Accuracy:** Actions capture exact DOM selectors used during the real interaction.
-- **Rapid Maintenance:** Easily append new steps or delete outdated ones without rewriting entire scripts.
-- **AI-Enhanced:** Mid-recording smart assertions make validations bulletproof against minor UI changes.
-
----
-
-## Advanced Recording Tools
-
-### Fetch OTP
-
-During recording, click **Fetch OTP** to read a one-time password from your email inbox. Robonito connects to the configured [Email (IMAP) integration →](../../integrations/email), finds the most recent email matching the subject filter you specify, and extracts the OTP code — automatically inserting it into the active input field.
-
-This allows you to record end-to-end flows that include email-based 2FA without manually reading emails.
-
-**Requirements:** The [Email integration →](../../integrations/email) must be configured in your workspace before using Fetch OTP.
-
-### Optional Steps
-
-Mark any step as **Optional** by toggling the **Optional** flag in the step's options. Optional steps behave like regular steps during execution — but if an optional step fails, execution continues and the failure is not counted toward the test's pass/fail result.
-
-Use optional steps for:
-- Cookie consent banners (present on first visit only)
-- One-time onboarding dialogs
-- "What's new" modals that appear intermittently
-- Any step that is expected to fail under certain conditions
-
-To mark a step as optional: open the step editor and toggle **Optional Step** to On.
-
-![Step editor with the Optional Step toggle highlighted](/web-testing/web-optional-step-toggle.png)
-
-### Loops
-
-Add a **Loop Start** and **Loop End** node pair to repeat a block of steps:
-
-1. Add a **Loop Start** node before the steps you want to repeat.
-2. Add a **Loop End** node after the last repeated step.
-3. Configure the loop condition:
-   - **Iteration** — repeat a fixed number of times (set Initial and Final values)
-   - **Element Visible** — keep looping while an element is present on screen
-   - **Element Invisible** — keep looping until an element disappears
-
-Loops are useful for paginating through search results, processing items in a list, or retrying an action until a condition is met.
+- [Record and playback](/docs/web-testing/record-test-case/record-playback)
+- [Recording variables](/docs/web-testing/recording-variables)
+- [Manual assertions](/docs/web-testing/assertions/manual)
+- [Edit a web test](/docs/web-testing/edit-web-test)

@@ -1,105 +1,86 @@
 # Performance Monitor
 
-The Performance Monitor provides real-time visibility into your performance test as it runs — streaming live KPI cards, charts, and status distributions from cloud workers to your screen.
+The performance monitor shows a load test while it runs and its full results afterwards; use it to follow live traffic, read the verdict and find what slowed down or failed.
 
----
+## Follow a running test
 
-## Accessing the Monitor
+The monitor opens when you click **Start Load Test**. A badge shows the state of the run:
 
-The monitor opens automatically when you start a performance test from the **Performance** configuration page. To configure and start a test:
-
-1. Navigate to **Performance** in the left sidebar.
-2. Select API test cases to include.
-3. Configure the [Load Profile →](../load-profile) (load type, virtual users, duration).
-4. Set Success Criteria (optional).
-5. Click **Run**.
-
-The monitor opens immediately and begins streaming data as virtual users ramp up.
-
-![Performance Monitor with a live test running, showing KPI cards, charts, and the Stop Test button](/performance/performance-monitor-live.png)
-
----
-
-## KPI Cards
-
-Four real-time metric cards appear at the top of the monitor:
-
-| Card | What It Shows |
+| Badge | Meaning |
 |---|---|
-| **Total Requests** | Cumulative request count + success percentage |
-| **Requests/Second** | Current RPS + active virtual user count + active requests in flight |
-| **Error Rate** | Current error percentage + total failed request count |
-| **Avg Latency** | Rolling average latency in milliseconds + min/max range |
+| **Starting…** | The run is being prepared. |
+| **Warm-up — not measured** | Requests are sent but not judged. |
+| **Running** with the elapsed time | Requests are measured. |
+| **Stopping…** | Open requests are finishing. |
 
-Cards update continuously as the test runs.
+To end the run early, click **Stop Test**. The monitor keeps the results collected so far and marks them as partial.
 
----
+## Read the verdict
 
-## Charts
+| Verdict | Meaning |
+|---|---|
+| **Test Passed** | Every enabled success criterion was met. |
+| **Test Failed** | At least one criterion was missed. The reason names the endpoint or scenario when the criterion applies to each one. |
+| **Inconclusive** | The run could not be judged. Read the reason under the verdict. |
 
-### Virtual Users Over Time
+A run is inconclusive when no criteria were enabled, when no requests completed after the warm-up, or when your computer could not deliver the load.
 
-A line chart showing how many virtual users are active at each moment. Reflects the load profile shape — ramp-up curves, spikes, and steady-state periods are all visible here.
+## Performance metrics
 
-### Metrics / Percentiles Toggle
+| Metric | What it tells you |
+|---|---|
+| **Total Requests** | Requests completed, with the share that succeeded. |
+| **Requests/Second** | Throughput, with the users running, the users planned and the active requests. |
+| **Error Rate** | Share of requests that failed. |
+| **Avg Latency** | Average response time, with the fastest and slowest. |
+| P50, P90, P95, P99 | The response time that 50%, 90%, 95% or 99% of requests stayed within. |
+| **Throughput** | Data received per second. |
+| **Success Rate** and **Failed Requests** | Successful share, and the number of failures. |
+| **Status Code Distribution** | How many responses had each status code. |
+| Scheduled, Started, Completed, Failed, Aborted, Dropped, In progress | What happened to each planned iteration or request. |
 
-Click the **Metrics** / **Percentiles** tab to switch between two chart views:
+During the run, the charts show the latest 60 samples. When the run ends, they show the whole timeline. Switch the chart between metrics (latency, requests per second, error rate, throughput) and percentiles.
 
-**Metrics view:**
-- Latency (ms) — average response time per second
-- Requests/sec — throughput over time
-- Error Rate (%) — error percentage per second
-- Throughput KB/s — data transferred per second
+## Read the load generator figures
 
-**Percentiles view:**
-- P50 — median latency (half of all requests are faster than this)
-- P90 — 90th percentile latency
-- P95 — 95th percentile latency
-- P99 — 99th percentile latency (your worst-case users)
+**Load generator** describes your computer, not the system under test. If it passes a limit below, the run is inconclusive, because the figures describe the generator.
 
-![Percentiles chart view showing P50, P90, P95, and P99 lines diverging under load](/performance/performance-percentiles.png)
+| Check | Limit |
+|---|---|
+| CPU | Above 90% of a CPU for 10 seconds in a row |
+| Event-loop delay | Above 100 ms at p99 |
+| Users running | More than 10% below the plan for 10 seconds in a row |
+| Late starts | More than 1% of starts dropped because the generator was late |
 
----
+If this happens, close other programs, reduce the load, or remove think time and connections you do not need.
 
-## Status Code Distribution
+## Find where time and errors come from
 
-A donut chart breaks down all responses by HTTP status code class:
+1. Open the requests breakdown. **Why requests failed** groups failures: not sent, no response, assertion failed, unexpected status, value not taken, and GraphQL errors.
+2. Check **Where the time went**: DNS, connect, TLS, send, wait for the first byte, and receive.
+3. In the endpoints table, compare requests, errors, P50, P95, P99 and requests per second. Expand an endpoint to compare all requests with those after the warm-up.
+4. In the latest failed requests, open **Request and response** to see what was sent and returned.
+5. For scenarios, use the scenarios table to see iterations and where they failed. Setup and cleanup have their own rows.
 
-| Color | Code Class | Meaning |
+Tests with streams or connections also show summaries for streams, connections and messages.
+
+The **Findings** section below the results explains the main problems. See [Run history & findings](/docs/performance/run-history).
+
+## Save the report
+
+Click **Save Report** to save the results as a JSON file. The file name starts with `performance-report-`. Click **Back to Configuration** to change the setup and run again.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
 |---|---|---|
-| Green | 2xx | Successful responses |
-| Orange | 4xx | Client errors (bad requests, auth failures) |
-| Red | 5xx | Server errors (crashes, timeouts) |
+| **The generator could not deliver the load** | Your computer reached a CPU, timing or connection limit. | Reduce the load, or run on a more powerful computer. |
+| Results are marked as partial | The run was stopped, or ended with an error. | Run the test again to its planned end. |
+| Many failures are **No response** | The server did not answer before the deadline. | Check the server, then the deadlines in [Request settings](/docs/performance/load-profile#request-settings). |
+| Many connections could not be opened | Your computer ran out of ports or file descriptors. | Turn on connection reuse, or reduce the users. |
 
-The legend shows the count for each class. A rising 5xx slice during a ramp-up typically indicates the server is hitting its capacity limit.
+## Related
 
----
-
-## Controls
-
-| Button | When Available | Action |
-|---|---|---|
-| **Stop Test** | While test is running | Immediately halts all virtual users and ends the test |
-| **Save Report** | After test ends | Downloads a JSON file with the full test result data |
-| **Back to Configuration** | After test ends | Returns to the Load Profile configuration page |
-
----
-
-## Success Criteria Results
-
-If you configured Success Criteria (P90/P95/P99 thresholds or Error Rate limits), the monitor displays a verdict at the end of the test:
-
-- **Passed** — all criteria met throughout the test duration
-- **Failed** — at least one criterion was breached; the violating criterion is highlighted with the peak value recorded
-
----
-
-## Interpreting Results
-
-**Healthy test:** Latency stays flat as VUs increase, error rate stays near 0%, P95 ≈ P50.
-
-**Approaching capacity:** Latency begins rising with VU count, P95 diverges significantly from P50, slight error rate increase (1–5%).
-
-**System overload:** Error rate spikes above 5–10%, P99 is 5× or more higher than P50, 5xx responses appear in the status distribution.
-
-Use the percentile chart to identify which requests are slow — if P99 is very high but P50 is normal, a subset of requests (perhaps specific endpoints) are the bottleneck.
+- [Performance testing](/docs/performance)
+- [Load profile](/docs/performance/load-profile)
+- [Run history & findings](/docs/performance/run-history)

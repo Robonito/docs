@@ -1,0 +1,87 @@
+# Voice Connections and Settings
+
+Connect a telephony provider, and optionally a contact centre, so that voice tests can place calls and check queues.
+
+You set up connections once for each workspace.
+
+## Before you begin
+
+| Connection | Needed for | Provider | What you need |
+| --- | --- | --- | --- |
+| **Voice telephony** | All voice tests | **Plivo** | Auth ID and Auth Token |
+| | | **Twilio** | Account SID and Auth Token |
+| **Contact centre** | **Check queue** steps and contact centre details in results | **Genesys Cloud** | Region, Client ID, and Client secret |
+
+## Connect a telephony provider
+
+1. In the sidebar, select **Integration**.
+2. On the **Voice telephony** card, select **Set up**.
+3. Select a **Provider** and enter its account ID and token.
+4. Fill in the number lists in the table below. Press Enter after each entry.
+5. Select **Save and test connection**.
+
+![Voice telephony settings with provider, credentials, and number lists](/voice-testing/connections/telephony-connection.png)
+
+Robonito checks the credentials with the provider before it saves them. The card then shows the provider as connected.
+
+| Field | Required | What to enter |
+| --- | --- | --- |
+| **Caller ID numbers** | Yes | Numbers on your provider account that calls are placed from |
+| **Allowed numbers** | Yes | The only numbers and addresses that voice tests may call |
+| **Numbers that answer calls** | No | Numbers on your account whose incoming calls go to Robonito, for **Wait for a call** steps |
+
+Write phone numbers in international format, such as `+14155550100`. **Allowed numbers** also accepts SIP addresses (`sip:agent@example.com`) and WebSocket agents (`wss://agent.example.com/stream`).
+
+<Note title="Numbers that answer calls" type="warning">
+Incoming calls to these numbers go to Robonito. Use numbers that you keep for testing, not a number your customers call.
+</Note>
+
+## Connect a contact centre
+
+1. In Genesys Cloud, create an OAuth client that uses client credentials and has the `analytics:conversationDetail:view` permission.
+2. In Robonito, select **Integration** in the sidebar.
+3. On the **Contact centre** card, select **Set up**.
+4. Select the **Region** and enter the **Client ID** and **Client secret**.
+5. Select **Save and test connection**.
+
+The card shows Genesys Cloud as connected, and **Check queue** steps can look up calls.
+
+| Area | Regions |
+| --- | --- |
+| Americas | US East, US West, Canada, São Paulo |
+| EMEA | Dublin, London, Frankfurt, Zurich |
+| Middle East | UAE |
+| Asia Pacific | Mumbai, Seoul, Osaka, Tokyo, Sydney |
+
+## Choose the speech-to-text model
+
+Robonito turns prompts into text with an AI model that accepts audio.
+
+1. On the **Voice telephony** card, select **Edit**.
+2. Under **Speech-to-text**, select a **Speech-to-text model**. The default is Gemini 3.1 Flash Lite.
+3. Select **Save model**.
+
+A test can use its own model in its **Voice Settings**.
+
+## Change a saved connection
+
+Select **Edit** on the card. Leave the token or secret blank to keep the saved one. Select **Save and test connection** when you finish.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "... is not in international format" | A number has no `+` or country code. | Enter it like `+14155550100`. |
+| "Add at least one number that tests may call" | **Allowed numbers** is empty. | Add the number your tests call. |
+| "Write a SIP address as sip:name@host" | The SIP address is incomplete. | Enter a name and a host. |
+| "Use wss:// so the call's audio is encrypted" | The WebSocket address uses `ws://`. | Use a `wss://` address. |
+| "... did not answer within ... seconds" | The provider was slow to reply. | Try again. |
+| "Could not reach ... to check the connection" | The network blocked the check. | Check your internet connection and try again. |
+| An answering number is refused | It is not on your provider account. | Add a number that the account owns. |
+| "Voice settings could not be loaded." | The settings did not load. Nothing was changed. | Select **Try again**. |
+
+## Related
+
+- [Voice (IVR) testing](/docs/voice-testing)
+- [Voice load testing](/docs/voice-testing/load-testing)
+- [Integrations](/docs/integrations)

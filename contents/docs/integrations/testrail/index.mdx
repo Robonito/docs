@@ -1,82 +1,62 @@
-# TestRail Integration
+# TestRail
 
-The TestRail integration connects Robonito to your TestRail test management instance. It lets you export Robonito test suites directly to TestRail as test cases, keeping your test management system in sync with your automation suite without manual copy-paste.
+Connect TestRail to copy test cases between a TestRail suite and a Robonito suite, in either direction.
 
-![TestRail integration tile in the Integrations page](/integrations/testrail/testrail-tile.png)
+## Before you begin
 
----
+- You need a TestRail account with access to the project and an API key from your TestRail user settings. The TestRail administrator must have the API turned on.
+- To import, your Robonito role needs `test_cases:write`.
+- Robonito does not send run results to TestRail.
 
-## What It Does
+## Connect TestRail
 
-- **Export Robonito suites to TestRail** — converts your Robonito test cases into TestRail test cases inside a TestRail project and section of your choice.
-- **Sync execution results** — after a Robonito test run, results are automatically pushed to the corresponding TestRail test case as a test result (passed/failed).
+1. In the sidebar, select **Integration**.
+2. On the **TestRail** card, select **Connect**.
+3. Fill in the fields and select **Save & Connect**.
 
----
+![TestRail Configuration form with the URL, username and API key fields](/integrations/testrail/setup.png)
 
-## Connecting TestRail
+| Field | Value |
+| --- | --- |
+| **TestRail URL** | The address of your TestRail site, for example `https://example.testrail.io` |
+| **Username / Email** | The TestRail user who owns the API key |
+| **API Key** | The API key |
 
-### Prerequisites
+The card shows **Configure**. Select it to change the details.
 
-You need:
-- A TestRail account with API access enabled.
-- Your TestRail instance URL (e.g., `https://yourcompany.testrail.io`).
-- Your TestRail **username** (email address).
-- A TestRail **API Key** (generated under your TestRail account settings).
+## Export a suite to TestRail
 
-### Setup Steps
+1. In **Test Explorer**, open the menu of the suite and select **Export to TestRail**.
+2. In **Export Suite**, set **Select Integration** to TestRail.
+3. Select the **TestRail Project**.
+4. Select **Export**.
 
-1. Navigate to **Integrations** in the left sidebar.
-2. Click the **TestRail** tile.
-3. Enter:
-   - **TestRail URL** — your full instance URL.
-   - **Username** — your TestRail account email.
-   - **API Key** — your TestRail API key (not your password).
-4. Click **Connect**. Robonito validates the credentials and shows a **Connected** status.
+The test cases appear in the TestRail project.
 
-![TestRail connection form with URL, username, and API key fields](/integrations/testrail/testrail-connection.png)
+## Import test cases from TestRail
 
----
+1. In **Test Explorer**, select the **Import API Test Cases** icon and select **Import from TestRail**.
+2. Select the **TestRail Project** and the **TestRail Suite**.
+3. Select the Robonito suite to import into. You can type a name to create a suite, or create one with the TestRail suite name.
+4. Check the list. Robonito marks each test case as new or as a duplicate and selects only the new ones.
+5. Set the type for the imported tests: **Web**, **API**, **Mobile** or **Agent**. You can set it for all tests or one at a time.
+6. Start the import.
 
-## Exporting a Suite to TestRail
+Robonito shows "Successfully imported" with the number of tests, and they appear in the suite. A test case is a duplicate if the suite already has one with the same name, ignoring case. Duplicates are skipped even if you select them.
 
-Once connected, you can export any Robonito suite to TestRail:
+Open each imported test and check its steps before you run it.
 
-1. In the Test Explorer, click the **three-dot menu** (⋯) next to the suite you want to export.
-2. Select **Export to TestRail**.
-3. In the export dialog:
-   - Select the **TestRail Project** to export into.
-   - Robonito creates a new Section in that project named after your Robonito suite.
-   - All test cases in the suite are exported as individual TestRail test cases.
-4. Click **Export**.
+## Troubleshooting
 
-![Export to TestRail modal showing the project selector dropdown](/integrations/testrail/testrail-export.png)
+| Message | Cause | Fix |
+| --- | --- | --- |
+| "No TestRail projects available. Please check your TestRail configuration." | Wrong details, or the user has no project access | Select **Configure** and check the URL, user and key. |
+| "This TestRail project has no test suites." | The project is empty | Select another project. |
+| "All ... test cases already exist in the selected suite" | Every name is already in the suite | Select another suite. |
+| "Partial Import Success" | Some test cases failed to import | Import again. Existing tests are skipped. |
 
-### What Gets Exported
+## Related
 
-Each Robonito test case becomes a TestRail test case with:
-- **Title** — the Robonito test case name.
-- **Steps** — a human-readable description of each recorded or configured test step.
-- **Section** — the name of the parent Robonito suite.
-
----
-
-## Configuring Defaults
-
-To speed up repeated exports, set default project mappings in the TestRail integration settings:
-
-1. Open the TestRail tile in Integrations.
-2. Click **Edit Defaults**.
-3. Set:
-   - **Default Project** — the TestRail project where exports go by default.
-   - **Default Section** — a specific section within the project.
-4. Save.
-
-These defaults pre-fill the export dialog but can be overridden for individual exports.
-
-![TestRail defaults form showing Default Project and Default Section fields](/integrations/testrail/testrail-defaults.png)
-
----
-
-## Disconnecting TestRail
-
-To remove the integration, open the TestRail tile and click **Disconnect**. All previously exported test cases remain in TestRail — disconnecting only stops future sync operations.
+- [Zephyr](/docs/integrations/zephyr)
+- [Xray](/docs/integrations/xray)
+- [Suites](/docs/suites)

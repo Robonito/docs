@@ -1,0 +1,48 @@
+# Figma
+
+Connect Figma to give AI Studio a design file as context when it plans and creates tests.
+
+## Before you begin
+
+- You need a Figma account that can view the design files.
+- Create a token in Figma: open **Settings**, find **Personal access tokens**, and generate a new token. Copy it at once, because Figma shows it only one time.
+
+## Connect Figma
+
+1. In the sidebar, select **Integration**.
+2. On the **Figma** card, select **Connect**.
+3. Enter the **Personal Access Token**. It starts with `figd_`.
+4. Select **Connect**.
+
+![Figma setup form with the Personal Access Token field](/integrations/figma/setup.png)
+
+The card shows that Figma is connected.
+
+## Add a design to AI Studio
+
+1. Open **AI Studio** and type `/figma` in the message box.
+2. Paste the link to the design file.
+
+| Link | What the agent reads |
+| --- | --- |
+| Link to a file | The file name, the last change and a summary of its pages |
+| Link to one frame or layer (contains `node-id`) | The name, type and description of that item |
+
+To focus the agent on one screen, link to its frame. File, design and prototype links are accepted.
+
+## Replace the token
+
+Open the **Figma** card, enter the new token and select **Update Token**. The app has no disconnect action. To stop access, revoke the token in Figma.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The agent knows the link but not the design | The token has expired or cannot open the file | Check that the token owner can view the file, then update the token. |
+| The link is not recognized | It is not a Figma file, design or prototype link | Copy the link from the **Share** menu in Figma. |
+
+## Related
+
+- [AI Studio](/docs/ai-studio)
+- [GitHub](/docs/integrations/github)
+- [Integrations](/docs/integrations)

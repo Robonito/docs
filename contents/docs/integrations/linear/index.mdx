@@ -1,70 +1,54 @@
-# Linear Integration
+# Linear
 
-The Linear integration connects Robonito to your Linear workspace, allowing you to create Linear issues directly from failed test runs without switching context.
+Connect Linear to create an issue from a failed test, with the failure details already filled in.
 
-![Linear integration tile in the Integrations page showing Connected status](/integrations/linear/linear-tile.png)
+## Before you begin
 
----
+You need a Linear account that can create issues in the target team.
 
-## What It Does
+## Connect Linear
 
-- **Create Linear issues from test failures** — log bugs discovered during test execution as Linear issues in one click from the execution report.
-- **Link issues to AI Studio sessions** — reference Linear issues as context when running AI Studio, so the agent understands the acceptance criteria or bug description you're testing against.
+1. In the sidebar, select **Integration**.
+2. On the **Linear** card, select **Connect**.
+3. In the browser, sign in to Linear and approve access.
+4. Return to Robonito.
 
----
+The card shows **Configure**.
 
-## Connecting Linear
+## Set the defaults
 
-1. Navigate to **Integrations** in the left sidebar.
-2. Click the **Linear** tile.
-3. Click **Connect with Linear**. A browser window opens requesting OAuth authorization.
-4. Select the Linear workspace to connect and approve the permissions.
-5. Return to Robonito — the status updates to **Connected**.
+1. On the **Linear** card, select **Configure**.
+2. Choose a **Team** and a **Team Member**.
+3. Select **Save**.
 
-![Linear OAuth authorization screen requesting workspace permissions](/integrations/linear/linear-oauth.png)
+## Log a failed test
 
----
+1. In **Test Explorer**, open a test case whose latest run failed.
+2. In the test details panel, find **Log failures** and select the plus icon.
+3. Under **Integration App:**, select **Linear**.
+4. Check the team and team member, and edit the **Issue Title**.
+5. Choose a priority: **No Priority**, **Urgent**, **High**, **Medium** or **Low**.
+6. Review the **Issue Description** and select **Submit**.
 
-## Configuring Defaults
+Robonito creates the issue in Linear. The description contains the same failure details as for [Jira](/docs/integrations/jira). The linked-issue list on the test case shows Jira and Asana items only, so open Linear to follow the issue.
 
-Set default issue routing to speed up bug logging:
+## Use a Linear issue in AI Studio
 
-1. Open the Linear tile in Integrations.
-2. Click **Edit Defaults**.
-3. Set:
-   - **Team** — the Linear team where issues are created by default.
-   - **Assignee** — the default issue assignee (e.g., your QA lead).
-   - **Priority** — default priority level (Urgent, High, Medium, Low).
-4. Save.
+Type `/linear` in the AI Studio message box and enter the issue key, for example `ENG-42`. The agent uses it as context.
 
-![Linear defaults form showing Team, Assignee, and Priority dropdowns](/integrations/linear/linear-defaults.png)
+## Remove access
 
----
+The app has no disconnect action for Linear. To stop access, remove Robonito from the authorized applications in your Linear settings.
 
-## Creating a Linear Issue from a Failure
+## Troubleshooting
 
-When a test run fails:
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Robonito says that Linear is not integrated with this workspace | Linear is connected in another workspace, or not at all | Select **Go to Integrations** and connect it. |
+| A team is missing from the list | The account that approved access is not in the team | Join the team in Linear, or connect with another account. |
 
-1. Open the **Execution Report** for the failing test case.
-2. Click **Log Issue** (or **Create Linear Issue**) near the failed step.
-3. A pre-filled issue form opens with:
-   - **Title** — the test case name and failure description.
-   - **Description** — Robonito auto-fills failure logs, DOM state, and screenshot URLs.
-   - **Team** and **Assignee** — pre-filled from your defaults (editable).
-4. Review and click **Create Issue**. The issue is created in Linear and a link appears in the execution report.
+## Related
 
-![Linear issue creation form pre-filled with test failure details](/integrations/linear/linear-issue-form.png)
-
----
-
-## Using Linear Issues in AI Studio
-
-When using AI Studio, type `/linear` in the chat input to attach a Linear issue as context. The agent reads the issue title, description, and any acceptance criteria to guide its test generation or exploration.
-
-See [AI Studio →](../ai-studio) for more.
-
----
-
-## Disconnecting Linear
-
-Open the Linear tile in Integrations and click **Disconnect**. Existing issues in Linear are unaffected.
+- [Jira](/docs/integrations/jira)
+- [Asana](/docs/integrations/asana)
+- [Integrations](/docs/integrations)

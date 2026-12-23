@@ -1,0 +1,56 @@
+# Xray
+
+Connect Xray to import tests from a Jira project into Robonito, or to export a Robonito suite to Xray.
+
+## Before you begin
+
+- Connect [Jira](/docs/integrations/jira) in the same workspace first. Without it, Robonito shows **Jira Integration Required**.
+- You need a **Client ID** and **Client Secret** from the API key settings of Xray.
+- To import, your role needs `test_cases:write`. To create a suite during the import, it needs `suites:write`.
+- Robonito does not send run results to Xray.
+
+## Connect Xray
+
+1. In the sidebar, select **Integration**.
+2. On the **Xray** card, select **Connect**.
+3. Fill in the fields and select **Save & Connect**.
+
+![Xray Configuration form with the notice that Jira must be connected first](/integrations/xray/setup.png)
+
+| Field | Value |
+| --- | --- |
+| **Jira Site** | The Jira site that uses Xray |
+| **Default Jira Project** | The project to import from |
+| **Client ID** | The Xray client ID |
+| **Client Secret** | The Xray client secret |
+
+## Import tests from Xray
+
+1. In **Test Explorer**, select the **Import API Test Cases** icon and select **Import from Xray**.
+2. In **Import Xray Tests**, select a **Target Suite**, or type a name to create one.
+3. Browse the folders or use **Search Xray tests...** and select the tests.
+4. Check **Selected Tests** and select **Submit**.
+
+Robonito shows "Import Successful" with the number of tests, and they appear in the suite. Tests come from the default Jira project of the connection. To import from another project, change the connection.
+
+## Export a suite to Xray
+
+1. In **Test Explorer**, open the menu of the suite and select **Export to Xray**.
+2. Check the **Destination Project**.
+3. Select **Export**.
+
+The test cases appear as tests in the Jira project.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Jira Integration Required** | Jira is not connected in this workspace | Connect Jira, then return to the Xray card. |
+| The connection fails | The client ID or secret is wrong | Create a new key in Xray and enter both values again. |
+| The test list is empty | The default project has no Xray tests | Check the **Default Jira Project**. |
+
+## Related
+
+- [Jira](/docs/integrations/jira)
+- [TestRail](/docs/integrations/testrail)
+- [Zephyr](/docs/integrations/zephyr)

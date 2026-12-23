@@ -7,6 +7,8 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Fragment } from "react";
+import Link from "next/link";
+import { page_routes } from "@/lib/routes-config";
 
 export default function DocsBreadcrumb({ paths }: { paths: string[] }) {
   return (
@@ -14,24 +16,31 @@ export default function DocsBreadcrumb({ paths }: { paths: string[] }) {
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink>Docs</BreadcrumbLink>
+            <BreadcrumbLink asChild>
+              <Link href="/">Docs</Link>
+            </BreadcrumbLink>
           </BreadcrumbItem>
-          {paths.map((path, index) => (
-            <Fragment key={path}>
+          {paths.map((path, index) => {
+            const href = `/${paths.slice(0, index + 1).join("/")}`;
+            const route = page_routes.find((it) => it.href === href);
+            // "/web-testing/assertions" and similar are folders, not pages
+            if (!route && index < paths.length - 1) return null;
+            const title = route?.title ?? toTitleCase(path);
+            return (
+            <Fragment key={href}>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
                 {index < paths.length - 1 ? (
-                  <BreadcrumbLink className="a">
-                    {toTitleCase(path)}
+                  <BreadcrumbLink asChild>
+                    <Link href={`/docs${href}`}>{title}</Link>
                   </BreadcrumbLink>
                 ) : (
-                  <BreadcrumbPage className="b">
-                    {toTitleCase(path)}
-                  </BreadcrumbPage>
+                  <BreadcrumbPage>{title}</BreadcrumbPage>
                 )}
               </BreadcrumbItem>
             </Fragment>
-          ))}
+            );
+          })}
         </BreadcrumbList>
       </Breadcrumb>
     </div>

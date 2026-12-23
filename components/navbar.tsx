@@ -1,5 +1,5 @@
 import { ModeToggle } from "@/components/theme-toggle";
-import { GithubIcon, TwitterIcon } from "lucide-react";
+import { GithubIcon } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "./ui/button";
 import Search from "./search";
@@ -53,18 +53,10 @@ export function Navbar() {
             <div className="flex ml-2.5 sm:ml-0">
               <Link
                 href="https://github.com/robonito"
+                aria-label="Robonito on GitHub"
                 className={buttonVariants({ variant: "ghost", size: "icon" })}
               >
                 <GithubIcon className="h-[1.1rem] w-[1.1rem]" />
-              </Link>
-              <Link
-                href="#"
-                className={buttonVariants({
-                  variant: "ghost",
-                  size: "icon",
-                })}
-              >
-                <TwitterIcon className="h-[1.1rem] w-[1.1rem]" />
               </Link>
               <ModeToggle />
             </div>
@@ -79,7 +71,7 @@ export function Logo() {
   return (
     <Link href="https://robonito.com" className="flex items-center gap-2.5">
       {/* <CommandIcon className="w-6 h-6 text-muted-foreground" strokeWidth={2} /> */}
-      <img src="icon.png"  height={30} width={30} />
+      <img src="/icon.png" height={30} width={30} alt="" />
       <h2 className="text-md font-bold font-code">Robonito</h2>
     </Link>
   );

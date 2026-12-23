@@ -1,51 +1,114 @@
-# Editing Event Nodes
+# Edit a web test
 
-Robonito allows you to heavily fine-tune your recorded test logic manually from the desktop dashboard. Each action captured during a recording session (clicks, typing, assertions) is saved as an individual **Event Node** on your test timeline. 
+The step editor lets you change, add, reorder, and remove the steps of a web test without recording it again. Use it to adjust a selector, insert a wait, add a check, or replace a fixed value with a variable.
 
----
+## Before you begin
 
-## Accessing the Edit Panel
+- Your role must include permission to write test cases.
+- Select the version you want to edit in the **Version** field of the details panel. The step list shows one version at a time.
 
-To edit the configuration parameters of an existing step:
+## Edit a step
 
-1. Open your target Test Case in the **Test Explorer**.
-2. Hover over the specific step you want to modify in the execution timeline.
-3. Click the **Edit (✏️)** icon located on the right side of the step node.
-4. The **Node Configuration Panel** will expand, revealing the technical parameters for that event.
+1. In **Test Explorer**, open the test case.
+2. Point to a step and select the pencil icon. The **Edit Event Node** drawer opens.
+3. Change the fields. **Event Type** is locked for an existing step; to change the type, add a new step and delete the old one.
+4. Select **Save**.
 
-![Edit a Step](/test-case/edit-test-case.png)
+![The Edit Event Node drawer for a recorded step](/web-testing/edit-web-test/edit-event-node.png)
 
----
+## Add a step
 
-## Core Configuration Parameters
+1. Point to the step that should come before the new one and select **+**.
+2. Choose how to add it:
+   - **Add manually** opens the **Create New Event Node** drawer. Choose an **Event Type**, fill in its fields, and select **Create**.
+   - **Add via recorder** opens a browser, replays the test up to that step, and then records what you do next. The result is saved as a new version.
 
-Depending on the specific `Event Type` (e.g., Click, Input, Assert), the following primary settings are exposed:
+![The Add node menu with the Add manually and Add via recorder options](/web-testing/edit-web-test/add-node-menu.png)
 
-### 1. Element Selectors
-Selectors represent the exact DOM paths Robonito utilizes to find target elements on the page. By default, the recorder captures highly resilient composite selectors.
-- You can manually inject new CSS or XPath targets.
-- You can delete brittle sub-selectors to force the engine to rely on more stable identifiers (like `#id` or data attributes).
+## Reorder, search, and delete
 
-### 2. Node Timeout
-This defines the maximum time (in seconds) the runtime engine will wait for the target element to become interactive or visible before failing the test. 
-- **Default:** 10 seconds.
-- **Tip:** If your web application has specific pages that load slowly or heavily rely on delayed API fetches, increase this timeout for the associated step to prevent flaky execution validation.
+- **Reorder**: drag a step by its handle. Reordering is off while a search is active. A **Loop Start** cannot be placed after its **Loop End**.
+- **Search**: type a step name or type in **Search steps by name or type**.
+- **Delete**: point to the step, select the delete icon, and confirm with **Delete**. Deleting one end of a loop also deletes the other end.
 
-### 3. Execution Priority (Optional Flag)
-Toggling the **Mark Optional** switch flags the step as non-critical. 
-If an optional step fails to execute (e.g., a promotional pop-up did not appear today, so the "Close Pop-up" click failed), the engine will dynamically ignore the failure and gracefully continue executing the rest of the test suite.
+## Fields common to every step
 
----
+| Field | Description |
+| --- | --- |
+| **Event Type** | What the step does. |
+| **Timeout (in seconds)** | How long to wait for the step before it fails. The default is 10. |
+| **Mark optional** | If the step fails, log the failure and continue with the next step. |
+| **Description** | The text shown in the step list and logs. |
+| **Selectors** | Ways to find the element, tried from top to bottom. Add several so the step has fallbacks. |
+| **Advance Settings** | Page offsets, browser context and page (tab) number, page URL, and the iframe URL when the element is inside a frame. |
+| **HTML Element Info** | Read-only details captured from the recorded element. |
 
-## Assertion Configuration
+## Web step types
 
-If you are explicitly editing an **Assert** or **Visual Assert** node, additional validation parameters become available:
+| Event type | What it does | Main fields |
+| --- | --- | --- |
+| **Browser** | Opens the browser. It is the first step of a recorded test. | Permissions (microphone, camera, geolocation), capture settings, **Headless mode** |
+| **Navigate** | Opens a URL in a tab. | **Navigation URL** |
+| **Click** | Clicks an element. | Selectors, X and Y position |
+| **Double Click** | Double-clicks an element. | Selectors |
+| **Hover** | Moves the pointer over an element. | Selectors |
+| **Input** | Types into a field. | **Input Type** (**Regular Input**, **OTP**, **TOTP**), **Input Mode** (**Fill**, **Press Sequentially**), **Value** |
+| **Select** | Chooses options in a drop-down list. | **Options**, separated by commas |
+| **Checkbox** | Ticks or clears a checkbox. | **Checked** |
+| **Keypress** | Presses Enter, Escape, Tab, or an arrow key. | Key |
+| **File Upload** | Uploads a recorded file to a file field. | File details |
+| **Drag & Drop** | Drags one element onto another. | Target selectors, target X and Y |
+| **Dialog** | Answers a browser alert, confirm, or prompt. | **Dialog Result** (OK or Cancel), **Prompt Input Text** |
+| **Wait** | Pauses for a fixed time. | Seconds, from 0 to 600 |
+| **Assert** | Checks the page or an element. | See [Custom assertion](/docs/assertions/custom-assertion) |
+| **Email-assert** | Checks an email received by a connected mailbox. | Condition (sender, body, subject, attachment), **Email Subject** |
+| **Dynamic Date** | Picks a date relative to today in a date picker. | **Timezone**, **Offset**, **Unit** |
+| **Set Local Variable** | Reads an element's text into a variable. | **Variable Name**, **Slice** |
+| **Set a variable** | Stores a typed value, a relative date, or generated data. | **Variable name**, source |
+| **Set Environment Variable** | Copies a local variable into an existing environment variable. | Local variable, environment variable |
+| **API Call** | Sends an API request from inside the web test. | Request settings. See [API testing](/docs/api-testing). |
+| **Reuse a test** | Runs another test at this point. | **Test Case**, **Input Parameters**. See [Reusable test cases](/docs/reusable-test-cases). |
+| **Loop Start** | Begins a repeated block. Adding it also adds **Loop End**. | **Loop Condition Type**. See [Control flow](/docs/test-case/control-flow). |
+| **Loop End** | Ends a repeated block. | None |
 
-- **Mathematical Tolerance (Visual Only):** Determine how strictly Robonito compares baseline images to live execution screenshots. A tolerance of `0.0` demands mathematical pixel perfection, while `0.2` allows for minor rendering shifts (like anti-aliasing differences).
-- **Matching Value (Text Assertions):** Modify the exact internal string expected to exist within the target DOM node. 
+<Note title="Set Environment Variable changes shared data" type="warning">
+This step updates the stored value in the environment, not only the value for this run. Every test that uses the same environment sees the new value.
+</Note>
 
----
+## Browser step settings
 
-## Saving Changes
+| Setting | Options |
+| --- | --- |
+| **Browser Permissions** | `microphone`, `camera`, `geolocation` |
+| **Record Video** | **Always** or **On-failure** |
+| **Capture Network Traces** | **Always** or **On-failure** |
+| **Capture Browser Console** | **Always** or **On-failure** |
+| **Take Screenshot** | **Always** or **On-failure** |
+| **Device scale factor (pixel ratio)** | A number |
+| **Close browser after execution** | On or off |
+| **Headless mode** | On or off |
+| **Enable WebGL** | On or off |
 
-All modifications made in the right-side properties panel are held in a draft state until you explicitly click the **Save** button. Once saved, the new parameters are instantly synchronized with the backend database and will be securely utilized in the very next execution run.
+## Apply suggested improvements
+
+Select the bulb icon, **Suggestions to harden this test**, in the test toolbar. Robonito reviews the steps and offers changes such as moving the base URL into a variable, replacing a typed value with generated data, or adding a page assertion after a navigation. Apply or dismiss each suggestion.
+
+![The drawer of suggestions to harden a web test](/web-testing/edit-web-test/suggestions-drawer.png)
+
+When a suggestion creates an environment variable, Robonito offers to copy it to your other environments. Choose **Replicate** or **Skip**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "No steps found in the current version, either record the test case or switch to other version." | The selected version is empty | Record the test, or choose another version. |
+| "This selector is already in the list as #N." | The selector is a duplicate | Edit the existing entry or add a different selector. |
+| "Wait time must be between 0 and 600 seconds" | The wait is outside the limit | Enter 0 to 600. For longer waits, use a condition loop. |
+| Steps cannot be dragged | A search is active | Clear the search field. |
+
+## Related
+
+- [Control flow](/docs/test-case/control-flow)
+- [Custom assertion](/docs/assertions/custom-assertion)
+- [Variables](/docs/variables)
+- [Self-healing locators](/docs/web-testing/self-healing)

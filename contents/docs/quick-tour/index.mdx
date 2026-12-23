@@ -1,50 +1,65 @@
-﻿# Navigating Robonito
+# Quick tour
 
-Robonito is an advanced end-to-end testing platform designed to help QA engineers rapidly automate complex Web, API, and Mobile workflows without needing to architect their own automation infrastructure.
+This tour shows the main areas of the Robonito desktop app and takes you from an empty workspace to your first test run.
 
-By utilizing Robonito's native recorder and cloud executor, teams can significantly reduce their testing cycle lifespans, detect bugs earlier, and manage their automation strategies entirely through a single intuitive dashboard.
+## Before you begin
 
-![Robonito Reports](/quicktour/lv_0_20241120155024.gif) 
+- [Install Robonito](/docs/installation) and sign in.
+- Your role in the workspace must let you create and run test cases. Owners and Admins can always do this.
 
----
+## Find your way around
 
-## Core Capabilities
+The top bar sets the context for everything you see:
 
-Robonito unifies several powerful testing tools:
+![Robonito window with the top bar, the sidebar and the Dashboard](/quick-tour/dashboard.png)
 
-- **[Multi-Platform Recording](../web-testing):** Connect your app and generate human-readable test steps simply by clicking through your web pages or mobile emulator.
-- **[Test Execution](../executions):** Execute your automated regression suites instantly on your local hardware or dispatch them to Robonito's scalable cloud cluster.
-- **[Data Mapping](../data-source):** Organize testing datasets inside CSV files and dynamically inject parameters directly into your test node steps using syntax like `{{@username}}`.
-- **[Advanced Integrations](../integrations):** Link your execution suites directly into CI/CD hooks (GitHub Actions) or bug pipelines (Jira).
-- **[Scheduled Automations](../schedules):** Run nightly builds automatically using a robust cron schedule parser.
+| Control | What it does |
+| --- | --- |
+| Organization | Switches organization, or opens **Create new organization** |
+| Workspace | Switches workspace. Owners and Admins can also select **Create new workspace** |
+| Environment | Sets the active environment, which supplies variable values |
+| License badge | Shows when the organization's license expires |
+| Notifications | Lists **Unread** and **All** notifications |
+| Avatar menu | Opens **User Settings**, **All Workspaces**, **Organization Settings** and **Logout** |
 
----
+The sidebar opens the product areas:
 
-## General Resource Navigation
+| Sidebar item | Use it to | Guide |
+| --- | --- | --- |
+| **Dashboard** | See the state of the workspace | [Dashboard](/docs/dashboard) |
+| **AI Studio** | Explore an app and create tests with an AI agent | [AI Studio](/docs/ai-studio) |
+| **Test Explorer** | Create, organize, record and run tests | [Test cases](/docs/test-case) |
+| **Reports** | Review results over time | [Reports](/docs/reports) |
+| **Accessibility** | Review accessibility findings | [Accessibility](/docs/accessibility) |
+| **Schedules** | Run tests at set times | [Schedules](/docs/schedules) |
+| **Data Sources** | Supply test data | [Data sources](/docs/data-source) |
+| **Environments** | Manage variables per environment | [Environments](/docs/environment-manager) |
+| **Integration** | Connect other tools | [Integrations](/docs/integrations) |
+| **Performance** | Run load tests | [Performance](/docs/performance) |
+| **Resources** | Manage uploaded files | [Resources](/docs/resources) |
+| **Agent Evals** | Evaluate AI agents | [Agentic testing](/docs/agentic-testing) |
+| **A2A Arena (Red Team)** | Attack-test AI agents | [Red Team Arena](/docs/red-team-arena) |
 
-Use the documentation sidebar to explore the platform in depth:
+The information menu at the bottom of the sidebar has the support address, **Check for Updates** and the installed version.
 
-**Core Configuration:**
-- [Workspaces Governance](../workspace)
-- [Team Access Controls](../teams)
+## Create and run your first web test
 
-**Building Tests:**
-- [Test Suites Architecture](../suites)
-- [Creating Test Cases](../test-case)  
-- [Dynamic Variables](../variables)
+1. Download a test browser. Open the avatar menu, select **User Settings**, select **Browsers**, and select **Download** next to a browser.
+2. Open **Test Explorer** and select the **Create Test Case** icon.
+3. In **Target Suite**, select a suite, or type a new name to create one.
+4. Enter a **Test case name**, keep **Type** set to **Web**, and select **Create**.
+5. Open the test case and select **Record**. Complete the recording settings and perform the steps in the browser that opens.
+6. Stop and save the recording. The steps appear in the test case.
+7. Select **Execute**, choose where the test **Runs on** (**Local** or **Cloud**), and start the run.
+8. Select **Logs** to see the result of each step.
 
-**Validation:**
-- [Assertion Targeting](../assertions)
-- [Execution Dashboards](../reports)
+![Web test case in Test Explorer with the Record, Execute and Logs buttons](/quick-tour/test-case-open.png)
 
----
+For details, see [Create a web test](/docs/web-testing/create-web-test) and [Recording](/docs/web-testing/recording).
 
-## Getting Help
+## Next steps
 
-If you require engineering support or encounter a bug:
-1. Join our active [Community Slack Channel](https://join.slack.com/t/robonito/shared_invite/zt-2vzwc6wol-wJUrgT4aL9~LbhiCYwdczA).
-2. Report the issue directly securely via your Robonito Dashboard dropdown menu.
-
-<br />
-
-<iframe width="680" height="380" src="https://www.youtube.com/embed/HA6hpQ15ogo" title="Robonito Features and Usability" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+- Read [Core concepts](/docs/core-concepts) to learn how organizations, workspaces, suites and runs relate.
+- [Invite members](/docs/organization/members) to work with you.
+- [Connect an integration](/docs/integrations) to log failures as issues or to start runs from CI.
+- See [Troubleshooting](/docs/troubleshooting) if something does not work.

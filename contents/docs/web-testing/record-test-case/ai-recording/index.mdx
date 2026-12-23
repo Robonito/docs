@@ -1,22 +1,48 @@
-# AI-Assisted Recording
+# AI recording
 
-> **Coming Soon:** This feature is currently under active development. Check back for updates.
+Robonito uses AI in two places when you build web tests: AI Studio creates a test from a written goal, and the recorder uses AI for steps that are hard to capture by hand. Use this page to choose between them.
 
-Robonito's AI-Assisted Recording mode is designed to augment the standard manual recorder by intelligently suggesting test steps, automatically handling dynamic UI elements, and filling in common interaction patterns that would otherwise require manual scripting.
+## Choose an approach
 
----
+| You want to | Use |
+| --- | --- |
+| Describe a journey and have tests created for you | [AI Studio](/docs/ai-studio) |
+| Perform the journey yourself and add AI-evaluated checks | **Smart Assertion** in the recorder |
+| Fill in a passcode without selecting the field | **Fetch OTP** in the recorder |
+| Pick a date in a calendar widget | **Dynamic Date** in the recorder |
+| Get ideas for the element under the pointer | The suggestion bulb in the recorder |
 
-## What to Expect
+The recorder toolbar does not have a prompt box. To drive the browser with written instructions, use AI Studio.
 
-When available, AI-Assisted Recording will:
-- **Suggest assertions** automatically based on what appears on screen after each action.
-- **Handle dynamic content** like loading spinners, modals, and pop-ups without manual intervention.
-- **Generate descriptive step names** automatically to keep your test readable.
+## Create a web test with AI Studio
 
----
+1. Open **AI Studio** from the sidebar.
+2. Start a thread and describe the goal, including the URL and what counts as success.
+3. Review the proposed work and answer any questions the agent asks.
+4. Open the saved test case in **Test Explorer**.
 
-## Current Alternative
+The test has ordinary steps. You can edit, record into, and execute it like any other web test. For a full walkthrough, see the [AI Studio quick start](/docs/ai-studio/quick-start).
 
-While this feature is being finalized, you can use the existing [Smart Assertion](/docs/assertions/smart-assertion) tool during a standard recording session to achieve similar AI-driven validation.
+While a test that came from AI Studio is open, **Back to AI Studio** returns you to the thread. The shortcut is **Alt+A**.
 
-> **Screenshot placeholder:** *[Screenshot of the AI recording interface when available]*
+## Use AI tools while recording
+
+1. Start a recording. See [Recording](/docs/web-testing/recording).
+2. Select a tool from **Automation Tools**, or select the bulb on an element.
+3. Complete the tool's window.
+
+[Record and playback](/docs/web-testing/record-test-case/record-playback) describes each tool. [AI-generated assertions](/docs/web-testing/assertions/ai-generated) covers **Smart Assertion** and suggestions in detail.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| An AI tool cannot find the field or date picker | The element is not on screen | Scroll to it or open the widget, then use the tool again. |
+| The AI Studio test covers the wrong path | The goal was ambiguous | State the starting URL, the user's role, and the expected result, then try again. |
+
+## Related
+
+- [AI Studio](/docs/ai-studio)
+- [AI Studio quick start](/docs/ai-studio/quick-start)
+- [AI-generated assertions](/docs/web-testing/assertions/ai-generated)
+- [Record and playback](/docs/web-testing/record-test-case/record-playback)

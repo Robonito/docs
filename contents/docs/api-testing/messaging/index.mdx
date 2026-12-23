@@ -1,0 +1,199 @@
+# WebSocket, MQTT and Messaging
+
+Test WebSocket, Socket.IO, MQTT and GraphQL over WebSocket APIs by opening a connection, sending messages and checking what comes back.
+
+## How messaging steps work
+
+A messaging test uses several steps that share one named connection.
+
+| Step | Purpose | Available for |
+|---|---|---|
+| **Connect** | Opens the connection and gives it a name | All protocols |
+| **Subscribe** | Adds or removes a subscription | MQTT, GraphQL over WebSocket |
+| **Send message** | Sends one message | WebSocket, Socket.IO, MQTT |
+| **Expect message** | Waits for messages and checks them | All protocols |
+| **Disconnect** | Closes the connection, or waits for the server to close it | All protocols |
+
+A flow can hold more than one connection. Each later step chooses its **Connection** by name. If you send a single messaging step on its own, Robonito runs that connection's earlier steps first.
+
+## Start from a template
+
+1. In **API flow**, select **Add request**.
+2. Under **Templates**, choose a session for your protocol: WebSocket, Socket.IO, MQTT, or a GraphQL subscription.
+
+The template adds the connect, send or subscribe, expect and disconnect steps. For WebSocket, Socket.IO and MQTT, a console template is also available.
+
+## Connect
+
+1. Add a **Connect** step and choose the **Protocol**.
+2. Enter the **Endpoint**.
+3. Enter a **Connection** name.
+4. Set headers in **Handshake headers**, credentials in **Authorization**, and protocol choices in **Options**.
+5. Select **Send** to test the connection.
+
+![Connect step for a WebSocket with the protocol, endpoint and connection fields](/api-testing/messaging/websocket-connect.png)
+
+| Protocol | Endpoint example |
+|---|---|
+| WebSocket | `wss://api.example.com/socket` |
+| Socket.IO | `https://api.example.com/namespace` |
+| MQTT | `mqtts://broker.example.com:8883` |
+| GraphQL over WebSocket | `wss://api.example.com/graphql` |
+
+For Socket.IO, the path of the endpoint is the namespace.
+
+### Protocol options
+
+<Tabs defaultValue="websocket">
+<TabsList>
+<TabsTrigger value="websocket">WebSocket</TabsTrigger>
+<TabsTrigger value="socketio">Socket.IO</TabsTrigger>
+<TabsTrigger value="mqtt">MQTT</TabsTrigger>
+<TabsTrigger value="graphqlws">GraphQL over WebSocket</TabsTrigger>
+</TabsList>
+<TabsContent value="websocket">
+
+| Option | Notes |
+|---|---|
+| **Subprotocols** | Offered to the server in order of preference |
+| **Origin** | The `Origin` header |
+| **Largest message (KB)** | Default 1024, range 1–65,536 |
+| **Compress messages** | Offers message compression |
+| **Heartbeat** | Pings the server and gives the connection up when a pong is late. **Ping every (seconds)** takes 1–3600. **Pong within (seconds)** takes 1–600. |
+
+</TabsContent>
+<TabsContent value="socketio">
+
+| Option | Notes |
+|---|---|
+| **Transports** | **Polling, then WebSocket**, **WebSocket only** or **Polling only** |
+| **Path** | Where the server listens for Socket.IO |
+| Auth payload | Values sent in the Socket.IO `auth` payload |
+| **Token key** | The auth payload key that carries the bearer token from **Authorization** |
+| Query parameters | Sent with the handshake |
+
+</TabsContent>
+<TabsContent value="mqtt">
+
+| Option | Notes |
+|---|---|
+| Version | **MQTT 5.0** or **MQTT 3.1.1** |
+| **Client id** | Generated when empty |
+| **In load tests** | **Suffix per user in load tests** or **Exact, always**. A broker drops a client when another connects with the same id. |
+| **Clean start** | Starts without the previous session |
+| **Keep alive (seconds)** | Default 60, range 0–65,535 |
+| **Session expiry (seconds)** | MQTT 5.0. `0` ends the session with the connection. |
+| **Username sent with the token** | The bearer token is sent as the password. Some brokers also need a username. |
+| **Will message** | Published by the broker if the connection drops. Set **Will topic**, the message, **Will QoS** and **Retain**. |
+| **Receive maximum**, **Maximum packet size**, **Topic alias maximum** | MQTT 5.0 connect properties |
+| User properties | MQTT 5.0 name and value pairs |
+
+</TabsContent>
+<TabsContent value="graphqlws">
+
+| Option | Notes |
+|---|---|
+| **Subprotocol** | **graphql-transport-ws**, **graphql-ws (legacy)** or **Either: the server picks** |
+| **Wait for connection_ack (seconds)** | Default 10, range 1–60 |
+| Init payload | JSON sent with `connection_init` |
+| **Send credentials** | **In the init payload**, **In the upgrade's headers** or **Both** |
+
+</TabsContent>
+</Tabs>
+
+### Connection settings
+
+| Setting | Notes |
+|---|---|
+| **Connect timeout (seconds)** | Default 30, range 1–120 |
+| **Messages held** | Default 1000, range 1–10,000. When full, the oldest messages that were already read go first. |
+| **Verify the server's certificate** | On by default. Rejects a certificate that cannot be verified |
+| TLS profile | See [Use TLS certificates](/docs/api-testing/authentication#use-tls-certificates) |
+| **Server name** | Checked against the certificate when it is not the host |
+| **ALPN protocols** | Offered in the TLS handshake |
+
+## Subscribe
+
+WebSocket and Socket.IO have no subscriptions. Go straight to **Expect message**.
+
+**MQTT.** Enter one or more topic filters. `+` matches one level and `#` matches the rest. Each filter has its QoS and, for MQTT 5.0, **No local**, **Retain as published**, **Retain handling** and a subscription identifier.
+
+**GraphQL over WebSocket.** Enter the subscription document and its variables. Give it a **Subscription id** so an expect step can read its results.
+
+To end a subscription, choose **Unsubscribe** in the same step.
+
+## Send a message
+
+| Protocol | What you enter |
+|---|---|
+| WebSocket | **Text**, **JSON** or a binary file |
+| Socket.IO | The **Event** name and its arguments, as JSON values or binary files |
+| MQTT | The **Topic**, the payload, the QoS (0, 1 or 2) and **Retain** |
+
+- For Socket.IO, turn on **Wait for acknowledgement** to treat the server's acknowledgement as the reply. You can check and capture its arguments. The default wait is 5 seconds and the maximum is 120.
+- For MQTT 5.0, turn on **Request/response (MQTT 5)** and set the **Response topic** to send a request and match its reply.
+
+## Expect a message
+
+1. Add an **Expect message** step and choose the **Connection**.
+2. Choose what to read: **New messages**, or **Every message since connect**.
+3. Limit it to one channel: an **Event name** for Socket.IO, a **Topic filter** for MQTT, or a **Subscription** for GraphQL.
+4. Set the match that ends the wait, for example a JSON path that equals a value.
+5. Set **Wait up to (seconds)**. The default is 10 and the range is 1–600.
+6. Add assertions on the messages that were read.
+
+**Read at most** limits the number of messages. For an MQTT request, turn on **Read the reply to the last request** to match the reply by its correlation data.
+
+In an MQTT expect step, these names read the message's attributes instead of its payload: `@qos`, `@retain`, `@dup`, `@contentType` and `@user.<name>`. In a GraphQL expect step, `@type` reads the message type.
+
+<Note title="Avoid missing a message" type="note">
+
+A message can arrive before the expect step starts. **New messages** still includes messages that arrived after the previous read. Use **Every message since connect** when the order of steps is uncertain.
+
+</Note>
+
+## Disconnect
+
+| Choice | Use it to |
+|---|---|
+| **Close it** | End the connection. For WebSocket protocols you can set the **Close code** (default 1000) and a **Reason**. |
+| **Wait for the server to close it** | Check that the server ends the session, and with which code |
+
+## Try it by hand in the console
+
+1. In a **Connect** step, select **Open console**.
+2. Send messages and read the replies in the timeline.
+3. Choose **How each answer is checked**: **Shape**, **Exact** or **None**.
+4. Select **Save as steps…** and confirm.
+
+| Check | What the saved steps require |
+|---|---|
+| **Shape** (default) | Each answer has the top-level fields it had |
+| **Exact** | Each answer has the values it had |
+| **None** | An answer arrives. Its content is not checked. |
+
+## Import from an AsyncAPI document
+
+See [Import collections and specs](/docs/api-testing/import-collections#import-an-asyncapi-document).
+
+## Copy as a terminal command
+
+Open the connection's menu to copy a **websocat** command for WebSocket, or a **mosquitto** command for MQTT. The mosquitto command is not available for a broker reached over WebSocket.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The connection closes with 1006 | The connection dropped without a close message | Check the endpoint, the handshake headers and any proxy in between |
+| GraphQL closes with 4401 or 4403 | The server did not accept the credentials | Change **Send credentials** |
+| GraphQL closes with 4406 | The server does not accept the offered subprotocol | Set **Subprotocol** to **Either: the server picks** |
+| An MQTT client disconnects when another starts | Both use the same client id | Use a unique **Client id**, or leave it empty |
+| An expect step times out although a message arrived | The channel filter or the match excludes it | Open **Timeline** in the result and compare the message with the filter |
+| Socket.IO reports an invalid namespace | The path of the endpoint is not a namespace on the server | Correct the endpoint. Use **Path** for the server's Socket.IO path. |
+
+## Related
+
+- [Assertions](/docs/api-testing/assertions)
+- [Chaining](/docs/api-testing/chaining)
+- [GraphQL](/docs/api-testing/graphql)
+- [Load tests](/docs/performance)

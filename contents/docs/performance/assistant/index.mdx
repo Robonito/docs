@@ -1,0 +1,84 @@
+# Performance Assistant
+
+The performance assistant turns a goal or a description into a complete load test plan that you review before it runs; use it when you know what you want to find out but not which settings to choose.
+
+## Before you begin
+
+- Open **Performance** and select the **API Load Testing** tab.
+- Select the API test cases to load, and the environment.
+- To describe a test in words, an AI model must be available. See [Configure provider & model](/docs/ai-studio/provider-models). Choosing a goal works without one.
+
+## Plan a test from a description
+
+1. Open the **Performance assistant** from the page header.
+2. Click **Describe it**.
+3. Enter what the test should find out, for which flows, and at what load. For example: `Check that checkout holds 200 users for 10 minutes with p95 under 800 ms`.
+4. Press Enter, or click **Send**. Use Shift+Enter for a new line.
+5. If the assistant asks a question, answer it in the same box.
+
+The assistant shows a plan. To change it, reply with the change, such as `double the users`. A message can have up to 2,000 characters.
+
+## Plan a test from a goal
+
+1. Click **Choose a goal**.
+2. Under **What do you want to find out?**, select a goal.
+3. Optional: choose **Users at once** or **A start rate**, and fill in the load, **Duration (min)**, **p95 target (ms)** and **Error rate (%)**. Empty fields use the goal's default.
+4. Click **Propose a plan**.
+
+| Goal | What it does | Default load | Default duration |
+|---|---|---|---|
+| **Smoke** | A few users for a minute, to check that the flow works under load at all. | 2 users | 1 min |
+| **Load** | Rises to the expected load and holds it, to check the targets. | 50 users | 10 min |
+| **Stress** | Climbs past the expected load to show how the system degrades. | 50 expected users, with a peak of 100 | 15 min |
+| **Spike** | A sudden burst on a steady baseline, to check that the system recovers. | 100 users in the burst | 10 min |
+| **Soak** | A steady load for a long time, to find leaks and slow degradation. | 50 users | 60 min |
+| **Find the limit** | Climbs in equal steps to a ceiling. | 200 users | 15 min |
+
+The default error rate target is 1%, and 0% for **Smoke**.
+
+## Review and run the plan
+
+1. Read each setting and its reason. A badge shows where the value came from.
+2. Read **Before you run it**. The assistant warns you about high load on a host that does not look like a test environment, and about requests that change data.
+3. If the plan shows **Confirm how this setup runs**, check what it will send and select **Run it as described**.
+4. Check **What changes on this page**.
+5. Click **Apply** to fill in the form, or **Apply & run** to fill in the form and start. **Apply and run** asks you to confirm the load, duration and environment.
+
+| Badge | Where the value came from |
+|---|---|
+| **You asked** | Your description or fields |
+| **Goal default** | The goal |
+| **From last run** | An earlier run |
+| **Kept** | The current form |
+| **Held to limit** | Reduced to the highest allowed value |
+| **From preset** | A saved preset |
+| **Assumed** | A value the setup did not give |
+
+To go back to the earlier setup, click **Undo**. If you changed the form after you applied the plan, **Undo the plan** also discards those changes.
+
+## Save and reuse a setup
+
+Presets are shared with the workspace.
+
+1. To save a plan, click **Save as preset**. To save the form, open **Presets** and use **Save the current setup as a preset**.
+2. Enter a unique name of up to 60 characters.
+3. To use a preset, open **Presets** and select it. It loads as a plan for you to review.
+
+A workspace keeps at most 50 presets. Use **Rename** and **Delete** in the list to manage them.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **No AI model is available** | No provider or model is set up. | Use **Choose a goal**, or [configure a model](/docs/ai-studio/provider-models). |
+| **Could not read that** | The request to the model failed. | Click **Retry**. |
+| **Propose a plan** is disabled | No goal or no test case is selected. | Select both. |
+| **This plan can't be applied yet** | A setting or test case has a problem. | Fix the listed problems, then plan again. |
+| **Apply** is disabled and **Plan again** is shown | The setup or goal changed after the plan was made. | Click **Plan again**. |
+
+## Related
+
+- [Performance testing](/docs/performance)
+- [Capacity search](/docs/performance/capacity-search)
+- [Load profile](/docs/performance/load-profile)
+- [Configure provider & model](/docs/ai-studio/provider-models)

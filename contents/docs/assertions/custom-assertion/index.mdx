@@ -1,67 +1,100 @@
-# Custom Assertions in Robonito
+# Custom assertion
 
-Custom Assertions allow you to validate UI text dynamically using **runtime variables** instead of fixed, hardcoded strings. 
+A custom assertion is an **Assert** step that you configure in the step editor. Use it for checks the recorder does not offer, such as attributes, "not equal" comparisons, calculations, accessibility audits, and email content.
 
-This approach is essential for scaling automation when expected values change fluidly during execution. Typical scenarios include validating:
-- Dynamically generated Order IDs or Usernames.
-- Live timestamps.
-- API-generated content injected into the UI.
-- Form data entered during preceding test steps.
+## Add an assertion step
 
----
+1. Open the test case, point to the step before the check, and select **+**.
+2. Select **Add manually** and set **Event Type** to **Assert**.
+3. Choose an **Assertion type** and an **Assertion operator**.
+4. Complete the fields for the type, including at least one selector for element checks.
+5. Select **Create**.
 
-## The Power of Custom Assertions
+![The Assert step in the step editor](/assertions/custom-assertion/assert-step.png)
 
-Traditional static assertions verify hardcoded text, which makes tests highly brittle:
-- **Static Assertion:** Expects the UI to say exactly `"Welcome, Arshad"`. *(This test will fail the moment User B logs in).*
+To change a recorded assertion, open its step with the pencil icon.
 
-Custom Assertions solve this by evaluating against a dynamic memory variable:
-- **Custom Assertion:** Expects the UI to say `"Welcome, {{!username}}"`. *(This test passes for any user, making the test suite infinitely reusable).*
+## Assertion types
 
----
+| Type | Checks | Main fields |
+| --- | --- | --- |
+| **Properties** | A property of the element | **DOM Property**, **Expected value** |
+| **Attributes** | An HTML attribute | **HTML Attribute** (`class`, `id`, or `custom-attribute`), **Expected value** |
+| **CSS** | A computed style | **CSS Property**, for example `backgroundColor`, **Expected value** |
+| **Page** | The page title or URL | **Page Condition** (`page-title` or `page-url`), **Expected value** |
+| **Element count** | The number of matching elements | **Expected value** |
+| **Smart** | A condition in plain language, evaluated by AI | **Description** |
+| **Assert visually same** | An area against a reference image | **Tolerance** |
+| **Accessibility audit** | Accessibility rules on the current page | **Fail when violations are found** |
 
-## Variable Syntax Rules
+## DOM properties
 
-To reference a dynamically cached variable during a UI assertion, you must use double-curly braces prefixed with an exclamation mark:
+| Property | Meaning |
+| --- | --- |
+| `innerText` | The text as displayed |
+| `textContent` | All text, including hidden text |
+| `innerHTML` | The HTML inside the element |
+| `value` | The value of a form field |
+| `checked` | Whether a checkbox or radio button is selected |
+| `disabled` | Whether the control is disabled |
+| `visible` | Whether the element takes up space on the page. Transparent elements count as visible. |
+| `perceptible` | Whether a person could see it: displayed, with a size, and not almost fully transparent |
 
-**Syntax:**  
-`{{!variable_name}}`
+## Operators
 
-**Examples:**
-- `{{!page_title}}`
-- `{{!current_user}}`
-- `{{!generated_order_id}}`
+| Operator | Passes when the actual value |
+| --- | --- |
+| **Assert equal** | Is the same as the expected value |
+| **Assert not equal** | Is different from the expected value |
+| **Assert contains** | Includes the expected value |
+| **Assert starts with** | Begins with the expected value |
+| **Assert ends with** | Ends with the expected value |
+| **Assert greater than** | Is a larger number |
+| **Assert lesser than** | Is a smaller number |
+| **Assert regex** | Matches the regular expression |
 
-During test execution, Robonito safely intercepts these placeholders and injects the actual runtime value stored in memory before performing the text comparison.
+## Options
 
----
+| Option | Effect |
+| --- | --- |
+| **Case Sensitive** | Compares upper and lower case exactly. |
+| **Arithmetic Expression** | Calculates the expected value first. It turns on when you type a calculation. |
+| **Must be visible to the user** | Also fails if a person could not see the element. Available for CSS, properties, and attributes. |
 
-## Step-by-Step Implementation
+## Examples
 
-### Step 1: Capture the Dynamic Value
-Before you can assert against a variable, you must store it in memory. You can capture variables by:
-- Recording a **Local Variable** directly from an onscreen UI element.
-- Saving a user configuration from an **Input** step.
-- Extracting a payload using an **API Variable**.
+| Goal | Type | Operator | Expected value |
+| --- | --- | --- | --- |
+| The cart count goes up by two | **Properties**, `innerText` | **Assert equal** | `{{!cartCount}} + 2` |
+| A button is disabled | **Properties**, `disabled` | **Assert equal** | `true` |
+| A tab is active | **Attributes**, `class` | **Assert contains** | `active` |
+| An error message is not in the page | **Element count** | **Assert equal** | `0` |
 
-**Example:** You capture a generated ID and save it as: `order_id = "ORD-999"`.
+For the first example, capture `cartCount` earlier with **Record Local Variable**.
 
-### Step 2: Configure the Assertion
-1. Open the **Add Assertion** dialogue in Robonito.
-2. Select **Content Based** → **Custom Expression**.
-3. In the **Expected Value** field, inject your variable using the exact syntax:  
-   `Wait for your order: {{!order_id}}`
+## Check an email
 
-### Step 3: Execution Behavior
-During runtime, Robonito processes the test logically:
-1. Translates `{{!order_id}}` into `"ORD-999"`.
-2. Scans the target UI element.
-3. If the UI says *"Wait for your order: ORD-999"*, the assertion logs a **✅ PASS**.
+1. Connect a mailbox. See [Email](/docs/integrations/email).
+2. Add a step with **Event Type** set to **Email-assert**.
+3. Choose the condition: sender, body, subject, or attachment.
+4. Enter the **Email Subject** that identifies the message. It is not needed when the condition is the subject.
+5. Choose the comparison and enter the expected value. For attachments, choose **Has Attachment** or **No Attachment**.
 
----
+## Audit accessibility at one point
 
-## Essential Rules
+Set **Assertion type** to **Accessibility audit**. Turn on **Fail when violations are found** to fail the step; leave it off to report violations only. To check a whole run, use the accessibility option in the execution configuration. See [Accessibility](/docs/accessibility).
 
-- **Pre-requisite Existence:** The variable *must* be initialized and stored in a test step **before** the assertion step occurs chronologically.
-- **Strict Case Sensitivity:** Variable names inside the brackets (`{{!varName}}`) are strictly case-sensitive.
-- **The Exclamation Formatting:** You MUST include the `!` prefix inside the curly braces to trigger runtime resolution.
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Expected value cannot be empty" | No expected value | Enter a value or an expression. |
+| "At least one element selector is required" | An element check has no selector | Add a selector. |
+| A numeric comparison fails unexpectedly | The text contains a currency sign or other characters | Capture only the digits with a slice, then compare the variable. |
+
+## Related
+
+- [Assertions](/docs/assertions)
+- [Edit a web test](/docs/web-testing/edit-web-test)
+- [Recording variables](/docs/web-testing/recording-variables)
+- [Variables](/docs/variables)

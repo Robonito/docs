@@ -1,55 +1,91 @@
-# Web Execution Flow
+# Execution flow
 
-Executing a web test in Robonito is a seamless process from initiation to result analysis. This guide walks you through the entire lifecycle of a test execution.
+An execution runs the steps of a web test in order and records what happened at each one. Use this page to start a run, understand how Robonito decides pass or fail, and find the evidence.
 
----
+## Before you begin
 
-## 1. Initiating Execution
+- The test case must have recorded steps.
+- Your role must include permission to trigger executions. Viewing logs needs permission to read executions.
+- Create at least one environment. See [Environment manager](/docs/environment-manager).
 
-To start a test run, navigate to your desired test case and click the primary **Execute** button located in the top-right toolbar. This initiates the automation engine and prepares the environment for execution.
+## Run a test
 
-![Execute Button](/assets/web-testing/execute-intro.png)
+1. Open the test case in **Test Explorer** and select **Execute**. The **Execution Configuration** drawer opens.
+2. Set **Runs on** to **Local** or **Cloud**.
+3. Select an **Environment**.
+4. Choose a configuration under **Execution Configurations**, or select **+ Add New** to create one.
+5. Select **Execute**.
 
----
+![The Execution Configuration drawer](/web-testing/execution-flow/execution-configuration.png)
 
-## 2. Execution Configuration
+A local run opens the browser on your computer and shows the report when it finishes. A cloud run is queued and continues without your computer.
 
-Before the test begins, the **Execution Configuration** dialog appears. This allows you to customize where and how your test case should run:
+| Option | Local | Cloud |
+| --- | --- | --- |
+| Execution configuration | Optional. Without one, the recorded defaults are used and accessibility checks are off. | At least one is required. |
+| Plan | No cloud execution needed | Requires a plan with cloud execution |
+| Sign-in | **Auth Test Case** | [Saved login](/docs/web-testing/saved-logins) |
 
-- **Runs on**: Select the execution infrastructure. 
-    - **Local**: Runs on your current machine using the native Robonito app.
-    - **Cloud**: Runs on Robonito's scalable managed infrastructure.
-- **Environment**: Choose the environment profile (e.g., `Staging`, `Production`, or `New`) to apply variables and secrets to the run.
+## Execution configuration reference
 
-Click the **Execute** button at the bottom of the dialog to confirm and start the run.
+| Field | Description |
+| --- | --- |
+| **Platform** | The operating system of the runner. It is fixed. |
+| **Browser** | The browser to run in. |
+| **Screen Size** | The viewport. The default is 1280x1024. |
+| **Enable WebGL** | Turn on for pages that draw with WebGL. |
+| **Run accessibility check on this test case** | Checks pages for accessibility issues during the run. See [Accessibility](/docs/accessibility). |
 
-![Execution Configuration](/assets/web-testing/execution_config.png)
+The default configuration cannot be deleted.
 
----
+## What happens at each step
 
-## 3. Monitoring Test Results
+1. Robonito replaces expressions such as `{{!baseUrl}}` with their values.
+2. It looks for the element with each selector in order, up to the step's timeout.
+3. If no selector works, it tries to repair the step. See [Self-healing locators](/docs/web-testing/self-healing).
+4. It performs the action or check, then records the result, message, and screenshot.
 
-Upon completion, you are presented with a comprehensive **Test Case Report**. This dashboard gives you immediate visibility into the success and performance of your test.
+## How failures affect the run
 
-- **Execution Overview**: View aggregate stats including **Total Runs**, **Passed/Failed** counts, and **Average Duration**.
-- **Testcase Health**: A real-time reliability score based on the consistency of recent executions.
-- **Run History**: A detailed table listing every execution, including:
-    - **Timestamp**: When the run occurred.
-    - **Environment & Browser**: Detailed metadata (e.g., Chrome v130).
-    - **Performance**: The runtime duration for each individual execution.
+| Setting | Effect of a failed step |
+| --- | --- |
+| Default | The run stops and is marked failed. |
+| **Mark optional** on the step | The failure is logged and the run continues. It does not fail the test. |
+| **Skip failures** on the test case | The remaining steps still run. The test is marked failed at the end. |
 
-![Test Case Report](/assets/web-testing/test_case_report.png)
+**Skip failures** is in the details panel of the test case.
 
----
+## Read the results
 
-## 4. Analyzing Execution Logs
+1. Select **Logs** in the test toolbar. The **Test Case Report** lists the runs of this test.
+2. Select a run to open **Execution Logs**.
+3. Use the tabs to investigate.
 
-For granular debugging, the **Execution Logs** provide a step-by-step breakdown of the automation sequence.
+![The Execution Logs view with step results](/web-testing/execution-flow/execution-logs.png)
 
-- **Action Timeline**: Every interaction—such as `Open browser`, `Navigate`, or `Click`—is logged sequentially with a success/failure status.
-- **Technical Insights**: Each step contains detailed information about selectors used and the results returned by the AI engine.
-- **Visual Logs**: Click **View Screenshot** on any log entry to see a visual snapshot of the application at that specific moment in the test. This is essential for identifying visual regressions or layout shifts.
+| Tab | Shows |
+| --- | --- |
+| **All Logs** | Each step with its status, message, and screenshot |
+| **Videos** | The recording of the run, when video capture is on |
+| **Console** | Browser console output |
+| **Network** | Network requests |
+| **Smart Insights** | An AI explanation of the run |
 
-![Execution Logs](/assets/web-testing/execution_logs_list.png)
+If Jira, Asana, or Linear is connected and the latest run failed, you can log the failure from the details panel.
 
-![Log Screenshot](/assets/web-testing/execution_logs_screenshot.png)
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Please record the test case first." | The test has no steps | Record it. |
+| "Please select an environment to execute the test case." | No environment is selected | Select one in the drawer. |
+| "No execution configurations found. Please add at least 1 to execute on cloud." | The test has no configuration | Select **+ Add New** and save one. |
+| The drawer shows an upgrade panel for cloud | The plan does not include cloud execution | Run locally, or see [Billing](/docs/organization/billing). |
+| There is no video or network data | The **Browser** step does not capture it, or captures it only on failure | Set the capture option to **Always**. See [Edit a web test](/docs/web-testing/edit-web-test). |
+
+## Related
+
+- [Local execution](/docs/executions/local)
+- [Cloud execution](/docs/executions/cloud)
+- [Self-healing locators](/docs/web-testing/self-healing)
+- [Reports](/docs/reports)

@@ -1,59 +1,98 @@
-# Human-in-the-loop (HITL)
+# Human-in-the-loop
 
-Use this guide to respond when the agent can't proceed on its own — answer its question, fill in what it needs, or take over the browser manually.
+During a run, the agent stops and waits for you when it needs an answer, an approval or help with a step it cannot complete.
 
-**HITL** means *human-in-the-loop*. The agent isn't fire-and-forget: when it's uncertain or blocked, it stops and hands control back to you. There are three kinds of prompts — a **question**, a **structured input**, and a **takeover**.
+## Respond to a request
 
-![Human-in-the-loop takeover card with Take Over and Resume buttons](/ai-studio/ai-studio-hitl.png)
+| Card | Why it appears | What to do |
+| --- | --- | --- |
+| "Agent needs your input" | The agent has a question | Choose an option or enter a value, then select **Submit Answer** |
+| "Agent needs your approval" | The agent wants to do something that needs your permission | Approve or reject it |
+| "Agent Requires Input" | The agent needs specific values | Fill in the form, then select **Submit** |
+| "Teach the agent the flow" | The agent is stuck on a step | Show it the step in the live browser |
 
----
+You cannot send a new message while a request is open. If you are on another page, the background runs panel shows **Needs you**.
 
-## 1. Answering a question
+## Answer a question
 
-When the agent needs a decision, a question card appears inline in the chat. It shows the question, a short header, and one or more options.
+1. Read the question and choose one or more options. To give a different answer, choose **Other** and type it.
+2. Fill in any optional fields. Secret fields are masked.
+3. Select **Submit Answer**.
 
-- **Pick an option**, or
-- Type a free-form answer (the **"Other"** path) when none of the options fit.
+If you or a teammate answered the same question before, that answer is already selected and shows its date. Change it if it no longer applies.
 
-The agent resumes using your answer.
+In Plan mode, the "Strategic Plan" card is a question with the option **Approve Plan**. See [Work with Plan mode](/docs/ai-studio/agent-modes#work-with-plan-mode).
 
----
+## Approve test cases
 
-## 2. Filling in structured input
+When the agent proposes several test cases, you decide which ones to keep.
 
-For something the agent can't guess (a suite name, test-data values), it shows a **sticky input bar above the chat input** with labeled fields — text, single choice, or multiple choice; required fields are marked. Fill the fields and submit; the agent continues.
+1. Untick the test cases you do not want.
+2. Optional: under **Optional guidance**, tell the agent what to change.
+3. Select an action:
 
----
+| Button | Result |
+| --- | --- |
+| **Approve & Execute** | Saves the test cases and runs them |
+| **Approve (Save as Draft)** | Saves the test cases as drafts without running them |
+| **Save N selected, revise M** | Appears when some cases are unticked. Saves the ticked cases and sends the others back for revision. |
+| **Reject** or **Reject all** | Saves nothing |
 
-## 3. Taking over the browser
+## Approve other actions
 
-If the agent keeps failing on one step (three failures on the same action, or it can't tell whether a selector is broken), it escalates to you with a **takeover card**:
+The agent also asks before it does the following. Select **Approve** or **Reject**.
 
-- The live browser is handed to you with a **hint banner** pointing at the step it's stuck on (often a suggested target).
-- **Do the step yourself** in the browser. The action is captured.
-- Choose one of:
-    - **Teach / Captured** — your manual action is recorded as a reusable **recipe**. The agent continues using it.
-    - **Resume** — continue *without* teaching a recipe; the agent re-reads the page and proceeds from where it is.
-    - **Reject** — cancel the takeover; the session ends.
+- Schedule a test run
+- Save variables to the selected environment. Check whether each value is stored as a secret or a config value.
+- Create a suite
 
-<Note type="note" title="Why take over?">
-The recipe you teach is stored and reused, so a step the agent can't crack once often stops tripping it next time. A failed step is also logged to the **bug ledger** — see [Concepts → Bug ledger](/docs/ai-studio/concepts#bug-ledger).
+## Fill in requested values
+
+The "Agent Requires Input" form asks for text or a selection. Required fields must be filled in before you can select **Submit**. **Cancel** rejects the request.
+
+## Take over a step
+
+The takeover card appears for one of these reasons:
+
+| Reason shown | Meaning |
+| --- | --- |
+| "Stuck after 3 retries — retry threshold exceeded" | The step failed repeatedly |
+| "Selector broken — element identity unreliable" | The agent cannot reliably find the element |
+| "Inconclusive — analysis could not determine the next step" | The agent does not know how to continue |
+
+1. Read what the agent is stuck on.
+2. Go to the live browser. A banner with a red border shows that your actions are being captured.
+3. Perform the step yourself.
+4. Select **Done** in the banner.
+
+The agent saves your actions as a reusable recipe and continues the run. To continue without saving a recipe, select **Resume** in the banner. The agent reads the page again and carries on. To give up on the step, select **Cancel** if the banner shows it, or use **Stop run** in the chat.
+
+<Note title="Captured actions" type="warning">
+Robonito captures the clicks and text you enter during a takeover. Use test credentials and test data.
 </Note>
 
----
+## Manage remembered decisions
 
-## In automation (CLI)
+The agent remembers certain answers for each site, such as what to test, what to leave out, how to sign in and which environment to use. It then reuses them instead of asking again, and says so in the chat. Decisions are shared with everyone in the workspace.
 
-Non-interactive runs can't answer prompts. The CLI offers two options:
+1. Type `/decisions` in the message box and select the command.
+2. Review the list. Decisions are grouped by site, with the answer and the date.
+3. Select **Forget** to remove one decision, **Forget all** to clear a site, or **Forget everything** to clear the list.
 
-- `--non-interactive` — disable HITL prompts and auto-reject requests.
-- `--hitl-timeout-ms <n>` — maximum time to wait for a response (default `600000`, i.e. 10 minutes).
+If the same answer was given on several sites, it can appear under **Suggested rules**. Select **Apply to every site** to make it general, or **Not now** to dismiss it.
 
-A run that reaches HITL with no one to answer it exits with code **4**. See [Advanced — CLI and API](/docs/ai-studio/cli-api).
+A remembered decision never approves an action for you. The agent still asks for approvals.
 
----
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The message box is disabled | A request is open | Respond to the card, or stop the run |
+| The agent uses an outdated answer | It was remembered for the site | Type `/decisions` and forget it |
+| The takeover banner is missing | The live browser is not in view, or the session ended | Open the results pane. If the run ended, send a new message. |
 
 ## Related
 
-- The three agent **modes** — [Choose an agent mode](/docs/ai-studio/agent-modes).
-- What **threads** and **recipes** are — [Concepts](/docs/ai-studio/concepts).
+- [Choose an agent mode](/docs/ai-studio/agent-modes)
+- [Saved logins](/docs/web-testing/saved-logins)
+- [Environments](/docs/environment-manager)

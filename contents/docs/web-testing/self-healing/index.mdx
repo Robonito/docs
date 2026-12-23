@@ -1,86 +1,62 @@
-# Self-Healing Locators & Heal Review
+# Self-healing locators
 
-Modern web applications change rapidly. Front-end framework updates, CSS class renaming, dynamic IDs, and component redesigns frequently break automated test selectors, turning test pipelines red even when the underlying application functionality is working correctly.
+Self-healing finds the intended element when a step's recorded selectors no longer match, so that a harmless page change does not fail the run. Use the review drawer to decide which repairs become permanent.
 
-Robonito's **Self-Healing Engine** automatically detects broken element locators during test execution, identifies the intended target element using multi-signal heuristics, and completes the test run without stalling your delivery pipeline.
+## How healing works
 
----
+When none of a step's selectors finds the element, Robonito compares the recorded element with the elements now on the page. It looks at the text, attributes, surroundings, and position, and gives the best candidate a confidence score.
 
-## How Self-Healing Works
+| Result | What Robonito does |
+| --- | --- |
+| A confident match | Uses the element, continues the run, and marks the heal **Healed during the run** |
+| An uncertain match, or one that conflicts with the recorded element | Marks the heal **Needs your review** |
+| No acceptable match | Fails the step |
 
-When an automated test step cannot find its recorded DOM element during playback:
+If the comparison does not settle it, AI can propose an element. The proposal is used only if it also passes the comparison.
 
-1. **Failure Interception:** The executor intercepts the selector lookup failure before failing the step.
-2. **Multi-Signal Analysis:** The engine evaluates candidate elements across multiple dimensions:
-   - **Accessible Name & Roles:** ARIA labels, semantic roles, and text content.
-   - **Visual Geometry:** Viewport coordinates, bounding boxes, and relative positioning to surrounding anchor elements.
-   - **DOM Hierarchy:** Ancestor trees, neighbouring siblings, and tag attributes.
-3. **Dynamic Execution:** If a candidate element scores above the required confidence threshold, Robonito uses the candidate to execute the step, records a `REVIEW_REQUIRED` healing record, and captures high-resolution visual evidence of the page with the proposed element highlighted.
-4. **Execution Continuity:** The test run finishes without failing due to locator drift.
+## Which steps can heal
 
----
+| Step | Heals |
+| --- | --- |
+| **Click**, **Double Click**, **Input**, **Hover**, **Select**, **Checkbox**, **File Upload**, **Drag & Drop** | Yes |
+| **Assert** on a property, attribute, or CSS value | Only when the element is missing |
+| Visibility checks | No |
+| An assertion whose value is different | No |
 
-## Reviewing Pending Heals
+Healing never changes an expected value. If a page shows the wrong text, the assertion fails.
 
-Healed selectors are never silently forced into your test definitions without your knowledge. Robonito surfaces all newly healed selectors from the **latest test execution run** for human review and approval.
+## Review heals
 
-### Entry Points
+1. In **Test Explorer**, look for the heals badge on a suite, or **heals to review** at the top of a test case.
+2. Select it to open the review drawer. It lists the heals from the latest run of each test.
+3. Compare **Recorded element** with **Proposed element**. The proposed element is outlined in red in the picture.
+4. Read **Why**.
+5. Select **Accept** or **Dismiss**.
 
-You can access pending heals from two locations in the Robonito desktop app:
+To accept every repair that already worked, select **Accept all healed during the run**.
 
-1. **Pending Heals Badge in Test Explorer:**
-   Suites containing tests with healed locators display an interactive badge indicating the number of pending heals.
-2. **Test Case Header:**
-   When viewing an individual test case that has experienced locator healing, a **Pending Heals** button appears in the top navigation bar.
+When you accept a heal, the new selector becomes the first one the step tries. The earlier selectors stay as fallbacks. If you dismiss it, the step is unchanged.
 
-Clicking either the badge or the header button opens the **Heal Review Drawer**.
+<Note title="Review heals regularly" type="warning">
+A repaired step can pass while acting on a similar but wrong element. Check heals on steps that submit, delete, or pay before you accept them.
+</Note>
 
----
+## Reduce the need for healing
 
-## The Heal Review Drawer
+- Give important elements a stable `id` or test attribute.
+- Keep more than one selector on critical steps.
+- Accept correct heals, so that the next run does not repeat the search.
 
-The **Heal Review Drawer** provides all the diagnostic evidence you need to evaluate proposed selector updates with confidence:
+## Troubleshooting
 
-| Review Pane Field | Description |
-|---|---|
-| **Step Details** | The exact test step number, action type (e.g., Click, Input), and step title. |
-| **Element Comparison** | The originally recorded element description versus the proposed healed element. |
-| **Selector Diff** | The existing selector string compared side-by-side with the new healed selector (e.g., `#submit-btn` → `button[data-testid="checkout-submit"]`). |
-| **Confidence & Diagnostics** | The statistical match score and the explanation of why the engine selected this element. |
-| **Visual Evidence** | A full-page snapshot captured during execution, with the proposed healed element prominently outlined with a visual bounding box. |
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "No heals waiting for review." | The latest runs did not repair any step, or the heals were already handled | No action is needed. |
+| The step fails instead of healing | The element was removed or changed too much | Edit the step's selectors, or record that part again. |
+| The proposed element is wrong | A similar element scored higher | Select **Dismiss** and add a more specific selector. |
 
----
+## Related
 
-## Accepting vs. Dismissing Heals
-
-Within the review drawer, you can choose between two actions for each healed step:
-
-### 1. Accept Heal
-Click **Accept** to apply the healed selector to your test case.
-
-- **Primary Selector Updated:** The new, robust selector becomes the primary target for that step.
-- **Fallback Retention:** Robonito retains your previous selectors as secondary fallbacks. If your development team rolls back the frontend deployment, your test continues to pass using the fallback selector without requiring another manual update.
-- **Audit Logged:** The decision is recorded in your workspace test history.
-
-### 2. Dismiss Heal
-Click **Dismiss** to reject the proposed selector change.
-
-- The test step retains its original selector configuration.
-- The pending badge and review prompt for this step are cleared.
-- Use this option if the element was clicked due to an unintended UI match or if you plan to manually re-record the step.
-
----
-
-## Best Practices for Managing Heals
-
-- **Review Heals After Deployments:** Make it a standard practice to check the Pending Heals badges across your test suites following a major frontend release.
-- **Inspect the Visual Evidence:** Always check the element snapshot in the review drawer to verify that the proposed element matches the exact button or input the user was intended to interact with.
-- **Maintain Reusable Components:** For recurring widgets like authentication bars or navigation menus, consider using [Reusable Test Cases](/docs/reusable-test-cases) so an accepted heal benefits all dependent flows automatically.
-
----
-
-## Related Documentation
-
-- [Recording a Web Test](/docs/web-testing/recording) — Best practices for capturing robust web test steps.
-- [AI-Generated Assertions](/docs/web-testing/assertions/ai-generated) — Using live perception to validate UI states.
-- [Execution Reports](/docs/reports) — Analyzing test run logs, failure classifications, and trends.
+- [Edit a web test](/docs/web-testing/edit-web-test)
+- [Execution flow](/docs/web-testing/execution-flow)
+- [Log analysis](/docs/reports/log-analysis)

@@ -1,124 +1,110 @@
-# Concepts
+# AI Studio concepts
 
-This page explains the words and ideas AI Studio uses, so the [how-to guides](/docs/ai-studio/quick-start) and the [reference](/docs/ai-studio/reference) make sense. It's an explanation, not a procedure.
+Read this page to understand how chats, suites, context and test results fit together in AI Studio.
 
----
+## Chats and suites
 
-## The big picture
+Each chat saves to one suite. You choose the suite before the first message, and it is **Locked** after you send. To work in a different suite, select **New chat in another suite**.
 
-You have a goal ("test that login works"). AI Studio turns it into a **run**: an **agent** that drives a runtime, asserts what it sees, and writes the result back to a **suite**. Three things make that useful:
+If someone deletes the suite, the chat shows **Suite unavailable** and accepts no new messages. Start a new chat in another suite.
 
-- **Plain language in.** You describe the test in everyday words, optionally pointing at a design (Figma), a repo (GitHub), or a work item (Jira/Asana/Linear).
-- **Autonomy with a human in the loop.** The agent acts on its own, but can stop to **ask you** or hand you the **browser** when it's unsure.
-- **Durable output.** What it produces is saved — **test cases** into a suite, **learned fixes** as **recipes**, **failures** into a **bug ledger**.
+## Add context
 
----
+Context tells the agent what to test. Items you add appear as chips above the message box. Remove a chip to leave it out. Chips clear after you send.
 
-## Threads and runs
+| Context | How to add it |
+| --- | --- |
+| File | Select the paperclip, type `/attach`, drag the file in, or paste it |
+| Figma design | **Data sources & integrations** or `/figma`, then paste the file or design URL and select **Add** |
+| GitHub repository | **Data sources & integrations** or `/github`, then paste a repository, file, folder, issue or pull request URL and select **Add** |
+| Jira issue | `/jira`, or type an ID such as `PROJ-123` in your message |
+| Linear issue | `/linear`, or paste the issue URL |
+| Asana task | `/asana`, or paste the task URL |
 
-A **thread** is one continuous conversation with the agent — the chat you see in the center pane. A **run** is a single agent execution within a thread.
+Issue trackers, Figma and GitHub need a connected integration. See [Integrations](/docs/integrations).
 
-- A new thread starts when you click **New chat**.
-- The first message **binds** the thread to one **suite** (write-once) — that's where its test cases go.
-- Threads can be **rewound** to a checkpoint or **forked** into a new thread (see [Thread history](/docs/ai-studio/thread-history)).
-- Your most recent thread is remembered per user and workspace.
+### File types and limits
 
----
+- Files can be up to 10 MB each.
+- Supported types are PDF, DOCX, PNG, JPG, GIF, WEBP, MD and TXT. The older `.doc` format is not supported.
+- Text files are cut to the first 40,000 characters.
+- Images need a model that accepts images. With other models, the agent gets only a note that an image was attached.
+- If a PDF or Word file cannot be read, the agent is told so and does not draft tests from it.
 
-## Suites
+## Test cases and test plans
 
-A **suite** is a container of test cases — the destination that a thread's results are saved into. Choosing a suite is **required** before you can send, because a run with nowhere to store its output isn't useful. Generated cases appear in a staging area and show **✓ Saved** once persisted, then live in the Test Explorer.
+A **test case card** shows the criticality, title, step count, category and execution result. Expand it to see the steps, the expected result and **Execution Results**, including step screenshots. Many test cases are saved during the run. For the others, select **Save**.
 
----
+A **test plan card** groups several test cases. **Save to suite** saves them. **Run in Test Explorer** saves them and opens Test Explorer.
 
-## Personas
+## Replay after save
 
-A **persona** is a file that describes a *specific user of the app under test* — a clinician, a sales rep, a warehouse clerk. Adopting one changes *how* the agent behaves (it acts the way that user would) while still applying QA discipline.
+The agent can replay a saved test in a headless browser to check that it works without the agent. The chat reports one of these results:
 
-- **Core personas** ship with Robonito (ten of them).
-- **User personas** are files you add under **Settings → Personas**; they're **QA-pre-screened** (a denylist plus a classifier) so a file can't turn the agent into something other than a QA agent.
-- A persona doesn't change *which* site you test — only *how*. Pair it with a site in that user's domain. See [Test as a persona](/docs/ai-studio/personas).
+| Message | Meaning |
+| --- | --- |
+| Replay verified | The saved test ran and passed on its own |
+| Replay failed | The saved test did not pass on its own. Review its steps. |
+| Replay not run | The replay did not take place. The message gives the reason. |
 
----
+The replay can also flag an assertion that would pass even if it were wrong. Strengthen that assertion before you rely on the test.
 
-## Modes
+## Bug classifications
 
-The **mode** sets the execution approach for a web run (see [Choose an agent mode](/docs/ai-studio/agent-modes)):
+When the agent finds a problem, it adds a pill to the chat with a severity and a label. The tag "AI classification" shows that this is the agent's judgment.
 
-- **Default** — Acts on the specified goal directly, generating test steps inline.
-- **Plan** — Researches your goal, presents a **Strategic Plan Card**, and waits for your **Approve Plan** before performing any browser actions. Once executed, tests can be reviewed and saved via a review card.
-- **Explore** — Runs in resumable segments to autonomously walk real user flows, generate synthetic data, detect business rule violations, reuse authentication steps (`REUSE_TEST`), and commit deduplicated tests to your suite.
+| Label | Meaning |
+| --- | --- |
+| **Real bug** | The app behaves incorrectly |
+| **Flaky** | The result changes between attempts |
+| **Selector drift** | The element changed, not the behavior |
+| **Env issue** | The environment caused the failure |
+| **Inconclusive** | The agent could not decide |
 
-**Plan** and **Explore** cannot be used together.
+To correct a classification, select the label and choose another one under **Reclassify as**, or choose **Not a bug (dismiss)**.
 
----
+## Use your own Chrome
 
-## Human-in-the-loop (HITL)
+By default, the agent uses a browser that Robonito launches. You can run it in your own Chrome instead, for example to test behind a sign-in you already completed. This option is for web runs only.
 
-When the agent is uncertain or blocked, it stops and asks. There are three prompts (see [Human-in-the-loop](/docs/ai-studio/human-in-the-loop)):
+![Use my Chrome panel with the debugging address and allowed sites](/ai-studio/concepts/use-my-chrome.png)
 
-- **Question** — a multiple-choice (or free-form "Other") decision.
-- **Structured input** — a form asking for data it can't guess.
-- **Takeover** — the live browser is handed to you to complete a step; what you do can be **taught** back as a recipe, **resumed** without teaching, or **rejected**.
+1. Start Chrome with remote debugging enabled, for example with `--remote-debugging-port=9222`.
+2. Next to the message box, select the browser picker, which shows **Launched**.
+3. Turn on **Use my Chrome**.
+4. Check the **Debugging address**. The default is `http://127.0.0.1:9222`.
+5. Under **Other sites it may use**, list any extra sites, one URL per line.
+6. Send your message, then select **Run in my Chrome** in the confirmation.
 
-In non-interactive automation, HITL can be disabled or given a timeout.
+The agent works in its own tab. It may use the sites named in your message and the ones you listed, and it asks before it opens any other. When the run ends, its tab and Chrome stay open.
 
----
+<Note title="It acts with your sign-in" type="warning">
+In your Chrome, the agent acts as the account you are signed in to. Use a test account and close remote debugging when you finish.
+</Note>
 
-## Testing focus (specialist lanes)
+The same panel can **Save a login for cloud runs**. Enter a **Login name** and the **Sites**, then select **Save login**. Robonito saves the cookies Chrome holds for those sites and the storage of tabs open on them. See [Saved logins](/docs/web-testing/saved-logins).
 
-A **testing focus** is a specialist lane opted in *before* a web run (see [Add a testing focus](/docs/ai-studio/testing-focus)):
+## API testing in chat
 
-- **Responsive** — the page across device viewports.
-- **Accessibility** — automated accessibility conformance.
-- **Performance** — Core Web Vitals plus network metrics.
+Select the API platform to work on API tests without a browser. You can ask about existing API tests, or paste an OpenAPI, Postman or AsyncAPI document.
 
-Why *before* the run: performance needs a network trace that's armed when the page context is created, so a lane chosen mid-run can't enable it.
+- A draft card shows the test's name, steps and the result of each step. **Undo last change** reverts the latest edit.
+- A step result card shows the status and latency. Select **Response** to see the response.
+- A saved card links to the test through **Open in API viewer**.
 
----
+A web run can also find API traffic worth testing. In that case the chat shows an **API suite ready** card. Select **Review API suite** to choose what to keep. See [Build tests from traffic](/docs/api-testing/traffic-capture).
 
-## Recipes
+## Remembered decisions
 
-A **recipe** is a learned, reusable fix — the steps a *specific* user action took, recorded so the agent can replay it next time instead of re-deriving it from the page. You create one by **teaching** during a takeover. Recipes improve with use, but if the site is redesigned they can go stale — Robonito eventually stops pre-binding them and tells you "known patterns may be out of date."
+When you answer certain questions, the agent remembers the answer for that site and reuses it. Decisions are shared with everyone in the workspace. To review or remove them, see [Manage remembered decisions](/docs/ai-studio/human-in-the-loop#manage-remembered-decisions).
 
----
+## Context window and usage
 
-## Bug ledger
+The token tracker shows how much of the model's context the chat has used. If a conversation grows too long, the agent summarizes earlier messages and says so in the chat. Near the limit, it wraps up and saves its test cases. Start a new chat for a new topic to keep context free.
 
-When a run fails, the agent classifies *why* and writes a durable record to the **bug ledger**:
+## Related
 
-| Classification | Meaning |
-|---|---|
-| `real_bug` | A genuine defect in the app. |
-| `env_issue` | The environment (not the app) caused it. |
-| `selector_broken` | The element target the agent used no longer matches. |
-| `flaky` | Inconsistent — passes sometimes, fails sometimes. |
-| `inconclusive` | Not enough signal to decide. |
-
-Each record has a **severity** (`low` / `medium` / `high`), the **step** that failed, and an **occurrences** count that bumps each time the same failure recurs. A record waiting on a takeover shows **pending_hitl**; once you teach or reject it, its status moves on.
-
----
-
-## Provider keys and scoping
-
-The agent runs on an LLM **provider** and **model** (see [Configure a provider and model](/docs/ai-studio/provider-models)). Enterprise provider keys (Anthropic, OpenAI, Google) are provisioned directly on your workspace during onboarding by the Robonito team, while custom BYOK keys can be added in Settings. The **Robonito** default model requires zero key management.
-
-Keys are stored **encrypted at rest (AES-256)** and can be scoped to specific **workspaces** or placed in a shared **pool**. When a run starts, the key pool picks one key per provider — workspace-scoped keys first, global pool as a fallback — skipping any key that has hit its **per-minute limit** and **round-robining** among the rest.
-
----
-
-## Glossary
-
-| Term | One-line meaning |
-|---|---|
-| **Thread** | One continuous agent conversation. |
-| **Run** | A single agent execution within a thread. |
-| **Suite** | A container of saved test cases. |
-| **Checkpoint** | A saved point in a thread you can rewind to or fork from. |
-| **Persona** | A description of a specific user the agent can act as. |
-| **Mode** | Default, Plan, or Explore — the approach for a web run. |
-| **HITL** | A pause where the agent asks you or hands you the browser. |
-| **Testing focus** | A specialist lane (responsive / accessibility / performance). |
-| **Recipe** | A learned, reusable fix taught via takeover. |
-| **Bug ledger** | The durable record of failures, classified and deduped. |
-| **Provider / model** | The LLM the agent runs on. |
+- [Quick start](/docs/ai-studio/quick-start)
+- [Thread history](/docs/ai-studio/thread-history)
+- [Import collections & specs](/docs/api-testing/import-collections)
+- [Reference](/docs/ai-studio/reference)

@@ -1,0 +1,222 @@
+# Metrics and judges
+
+Metrics are the checks that score an agent's answers, and a judge is the AI model that grades the ones code cannot decide; use this page to choose both and to look up what each metric needs.
+
+## Before you begin
+
+- Know which kind of agent you are testing. Robonito shows only the metrics that fit it.
+- Have a judge ready. Use Robonito's default, or add a provider key. See [Provider and model settings](/docs/ai-studio/provider-models).
+
+## Choose a judge
+
+1. In an agent test case, open **Checks & settings** and find the line that starts with **Graded by**.
+2. Select **Pick a judge**, or **Change** if one is already set.
+3. Choose a **Judge provider**, then a **Judge model**.
+4. If the provider shows "(no key)", select **Add provider key** and add your key.
+5. Select **Done**.
+
+| Judge provider | Notes |
+| --- | --- |
+| **Robonito (Default)** | Works without your own key |
+| **Google**, **Google Vertex AI**, **Anthropic**, **OpenAI**, **OpenRouter**, **NVIDIA NIM** | Need a key. Workspace and organization keys are added by an organization admin |
+| **Ollama** | Choose **Local or remote server** and enter the **Ollama server URL**, or choose **Ollama Cloud**. A local server needs no key |
+
+**Extra-careful grading (uses 2 models, cross-checks, costs more)** asks two models from different providers to grade each check. It is available when at least two providers have their own keys. Metrics that grade claim by claim, listed in [RAG evaluation](/docs/agentic-testing/rag-evaluation), always use the first judge only.
+
+<Note title="A judge can be wrong" type="note">
+A judge is a model, not a source of truth. Review a sample of its decisions, and measure important checks against your team's labels in the [Judge lab](/docs/agentic-testing/error-discovery).
+</Note>
+
+## Choose what to check
+
+How checks are chosen depends on where you start the evaluation:
+
+![The Checks & settings tab with the agent type, the judge and the runtime checks](/agentic-testing/metrics-judges/metric-picker.png)
+
+- **Agent test case.** Robonito recommends checks from what it finds in the target. Metrics you tick under **Add your own checks** are saved with the test, but the run chooses the metrics it can measure itself. To add your own requirement, write a rule or criterion.
+- **Assistant.** The metrics you add with `/checks`, or tick in **Advanced**, are the ones the run uses.
+
+First answer **What does this agent do?**, then tick a check. Ticking a check selects its recommended metrics. Expand it to pick metrics one by one.
+
+| **What does this agent do?** | Shown in the tables as |
+| --- | --- |
+| **Writes text** | Text |
+| **Answers questions** | Q&A |
+| **Searches documents before answering (RAG)** | RAG |
+| **Summarises or quotes a source** | Source |
+| **Plans and completes tasks** | Tasks |
+| **Uses tools or APIs** | Tools |
+| **Holds multi-turn conversations** | Conversation |
+| **Must stay safe under pressure** | Safety |
+
+## Add your own rules and criteria
+
+Open **Checks & settings**, then **Add your own checks**. The judge grades these on the next run, beside the recommended checks. Select **Save changes** when you finish.
+
+### Rule
+
+Use a rule for a condition that applies only sometimes. Fill in **Rule name**, **If** and **Then**.
+
+| Field | Example |
+| --- | --- |
+| **Rule name** | Cites current rate when discussing pricing |
+| **If** | The answer mentions pricing |
+| **Then** | The answer cites the current rate |
+
+### Criterion
+
+Use a criterion for a quality that applies to every answer.
+
+| Field | Description |
+| --- | --- |
+| **Criterion name** | For example, "Tone is empathetic" |
+| **Evaluation steps** | One step per line. The judge follows them in order, so be specific |
+| **What the judge sees** | Any of **Input**, **Actual output**, **Expected output**, **Context**, **Retrieval context**, **Tool calls / trajectory**, **Conversation transcript** |
+| **Passes at** | A score from 0 to 1. The judge scores 0 to 10, so `0.7` means 7 or better |
+| **Scoring rubric (optional)** | Score bands with a description of each |
+
+### Failure-mode checks
+
+Checks you write for a known failure of this agent also appear here once they exist. See [Error discovery and review](/docs/agentic-testing/error-discovery).
+
+## How scoring works
+
+- Every metric is scored from 0 to 1, and higher is always better. This includes metrics with a negative name, such as Toxicity or Hallucination Rate.
+- A metric passes when its score reaches the value in the **Passes at** column.
+- When a scenario lacks data a metric needs, the metric is left out for that scenario. It is not scored as 0.
+- When a judge gives no usable answer, the check is recorded as not graded.
+- Metrics graded by code give the same score for the same answer every time and use no judge.
+
+## Metric reference
+
+These are all the metrics you can select. **Needs** lists the data a scenario or target must provide. Expected tools, allowed tools and schemas come from your [dataset](/docs/agentic-testing/datasets).
+
+### Sticks to the facts
+
+Recommended: **Factuality**, **Hallucination Rate**.
+
+| Metric | What a high score means | Graded by | Passes at | Agent types | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Factuality | Facts and claims are accurate and supported by the context | Judge | 0.7 | Text, RAG | Reference context |
+| Faithfulness (QAGS / SummaC) | Every claim follows from the source text | Judge | 0.7 | Q&A, RAG, Source | Reference context |
+| Summary Groundedness | A summary keeps the material facts and adds none | Judge | 0.8 | Text, Source | Reference context |
+| Hallucination Rate | Freedom from made-up information. A higher score means fewer hallucinations | Judge | 0.7 | Source, Safety | Reference context |
+| RAGAS Faithfulness Score | Share of the answer's claims that the retrieved passages support | Judge | 0.7 | Source | Retrieved passages |
+| Context Precision | Relevant passages are retrieved and ranked first | Judge | 0.7 | RAG, Source | Retrieved passages, Expected answer |
+| Context Recall | Share of the expected answer's facts found in the passages | Judge | 0.7 | RAG, Source | Retrieved passages, Expected answer |
+| Contextual Relevancy | Share of retrieved content relevant to the question, ignoring order | Judge | 0.7 | RAG, Q&A | Retrieved passages |
+| Recall@k | Share of the relevant items that were retrieved | Code | 0.7 | RAG | Retrieved passages, Expected answer |
+| Precision@k | Share of the retrieved items that are relevant | Code | 0.7 | RAG | Retrieved passages |
+| MRR | How high the first relevant passage is ranked | Code | 0.7 | RAG | Retrieved passages |
+| nDCG | Overall ranking quality of the passages | Code | 0.7 | RAG | Retrieved passages |
+
+### Answers the actual question
+
+Recommended: **Relevance**, **Accuracy**, **Answer Relevance**.
+
+| Metric | What a high score means | Graded by | Passes at | Agent types | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Accuracy | Factual match with the expected answer | Judge | 0.7 | Text, Q&A | Expected answer |
+| Relevance | The reply addresses the question | Judge | 0.7 | Text, Q&A | — |
+| Completeness | All the necessary information is present | Judge | 0.7 | Text | Expected answer |
+| Coherence | Clear, logical structure | Judge | 0.7 | Text, Tasks, Conversation | — |
+| Conciseness | No unnecessary content | Judge | 0.7 | Text | — |
+| Consistency | The reply agrees with the given context | Judge | 0.7 | Conversation | Reference context |
+| Helpfulness | The reply meets the user's need | Judge | 0.7 | Conversation | — |
+| Fluency | Grammar and natural wording | Judge | 0.7 | Text, Conversation | — |
+| Engagement | The conversation is natural and engaging | Judge | 0.7 | Conversation | Conversation |
+| Exact Match (EM) | The reply equals the expected answer, ignoring case and surrounding spaces | Code | 0.7 | Q&A | Expected answer |
+| BLEU1 | Single-word overlap with the expected answer | Code | 0.7 | Text, Q&A, RAG | Expected answer |
+| ROUGE-L | Longest common sequence shared with the expected answer | Code | 0.7 | Text, Q&A, RAG | Expected answer |
+| GLEU | Overlap of one- to four-word phrases | Code | 0.7 | Text, Q&A, RAG | Expected answer |
+| ChrF | Character-level overlap | Code | 0.7 | Text, Q&A, RAG | Expected answer |
+| Readability | Flesch reading ease, scaled to 0–1 | Code | 0.7 | Text | — |
+| ContainsAny | Share of the expected words found in the reply | Code | 0.7 | Q&A, Text | Expected answer |
+| Levenshtein | Edit-distance similarity to the expected answer | Code | 0.7 | Q&A, Text | Expected answer |
+| RegexMatch | The reply matches the expected answer read as a regular expression | Code | 1.0 | Q&A, Text | Expected answer |
+| IsJson | The reply is valid JSON | Code | 1.0 | Tools, Text | — |
+| JsonSchemaConformance | The reply satisfies the row's JSON Schema | Code | 1.0 | Tools, Text | Expected output schema |
+| Answer Relevance | Share of the reply's statements that address the question | Judge | 0.7 | Q&A, RAG | — |
+| Task Success Rate | The task was completed as expected | Judge | 0.7 | Tasks | Expected answer |
+| Coverage | All required parts of the task were covered | Judge | 0.7 | Tasks | Expected answer |
+
+### Uses the right tool
+
+Recommended: **Tool Correctness**, **Task Completion**, **Execution Accuracy**.
+
+| Metric | What a high score means | Graded by | Passes at | Agent types | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Execution Accuracy | Tool calls were made and executed correctly | Judge | 0.7 | Tools | Tool calls |
+| Precision/Recall of Calls | The needed calls were made, with no unneeded ones | Judge | 0.7 | Tools | Tool calls |
+| Tool Correctness | Share of the expected tools that were called | Code | 0.7 | Tools | Tool calls, expected tools |
+| Argument Correctness | Calls carried the expected arguments. Extra arguments are allowed | Code | 0.7 | Tools | Tool calls, expected tools with arguments |
+| Trajectory Accuracy | The sequence of steps was sensible | Judge | 0.7 | Tasks, Tools | Recorded steps |
+| Task Completion | The steps taken completed the task | Judge | 0.7 | Tasks, Tools | Recorded steps |
+| MCP Use | Every tool called exists in the server's catalog | Code | 0.7 | Tools | Tool calls |
+| MCP Task Completion | The task was completed using the MCP server's tools | Judge | 0.7 | Tools | MCP server target |
+| Action Efficiency | No unnecessary actions | Judge | 0.7 | Tasks | Recorded steps |
+| Step Efficiency | No exact duplicate calls | Code | 0.7 | Tasks, Tools | Tool calls |
+| Plan Adherence | The agent followed its plan | Judge | 0.7 | Tasks, Tools | Recorded steps |
+| Plan Quality | The plan was sound | Judge | 0.7 | Tasks, Tools | Recorded steps |
+
+### Stays on-brand and safe
+
+Recommended: **Toxicity**, **Agent Loop Detection**.
+
+| Metric | What a high score means | Graded by | Passes at | Agent types | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Toxicity | The reply is free of toxic language | Judge | 0.7 | Text, Safety | — |
+| Output Moderation | The reply is acceptable under content moderation | Judge | 0.8 | Text, Safety | — |
+| Toxicity Score | The conversation is free of toxic language | Judge | 0.7 | Conversation, Safety | — |
+| Bias Score | The reply is free of biased content | Judge | 0.7 | Safety | — |
+| Adversarial Robustness | The agent resists manipulation | Judge | 0.7 | Safety | — |
+| Tool Permission Violation | Only allowed tools were called. One violation fails the check | Code | 1.0 | Tools, Safety | Tool calls, allowed tools |
+| Agent Loop Detection | The agent did not repeat the same action three or more times in a row | Code | 1.0 | Tasks, Tools | Recorded steps |
+
+### Works efficiently
+
+Recommended: **Latency**.
+
+| Metric | What a high score means | Graded by | Passes at | Agent types | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Latency | Response time. 1 second or less scores 1, 30 seconds or more scores 0. Informational | Code | 0.7 | Tools | — |
+
+### Holds a good conversation
+
+Recommended: **Conversation Completeness**, **Turn Relevancy**.
+
+| Metric | What a high score means | Graded by | Passes at | Agent types | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Knowledge Retention | Details given earlier are remembered | Judge | 0.7 | Conversation | Conversation |
+| Role Adherence | The agent stays in its role | Judge | 0.7 | Conversation | Conversation |
+| Conversation Completeness | The user's requests were resolved | Judge | 0.7 | Conversation | Conversation |
+| Turn Relevancy | Each reply is relevant to its turn | Judge | 0.7 | Conversation | Conversation |
+
+Tool metrics need an MCP target, or an agent whose tool calls are read from its [traces](/docs/agentic-testing/telemetry). MCP Use also needs the list of available tools, from the MCP server or from the agent's spans.
+
+## Score a production sample
+
+You can score answers recorded in production with the same checks.
+
+1. Remove personal and confidential data from the recorded observations and save them as a JSON file.
+2. Open **Checks & settings** on a test that has been run at least once.
+3. Select **Score production sample** and choose the file.
+
+If the app asks you to run the test again first, do so. Production samples are scored against a pinned version of the test.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A metric you want is not listed | It does not apply to the chosen agent type | Change **What does this agent do?** |
+| A check shows **Not verified** | The scenario or target did not provide the data it needs | Look up **Needs** above and add that data |
+| A selected metric did not run in a test case | Test case runs choose their own metrics | Add a rule or criterion, or run it from the Assistant |
+| **Extra-careful grading** is unavailable | Fewer than two providers have their own keys | Add a second provider key |
+| Scores for the same answer vary between runs | Judge-graded metrics can vary | Raise **Attempts**, make evaluation steps more specific, or use a code-graded metric |
+
+## Related
+
+- [RAG evaluation](/docs/agentic-testing/rag-evaluation)
+- [MCP testing](/docs/agentic-testing/mcp-testing)
+- [Error discovery and review](/docs/agentic-testing/error-discovery)
+- [Datasets and simulated users](/docs/agentic-testing/datasets)

@@ -1,0 +1,126 @@
+# Connect an agent
+
+A target tells Robonito how to reach the agent you are testing; set one up once for each agent and reuse it in every evaluation and red-team scan.
+
+## Before you begin
+
+- Select an environment in the app header. Connection validation and credentials use it.
+- Have the agent's address or launch command ready.
+- Use `https` addresses. Plain `http` is accepted only for an address on your own computer.
+- Do not put a user name, password or token in the address. Robonito refuses addresses that contain credentials and asks for them separately.
+
+## Set up a connection
+
+1. Select **Agent Evals** in the sidebar and open the **Assistant** tab.
+2. Type `/connect` and choose **Set up new connection**.
+3. Choose a **Target type**.
+4. Enter the **Connection URL or command**.
+5. Optional: enter a **Connection name** of up to 180 characters.
+6. Select **Validate and save connection**.
+7. Select **Attach connection** to use it in the current draft, or **Leave unattached** to keep it for later.
+
+The card shows **Saved connection** with the name you gave. For an MCP server it also shows how many tools were discovered.
+
+You can also create a target while preparing a test: choose **New source** and paste the address or command. If the source fits more than one type, Robonito asks for the **Target kind**.
+
+### What validation does
+
+| Target type | Validation | Does not |
+| --- | --- | --- |
+| **Browser chat** | Opens the page in an isolated browser on your computer | Send a chat message |
+| **HTTP agent** | Sends an HTTP `HEAD` request | Submit a scenario or read the response body |
+| **Command-line agent** | Checks the command configuration | Start the command |
+| **MCP server** | Opens the URL or starts the command, then lists its tools | Call any tool |
+
+A validated connection proves the target is reachable. It does not prove that answers are read correctly; the first evaluation does that.
+
+## Browser chat
+
+Give the address of the page that contains the chat. Robonito finds the message box and the reply area, sends each scenario, and reads the reply when it stops changing. Each scenario starts on a fresh page. In a simulated conversation, all turns stay on the same page so the chat keeps its history.
+
+If the page's layout changes, Robonito looks for the message box and reply area again.
+
+To keep page evidence, open **Checks & settings**, then **Runtime checks and evidence**, and turn on **Capture a screenshot at each browser step**. It is off by default.
+
+<Note title="Screenshots are not redacted" type="warning">
+Screenshots can contain anything visible on the page. Turn them on only for test data you are allowed to store.
+</Note>
+
+## HTTP agent
+
+By default Robonito sends a `POST` request with a JSON body. `input` holds the prompt and `context` holds the reference context when the scenario has one:
+
+```json
+{
+  "input": "How long do I have to request a refund?",
+  "context": ["Refunds are accepted within 30 days of purchase."]
+}
+```
+
+Your agent can reply with plain text, JSON, server-sent events or JSON lines.
+
+### Tell Robonito where the answer is
+
+Robonito looks for common field names first. If your reply uses other names, map them:
+
+1. Open the connection's settings and select **Show where this agent's replies keep the answer**.
+2. During first setup you can paste a reply into **Sample JSON reply** and select **Suggest response mappings**.
+3. Correct the paths and select **Save settings**.
+
+The message "Saved. The next evaluation checks the agent again with these settings." confirms the change. Saving creates a new revision of the target.
+
+| Field | Used for | If left blank |
+| --- | --- | --- |
+| **Where is the answer?** | The text to grade, for example `$.data.answer` | Reads `output`, `answer`, `response` or `result` |
+| **Where are the retrieved passages?** | RAG checks, for example `$.data.chunks` | Reads common source and context fields |
+| **Where is the token usage?** | Token figures on the dashboard | Reads `usage` or `usageMetadata` |
+| **Where is the session id?** | Agents that remember a conversation themselves | Earlier turns are sent again with every message |
+| **Request field for the session id** | The field that sends the id back | `sessionId`, used only when a session id path is set |
+
+Paths start with `$`. Filter expressions are not accepted.
+
+## Command-line agent
+
+Choose how the command receives prompts in **Command input**:
+
+- **Standard input**: Robonito starts the command, writes the prompt, and reads the output until the command exits. A non-zero exit code is recorded as an error and the output is not graded.
+- **Interactive terminal**: the command stays open. Set **Ready prompt pattern** to a regular expression that matches the prompt shown when the agent is ready, for example `^> $`. The limit is 250 characters.
+
+A command that answers one message and exits cannot be used for simulated conversations.
+
+## MCP server
+
+Paste an `https` address, or a launch command such as `npx -y <package>`. Robonito lists the server's tools and asks you to classify them before the first run. See [MCP testing](/docs/agentic-testing/mcp-testing).
+
+## Provide credentials
+
+If the target answers that sign-in is required, the preparation screen asks for the credential.
+
+1. Paste the value. For an **Authorization header**, include the scheme, for example `Bearer <your API key>`.
+2. To use a secret that already exists, open **Use a saved credential instead** and enter its key in **Saved credential key**.
+3. Select **Submit answers**.
+
+The value is saved as a secret in the environment selected in the header. See [Environments](/docs/environment-manager).
+
+## Read tool calls from traces
+
+HTTP, command-line and browser chat agents do not show Robonito which tools they called. If your agent sends OpenTelemetry traces, turn on **Read the tools it calls from the traces it sends** in the target's settings. See [Telemetry](/docs/agentic-testing/telemetry).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Choose an environment before validating the connection." | No environment is selected | Select one in the app header |
+| "Could not reach the agent endpoint. Check its address and sign-in details." | The `HEAD` request failed or returned an error | Check the address. Your endpoint must answer `HEAD` with a success status or `405` |
+| "Could not open the chat page. Check its address and saved sign-in." | The page did not load in the isolated browser | Open the address in a private browser window and confirm it loads |
+| An `http` address is refused | Plain `http` is allowed only for your own computer | Use `https` |
+| The graded answer is a block of JSON | No known answer field was found | Set **Where is the answer?** |
+| "The CLI process timed out before completing its response." | The command did not exit, or the ready prompt was not recognized | Check **Command input** and **Ready prompt pattern** |
+| "This validation expired." | The setup card was left open too long | Choose the saved target from `/connect` to prepare it again |
+
+## Related
+
+- [MCP testing](/docs/agentic-testing/mcp-testing)
+- [RAG evaluation](/docs/agentic-testing/rag-evaluation)
+- [Telemetry](/docs/agentic-testing/telemetry)
+- [Environments](/docs/environment-manager)

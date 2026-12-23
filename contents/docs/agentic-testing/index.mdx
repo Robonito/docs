@@ -1,128 +1,132 @@
-# Agentic Testing (Agent Evaluation)
+# Agent Evals
 
-As modern applications increasingly integrate Large Language Models (LLMs) and autonomous AI agents (such as LangChain, LangGraph, custom API agents, and Model Context Protocol / MCP tools), traditional deterministic assertions are no longer sufficient. Non-deterministic model responses, multi-step tool-calling loops, and hallucinations require a new approach to quality assurance: **Agentic Testing**.
+Agent Evals tests AI agents, chatbots and MCP servers by sending them scenarios, recording what they do, and checking the answers against evidence; use it when the system you are testing answers in language or calls tools, so that a fixed assertion is not enough.
 
-Robonito's **Agent Evaluation Workbench** provides an end-to-end testing platform to benchmark, evaluate, and regression-test autonomous AI agents across repeatable experiments.
+You describe the job in plain language. Robonito connects to the agent, plans the scenarios and checks, shows you the plan for approval, then runs it and saves the evidence.
 
-![Agent Evaluation Workbench showing dataset rows, agent trajectory, and evaluation metrics](/ai-studio/agent-eval-workbench.png)
+## What you can test
 
----
+| Target type | What Robonito connects to |
+| --- | --- |
+| **Browser chat** | A chat page, opened in an isolated browser on your computer |
+| **HTTP agent** | An agent API that accepts GET or POST requests |
+| **Command-line agent** | A command that reads prompts from standard input or an interactive terminal |
+| **MCP server** | An MCP server, over HTTP or started by a launch command |
 
-## Why Agentic Testing?
+See [Connect an agent](/docs/agentic-testing/connect-an-agent) for the setup of each type.
 
-AI agents differ fundamentally from traditional software:
-- **Non-Determinism:** The same prompt can yield different reasoning trajectories or wording across runs.
-- **Complex Tool Chains:** An agent might make multiple sequential tool calls (database queries, web searches, API calls) before returning a final answer.
-- **Hallucinations & Drift:** Updates to system prompts, underlying model weights (e.g., upgrading from GPT-4o to Claude 3.5 Sonnet or Gemini 3 Flash), or tool schemas can silently degrade reliability.
+## How an evaluation works
 
-Robonito transforms agent evaluation into a disciplined, automated QA process with durable experiment tracking, multi-lens metrics, and regression comparisons.
+1. **Prepare.** Robonito connects to the target, finds out what it can do, and drafts a plan. If something is missing, such as a credential or a decision about a tool, it asks you.
+2. **Review.** You see the goal, scenarios, judge, tool scope and checks before anything runs.
+3. **Run.** Each scenario is sent to the agent. Robonito records the answer, tool calls, timing and, where available, traces.
 
----
+A saved run then appears in **Agent Evals**, where you can review it, compare it with other runs, and use it as a baseline.
 
-## Core Architecture & Workflow
+## Terms used in these pages
 
-Agentic testing in Robonito revolves around five core concepts:
+| Term | Meaning |
+| --- | --- |
+| Scenario | One situation the agent is tested on: a prompt, and optionally an expected answer and reference context |
+| Attempt | One run of a scenario. Each scenario runs 3 times by default, because agents can answer differently each time |
+| Check | One thing measured in the answer, such as grounding or correct tool use |
+| Judge | The AI model that grades checks that code cannot decide |
+| Harness | Robonito's own test machinery. A harness failure means the test could not run, not that the agent answered badly |
+| Baseline | A saved run that later runs are compared with |
 
-```
-┌─────────────────────────┐      ┌─────────────────────────┐
-│   Evaluation Dataset    │ ───► │  Agent Target Profile   │
-│ (Prompts, Ground Truth) │      │  (HTTP / MCP / LangGraph)│
-└─────────────────────────┘      └────────────┬────────────┘
-                                              │ Executes N Repetitions
-                                              ▼
-┌─────────────────────────┐      ┌─────────────────────────┐
-│  Regression Matrix &    │ ◄─── │ Multi-Lens Evaluators   │
-│  Candidate Comparison   │      │ (Task, Tools, Halluc.)  │
-└─────────────────────────┘      └─────────────────────────┘
-```
+## Before you begin
 
----
+- An active organization with a license, and a workspace.
+- An environment selected in the app header. Credentials you paste during setup are stored in that environment.
+- A judge model. Robonito's default judge can be used, or you can choose your own provider. See [Metrics and judges](/docs/agentic-testing/metrics-judges).
+- A test instance of the agent. Preparing or running an evaluation can connect to the target, launch a command or send a setup message.
 
-## 1. Evaluation Datasets
+<Note title="Use a test environment" type="warning">
+An evaluation talks to the real target you give it. Do not point it at a production agent that can send messages, change records or charge money.
+</Note>
 
-An **Evaluation Dataset** is a versioned collection of test scenarios used to benchmark your agent. Each row in a dataset defines:
-- **Input Prompt:** The user message or task assigned to the agent (e.g., *"Book the cheapest flight from London to Dubai on Nov 15th"*).
-- **Context & Constraints:** Required constraints, personas, or mock data slots.
-- **Expected Outcome / Ground Truth:** The target business outcome, expected output format, or verified facts.
-- **Tool Ground Truth:** The list of tools the agent is expected to invoke (and tools it must *not* invoke).
+## Run your first evaluation with the Assistant
 
-Datasets can be created manually in the workbench, uploaded via CSV/JSON, or converted from real production interaction logs.
+1. In the sidebar, select **Agent Evals**, then open the **Assistant** tab.
+2. Type `/connect` in **What should the agent do?** and choose a saved target, or choose **Set up new connection**.
+3. Describe the test in one or two sentences, for example "Answer refund questions using our published policy".
+4. Select **Draft a test**.
+5. Read the proposed settings and select **Use proposed test**.
+6. Select **Review evaluation plan**. Answer any questions that appear, then select **Submit answers**.
+7. Check the plan and select **Run evaluation**.
 
----
+![The Agent Evals Assistant tab with the test description field and the Draft a test button](/agentic-testing/assistant.png)
 
-## 2. Agent Target Profiles & Connections
+When the run finishes, a verdict and its reason appear, followed by what was tested. Select **View saved run in Runs** to open the full record.
 
-Robonito connects to your AI agent using standardized target profiles:
+### Assistant commands
 
-| Connection Type | Protocol | How It Connects |
-|---|---|---|
-| **REST / HTTP Agent** | HTTP/JSON | Sends input payloads to your agent's API endpoint and parses streaming or batch responses. |
-| **Model Context Protocol (MCP)** | JSON-RPC / MCP | Connects directly to MCP servers, verifying tool registrations, parameter schemas, and authentication slots. |
-| **LangGraph / LangChain** | Python / JS Runtime | Dispatches runs directly to local or cloud-hosted LangGraph agent state machines. |
-| **OpenTelemetry (OTLP)** | OTLP / W3C Trace | Ingests distributed traces directly from your agent runtime, linking Robonito's test execution spans with the agent's internal reasoning spans. |
+Type `/` to add a reference to your message. You can attach one reference of each kind.
 
----
+| Command | Adds |
+| --- | --- |
+| `/connect` | A browser, HTTP, command-line or MCP target |
+| `/data` | A saved dataset, an imported workspace file, or generated scenarios |
+| `/template` | A built-in template or a saved test definition |
+| `/flow` | A conversation style: single-turn, scripted, simulated, retrieval (RAG) or tool use |
+| `/checks` | A specific metric |
+| `/rerun` | A saved run to run again |
+| `/compare` | A baseline run and a candidate run to compare |
 
-## 3. Multi-Lens Evaluators
+Open **Advanced** to set the target, goal, scenario prompt, test data and checks by hand.
 
-Rather than relying on a single pass/fail metric, Robonito evaluates agent runs across multiple specialized lenses:
+## Create an agent test case
 
-### Task Completion & Business Outcome
-Validates whether the agent reached the requested terminal state. For example, in an e-commerce agent, search results or clicking an "Add to Cart" button do not substitute for a verified cart count and order confirmation.
+Use an agent test case when you want a repeatable test that lives in a suite.
 
-### Tool-Calling Precision & Safety
-- **Tool Selection:** Did the agent invoke the right tools with schema-compliant arguments?
-- **Omission Testing:** Verifies that agents do not invoke prohibited or out-of-scope tools.
-- **Parameter Accuracy:** Validates that extracted entities (dates, IDs, quantities) passed to tools match the user prompt.
+![The Run tab of an agent test case with the target source and the Review evaluation plan button](/agentic-testing/agent-test-case-run.png)
 
-### Hallucination & Factuality Testing
-An LLM judge compares the agent's claims against the retrieved ground truth and tool outputs:
-- **Faithfulness:** Verifies that every assertion made by the agent is grounded in retrieved context.
-- **Answer Relevance:** Ensures the response directly addresses the user's intent without superfluous filler.
+1. Open **Test Explorer** and create a test case. See [Test cases](/docs/test-case).
+2. In **Type**, choose **Agent**, then save the test case.
+3. Open the test case. On the **Run** tab, choose a **Saved source**, or choose **New source** and paste the agent's address or launch command.
+4. To describe the test yourself, turn on **Add test details (optional)** and fill in **Goal** and **Expected result**. Leave it off to let Robonito infer a first test from the source.
+5. Select **Review evaluation plan**, answer any questions, and select **Run evaluation**.
 
-### Performance & Cost Governance
-- **Latency & Time-to-First-Token:** Measures round-trip time across each step in the agent's loop.
-- **Token Budgets & Cost Receipts:** Enforces hard caps on input/output tokens per attempt with durable operation receipts.
+The first completed run saves the evaluation to the test case, which makes it available for batch runs and baselines.
 
----
+| Tab | Use it to |
+| --- | --- |
+| **Run** | Choose the target and goal, review the plan and run it |
+| **Results** | Browse this test's runs, compare them and set a baseline |
+| **Test data** | Write, generate, import or reuse scenarios |
+| **Checks & settings** | See what was checked, choose the judge, add your own checks and change the target |
 
-## 4. Running Experiments & Repetitions
+### Reliability settings
 
-In the **Agent Experiment Workbench**:
-1. Select your target agent connection and the test dataset.
-2. Configure the **Repetition Count** (e.g., 3 to 10 repetitions per row) to measure statistical stability and non-deterministic variance.
-3. Set your token budget and latency thresholds.
-4. Click **Run Experiment**.
+| Setting | Options | Default |
+| --- | --- | --- |
+| **Attempts** | 1 to 10 for each scenario | 3 |
+| **Repeat behavior** | **Measure consistency across every attempt**, **Stop after the first success** | **Measure consistency across every attempt** |
 
-Robonito executes the batch using durable, leased attempts. If your desktop app or network disconnects mid-experiment, progress is preserved and incomplete work resumes automatically.
+## Read the verdict
 
----
+| Verdict | Meaning | What to do |
+| --- | --- | --- |
+| **Works** | The tested capabilities have enough evidence | Set the run as a baseline |
+| **Needs attention** | A check failed or the agent was inconsistent | Open the failed scenarios before you release |
+| **Could not prove** | The run did not collect enough evidence either way | Add test data, evidence or credentials, then run again |
 
-## 5. Regression Matrix & Candidate Comparison
+**Could not prove** is not a pass and not a failure. Treat it as a gap in the test.
 
-When you tweak a system prompt, change tool definitions, or test a new foundational model (e.g., comparing Candidate A vs. Candidate B):
+## Troubleshooting
 
-1. Run the evaluation dataset against both candidate configurations.
-2. Open the **Candidate Comparison View**:
-   - **Win / Loss / Tie Scoring:** See immediately which candidate performs better overall.
-   - **Per-Metric Deltas:** Compare pass rates, hallucination rates, and tool accuracy with confidence intervals.
-   - **Cost vs. Latency Tradeoffs:** Visualize whether a more capable model justifies its higher token cost and latency.
-   - **Causal Evidence Links:** Click on any regression to view the exact trace timeline, tool parameters, and model outputs that caused the failure.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The page says to select a workspace | No workspace is active | Choose a workspace in the app header |
+| **Review evaluation plan** cannot start | No environment is selected | Choose an environment in the app header |
+| The prepared evaluation is rejected as expired | A plan is valid for a limited time, shown on the review screen | Select **Prepare again** |
+| An agent test shows a yellow reconnect message | The test was created with an older inline target | Open **Checks & settings** and reconnect it to a saved target |
+| Scenarios are listed as excluded | The harness could not get a gradable answer | Open the scenario, read the error, and check the connection and sign-in |
 
----
+## Related
 
-## Best Practices for Agent Quality Engineering
-
-- **Pin Evaluation Definitions:** Store agent test configurations as immutable versions so benchmarks are strictly comparable over time.
-- **Never Rely on Self-Reporting:** Always verify concrete business outcomes (e.g., database records created or API side-effects confirmed) rather than trusting an agent's self-generated confirmation text.
-- **Include Negative Test Cases:** Include adversarial prompts and out-of-domain requests in your evaluation sets to ensure guardrails hold under stress.
-
----
-
-## Related Documentation
-
-- [Model Context Protocol (MCP) Testing](/docs/agentic-testing/mcp-testing) — Tool-calling evaluation, JSON Schema conformance, and auth slots.
-- [RAG Evaluation & Hallucinations](/docs/agentic-testing/rag-evaluation) — Context precision, recall, and atomic claim faithfulness.
-- [Robonito Eval with Telemetry](/docs/agentic-testing/telemetry) — Distributed tracing, W3C traceparent propagation, and OTLP ingestion.
-- [AI Studio Overview](/docs/ai-studio) — Robonito's autonomous test-authoring agent.
-- [AI Studio Concepts](/docs/ai-studio/concepts) — Understanding threads, runs, and personas.
+- [Connect an agent](/docs/agentic-testing/connect-an-agent)
+- [Datasets and simulated users](/docs/agentic-testing/datasets)
+- [Metrics and judges](/docs/agentic-testing/metrics-judges)
+- [Results dashboard](/docs/agentic-testing/results-dashboard)
+- [Red Team Arena](/docs/red-team-arena)

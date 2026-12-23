@@ -1,0 +1,147 @@
+# OpenTelemetry
+
+The OpenTelemetry integration receives traces from the AI agent you are testing, so that each agent test run shows the steps the agent took; set it up when your agent already uses OpenTelemetry, or when you want tool calls inside the agent to be scored.
+
+This integration receives data from your agent. It does not send Robonito's test results to your observability platform.
+
+## Before you begin
+
+- A workspace, and an agent whose code or start command you can change.
+- An agent that can send traces over HTTP, as protobuf or JSON. gRPC is not supported.
+- Network access from the agent to the endpoint shown in the app.
+
+## Create a token
+
+1. Select **Integration** in the sidebar.
+2. Find **OpenTelemetry** and select **Set up**. The **Send your agent's traces to Robonito** drawer opens.
+3. Enter a **Token name** of up to 100 characters, and select **Create token**.
+4. Copy the token and store it in your secret manager.
+
+![The OpenTelemetry setup drawer with the token name field and the Create token button](/integrations/opentelemetry/setup-drawer.png)
+
+<Note title="Copy the token now" type="warning">
+The token is shown once and will not be shown again. Anyone who has it can send traces to your workspace. Keep it out of source control.
+</Note>
+
+## Configure your agent
+
+In step 2 of the drawer, choose **Node.js**, **Python** or **Other** and copy the commands. They already contain your endpoint and token. The examples below use placeholders.
+
+<Tabs defaultValue="node">
+<TabsList>
+<TabsTrigger value="node">Node.js</TabsTrigger>
+<TabsTrigger value="python">Python</TabsTrigger>
+<TabsTrigger value="other">Other</TabsTrigger>
+</TabsList>
+<TabsContent value="node">
+
+Install the packages:
+
+```bash
+npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node
+```
+
+Set the environment variables below, then start your agent:
+
+```bash
+node --require @opentelemetry/auto-instrumentations-node/register your-agent.js
+```
+
+</TabsContent>
+<TabsContent value="python">
+
+Install the packages:
+
+```bash
+pip install opentelemetry-distro opentelemetry-exporter-otlp
+opentelemetry-bootstrap -a install
+```
+
+Set the environment variables below, then start your agent:
+
+```bash
+opentelemetry-instrument python your_agent.py
+```
+
+</TabsContent>
+<TabsContent value="other">
+
+Use any OpenTelemetry SDK or collector that can export traces over HTTP, and set the environment variables below.
+
+</TabsContent>
+</Tabs>
+
+```bash
+OTEL_SERVICE_NAME=my-agent
+OTEL_TRACES_EXPORTER=otlp
+OTEL_METRICS_EXPORTER=none
+OTEL_LOGS_EXPORTER=none
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_ENDPOINT=<endpoint shown in the drawer>
+OTEL_EXPORTER_OTLP_HEADERS=x-robonito-ingest-token=<your ingest token>
+```
+
+Only traces are used, so metrics and logs are turned off.
+
+## Check the connection
+
+1. Leave the drawer open and start your agent.
+2. Send your agent a request so that it exports a trace. The status changes from "Waiting for your agent's first export…" to "Your agent is sending traces".
+3. Run an agent test, open the run in **Agent Evals**, and select **Trace** on a scenario.
+
+Your agent's spans appear in the trace. Robonito keeps only spans that belong to a trace it started, so your agent's other traffic does not appear.
+
+If your target is an MCP server, read the trace parent from `params._meta.traceparent` on each tool call. HTTP agents receive the standard `traceparent` header. See [Telemetry](/docs/agentic-testing/telemetry).
+
+## Manage tokens
+
+The **Tokens** table shows each token's name, prefix and last use. To replace a token, create a new one, update your agent, then revoke the old one:
+
+1. Select **Revoke** beside the token.
+2. Select **Confirm revoke**.
+
+The token is marked **Revoked** and no longer accepts traces.
+
+## Control what is stored
+
+**Data controls** decide what Robonito keeps. Changes apply to data that arrives after you save. Data already stored does not change.
+
+![OpenTelemetry data controls with the redaction options](/integrations/opentelemetry/data-controls.png)
+
+| Setting | Options | Default |
+| --- | --- | --- |
+| **Redact these values in spans and page snapshots** | Credentials, card numbers, email addresses | Credentials and card numbers |
+| **Redact these span attributes** | Up to 100 attribute keys, one per line. `*` matches any characters | None |
+| **Keep only the span attributes listed below** | On or off, with a list of keys | Off |
+| **Trace retention** | **All sampled traces**, or **Only completed traces with errors** | All sampled traces |
+| **Traces kept (%)** | 0 to 100 | 100 |
+| **Unclaimed spans kept (hours)** | 1 to 168 | 24 |
+| **Spans of saved runs kept (days)** | 1 to 365 | 90 |
+| **Keep long span values (up to 64 KB instead of 1 KB)** | On or off | Off |
+| **Keep page snapshots and screenshots for every row, not only failed ones** | On or off | Off |
+
+Select **Save data controls** to apply them.
+
+<Note title="Redaction works on patterns" type="note">
+Built-in redaction finds common formats, such as bearer tokens, known API key prefixes and valid card numbers. It does not recognize every secret. List attributes that carry sensitive data by name, or turn on **Keep only the span attributes listed below**. Screenshots cannot be redacted.
+</Note>
+
+### Limits
+
+Each workspace can keep up to 200,000 spans and 128 MiB of span data in any 24 hours. The drawer shows usage for the last 7 days. To stay under the limit, lower **Traces kept (%)** or keep only traces with errors.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The status stays on "Waiting for your agent's first export…" | The agent is not exporting, or the token or endpoint is wrong | Check the environment variables in the process that runs the agent, then restart it |
+| The exporter reports a protocol error | The exporter uses gRPC | Set `OTEL_EXPORTER_OTLP_PROTOCOL` to `http/protobuf` |
+| The drawer warns that the address works only on this computer | The endpoint is a local address | For a deployed agent, use the server's public address |
+| Traces arrive but a run shows none | The agent started its own trace | Make the agent continue the incoming `traceparent` |
+| Attribute values are cut short | Long values are limited to 1 KB | Turn on **Keep long span values (up to 64 KB instead of 1 KB)** |
+
+## Related
+
+- [Telemetry](/docs/agentic-testing/telemetry)
+- [Connect an agent](/docs/agentic-testing/connect-an-agent)
+- [Integrations](/docs/integrations)

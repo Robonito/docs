@@ -1,36 +1,56 @@
-# Text Assertions
+# Text assertion
 
-Robonito offers powerful text and content-based assertions to validate the typography, messaging, and data rendered visibly on your application's UI.
+A text assertion checks the text of an element or the value of a form field. Use it for confirmation messages, totals, names, and other content the user must see.
 
-When configuring an assertion within a test case, select **Content Based** to access text-matching rules.
+## Add a text assertion while recording
 
-![Text Assertions Menu](/test-case/plain-text.png)
+1. In the toolbar, select **Assertion** and click the element.
+2. On the **Content-Based** tab, select **Plain Text**. **Expected Text** is filled in with the element's current text.
+3. Choose a **Match Type**.
+4. Set the other options and select **Add Assertion**.
 
----
+For inputs, drop-down lists, and text areas, the check compares the field's value.
 
-## Content-Based Validation Types
+## Field reference
 
-Content-based assertions scan the physical characters displayed within a targeted DOM element. Robonito provides three sophisticated text validation engines depending on your complexity needs:
+| Field | Description |
+| --- | --- |
+| **Expected Text** | The text to compare with. Required. Variables are allowed. |
+| **Match Type** | How the text is compared. See the next table. |
+| **Case Sensitive** | On by default. |
+| **Arithmetic Expression** | Calculates the expected value first, for example `{{!subtotal}} + 5`. |
+| **Element must be visible to the user** | Also fails if the element is hidden, transparent, or has no size. |
+| **Table text to assert** | For table cells only: check the **Cell** or the **Entire row**. |
 
-### 1. Plain Text
-Asserts that a highly specific, static string of text appears on the page.
+| Match type | Passes when the element's text |
+| --- | --- |
+| **Exact Match** | Is the same as the expected text |
+| **Contains** | Includes the expected text |
+| **Starts With** | Begins with the expected text |
+| **Ends With** | Ends with the expected text |
+| **Regex Match** | Matches the regular expression |
 
-- **Matching Support:** Supports both **Exact Match** (every character must be identical) or **Partial Match** (the string just exists somewhere inside the target element).
-- **Use Case:** Validating permanently static content such as primary headers, navigation button labels, and universal confirmation messages (e.g., `"Payment Successful"`).
+Robonito finds the element by its identity on the page, not by the expected text. If the text changes, the assertion fails; it does not look for the text elsewhere.
 
----
+## Examples
 
-### 2. Custom Expression
-Asserts text matching against a dynamic custom expression variable (`{{!runtimeVariable}}`).
+| Goal | Match type | Expected text |
+| --- | --- | --- |
+| Confirm a fixed message | **Exact Match** | `Your order is confirmed` |
+| Greet the current user | **Contains** | `Welcome, {{!firstName}}` |
+| Check the format of an order number | **Regex Match** | `^ORD-[0-9]{6}$` |
 
-- **Behavior:** Resolves a dynamic variable stored previously in memory and compares it against the live UI.
-- **Use Case:** Validating dynamic, unpredictable runtime data. For example, ensuring that a generated User ID (`"User-8821"`) or a live timestamp is correctly rendered on the profile screen.  
-*(Learn more about [Custom Expression Assertions](./custom-assertion))*
+## Troubleshooting
 
----
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The texts look the same but the check fails | Letter case or extra text differs | Compare the values in the logs, then turn off **Case Sensitive** or use **Contains**. |
+| The expected text appears as `VARIABLE_NOT_FOUND` | The variable does not exist in the selected environment | Create it, or correct the name. |
+| "Invalid arithmetic expression" | The option is on for a value that is not a calculation | Turn off **Arithmetic Expression**. |
 
-### 3. Regex (Regular Expressions)
-Validates UI text by evaluating the element's inner text against a complex Regular Expression (RegEx) pattern.
+## Related
 
-- **Behavior:** Passes if the UI text mathematically satisfies the RegEx rules.
-- **Use Case:** Matching structurally predictable but character-random formatting strings. Examples include validating that an input label is a properly formatted email address, a valid 5-digit zip code (`^\d{5}$`), or a complex alphanumeric transaction hash.
+- [Assertions](/docs/assertions)
+- [UI assertion](/docs/assertions/ui-assertion)
+- [Custom assertion](/docs/assertions/custom-assertion)
+- [Variables](/docs/variables)

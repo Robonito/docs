@@ -1,87 +1,64 @@
-# Reusable Test Cases
+# Reusable test cases
 
-A Reusable Test Case is a test that is embedded as a single step inside another test case. Instead of duplicating the same recorded steps across multiple test cases — like a login flow that every authenticated test needs — you record it once and reference it everywhere.
+A reusable test case is a test that other tests run as a step. Use it for sequences that many tests share, such as signing in or creating a customer, so that you maintain them in one place.
 
-![Test case timeline showing a Reuse Test step with the referenced test case name](/reusable-test-cases/reuse-timeline.png)
+## Before you begin
 
----
+- Record the shared sequence as its own test case, and check that it passes.
+- Your role must include permission to write test cases.
 
-## Why Use Reusable Test Cases
+## Mark a test as reusable
 
-Consider a common scenario: you have 20 test cases that all require the user to be logged in before testing anything meaningful. Without reuse, every test case starts with the same 5-step login flow. If your login page changes, you update all 20.
+1. Open the test case.
+2. Select **More**, then **Mark as Reusable**.
 
-With a reusable test case:
-- Record the login flow **once** as its own test case.
-- Embed it as a single **Reuse Test** step in all 20 test cases.
-- When the login flow changes, you update **one** test case — all 20 automatically use the updated version.
+The test shows a **Reusable** badge, and its name is followed by "(Reusable)" when you choose a test to reuse. You can reuse any test; the mark helps others find the ones intended for it.
 
-This dramatically reduces maintenance overhead and keeps your test suite DRY (Don't Repeat Yourself).
+## Define inputs
 
----
+Inputs let each calling test pass its own values.
 
-## Common Use Cases
+1. On a reusable test, select **More**, then **Reusable Inputs**.
+2. Select **Add an input** and complete the fields.
+3. Save the inputs.
+4. In the steps of the reusable test, read an input as `{{!name}}`.
 
-| Pattern | What to Reuse |
-|---|---|
-| Authentication | A "Login" test case that signs in and lands on the dashboard |
-| Test data setup | A "Create Account" flow called before profile tests |
-| Shared navigation | A multi-step navigation to a deeply nested page |
-| Teardown | A "Logout" or "Clear Cart" test case run after checkout tests |
-| API auth | A token-fetching API test case referenced by downstream API chains |
+| Field | Description |
+| --- | --- |
+| **Name** | The name used in expressions. |
+| **Default value** | Used when the calling test gives none. |
+| **Description** | Help for the person who reuses the test. |
+| **Must be given a value** | Fails the step if no value is available. |
 
----
+## Reuse a test in another test
 
-## Creating a Reusable Test Case
+1. Open the calling test, point to the step before the shared sequence, and select **+**, then **Add manually**.
+2. Set **Event Type** to **Reuse a test**.
+3. In **Test Case**, select the test. Entries are listed as suite and test name.
+4. Complete the **Input Parameters**.
+5. Select **Create**.
 
-Any test case can be reused — there is no special flag to enable. Simply:
+## How a reused test runs
 
-1. Record a test case that performs a self-contained, reusable action (e.g., `Login as Admin`).
-2. Save it inside an appropriate suite (e.g., `Shared Flows` or `Auth`).
+- It runs in the current browser. Its own **Browser** step is ignored, so cookies and open pages carry over.
+- It uses its default version. A new recording of the shared test therefore changes every test that reuses it.
+- It can read the variables of the calling test.
+- Variables it sets are available to the calling test afterwards.
+- Reused tests can contain other reused tests, up to 10 levels.
 
-That's it — it is now available as a reusable step in any other test case in the workspace.
+If you only need to start signed in, **Auth Test Case** is faster, because it loads a stored session instead of repeating the steps. See [Create a web test](/docs/web-testing/create-web-test).
 
----
+## Troubleshooting
 
-## Embedding a Reusable Test Case
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Required input ... is missing for reused test" | A required input has no value | Enter it in **Input Parameters**, or set a default. |
+| "Cycle detected..." | The test reuses itself, directly or through another test | Remove one of the **Reuse a test** steps. |
+| The reused steps start on the wrong page | The reused test continues from the page that is open | Begin the shared test with a **Navigate** step. |
+| Many tests fail after one change | They share the test that changed | Run the reusable test alone, and correct it. |
 
-To embed a test case inside another:
+## Related
 
-1. Open the target test case in the Test Explorer.
-2. In the step timeline, click **+ Add Step** → **Reuse Test**.
-3. In the step editor, search for and select the test case you want to embed (e.g., `Login as Admin`).
-4. Save.
-
-![Reuse Test step editor showing the test case search dropdown](/reusable-test-cases/reuse-step-editor.png)
-
-The referenced test case is shown as a single collapsible **Reuse Test** card in the timeline. During execution, Robonito expands and runs all of its steps inline — exactly as if you had recorded them directly in the parent test.
-
----
-
-## Execution Behavior
-
-- **Inline execution:** All steps of the reused test are executed in sequence at the point where the `Reuse Test` step appears.
-- **Failure propagation:** If any step inside the reused test fails, the parent test is marked as failed at that step.
-- **Variables:** Local variables captured inside the reused test case are available to subsequent steps in the **parent** test case — they are promoted into the parent's scope.
-- **Environment variables:** Global variables updated inside the reused test are visible to the parent and to later tests in the same suite.
-
----
-
-## Updating a Reused Test Case
-
-Edit the original referenced test case as you normally would. All parent tests that embed it will automatically use the updated version on the next execution — no changes needed in the parent tests.
-
----
-
-## Nesting Depth
-
-Reuse Test steps can be nested — a reusable test can itself reference another reusable test. Keep nesting shallow (1–2 levels) to maintain readability and avoid circular references.
-
----
-
-## Auth Test Case (Special Case)
-
-In the Web Recording configuration, there is a dedicated **Auth Test Case** field. When set, Robonito runs the selected test case before opening the recording browser — automatically injecting valid session cookies so you can start recording from an authenticated state, skipping the login flow every time.
-
-![Recording configuration dialog with the Auth Test Case dropdown highlighted](/reusable-test-cases/reuse-auth-dropdown.png)
-
-This is distinct from the general Reuse Test step — it is specifically a pre-recording hook for session bootstrapping.
+- [Control flow](/docs/test-case/control-flow)
+- [Variables](/docs/variables)
+- [Create a web test](/docs/web-testing/create-web-test)

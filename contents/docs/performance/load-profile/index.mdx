@@ -1,114 +1,117 @@
-# Load Profile Configuration
+# Load Profile
 
-The Load Profile defines how virtual users are ramped up, sustained, and ramped down during a performance test. Robonito supports four built-in load types, each suited for a different testing scenario.
+A load profile sets how much traffic a load test sends, how it changes over time, and what each virtual user does; use this page to choose and tune the settings in Traffic Load Profile.
 
----
+## Start from a quick preset
 
-## Load Types
+Under **Quick Presets**, select the one closest to your test. Then adjust the fields.
 
-### Fixed Load
+| Preset | Virtual users | Duration | Warm-up |
+|---|---|---|---|
+| Fixed load | 10 | 5 min | 30 s |
+| Ramp up | 50 | 10 min | 60 s |
+| Spike | 100 | 5 min | 30 s |
+| Soak | 50 | 60 min | 300 s |
 
-All virtual users start simultaneously and run for the full test duration at a constant rate.
+## Choose how work starts
 
-**Best for:** Sustained load testing, validating that your system can handle a known steady-state traffic level.
+| **Start work by** | How it works | Use it when |
+|---|---|---|
+| **Virtual users** | A set number of users each repeat their work. A slow server slows the traffic. | You know how many people use the system at once. |
+| **Arrival rate** | Work starts at a set rate, however fast the server answers. | You know the requests or journeys per second. |
 
-**Configuration:**
-| Field | Description |
+With an arrival rate, set the **Start rate** and then one or more phases. Each phase moves to a new rate over a number of seconds. Click **Add phase** for another. The rate can go up to 1,000 starts per second, and a phase lasts at least 5 seconds. If every user is busy when a start is due, that start is dropped and counted. It is never queued.
+
+## Choose a load pattern
+
+Patterns apply when you start work by virtual users.
+
+| **Load Profile Pattern** | Shape |
 |---|---|
-| **Virtual Users** | Number of concurrent users (1–10,000) |
-| **Duration** | How long to maintain the load (1–60 minutes) |
+| **Fixed Load (Steady State)** | All users start at once and stay to the end. |
+| **Ramp Up (Stepped Growth)** | Users rise in three stages to the full number. |
+| **Spike Test (Surge Burst)** | A low baseline, a short burst to the full number, then the baseline again. |
+| **Peak Test (Sustain & Decay)** | Users rise, hold at the full number for most of the run, then drop. |
+| **Soak Test (Long & Steady)** | A gradual rise, then a steady load for the rest of the run. |
 
-![Fixed Load configuration with virtual users and duration fields](/performance/performance-fixed-load.png)
+## Edit the load curve
 
----
+You can change every pattern except the fixed load on the chart.
 
-### Ramp Up
+- Drag a point to change its time and number of users.
+- Right-click the curve to add a phase.
+- Right-click a point to remove it.
+- Hover over the curve to read the users and time.
+- Open the chart settings for **Show Grid**, **Snap to Grid** and **Reset to Default**. The grid snaps to 5 seconds and 5 users.
 
-Virtual users increase gradually from 0 to the target count over the test duration, simulating a growing user base.
+## Load profile fields
 
-**Best for:** Finding the breaking point of your system — identifying at what load level response times degrade or errors appear.
+| Field | Description | Range |
+|---|---|---|
+| **Virtual Users (Concurrency)** | The highest number of users at once. | 1 to 10,000 |
+| **Test Duration** | Length of the run, including the warm-up. | 1 to 60 minutes |
+| **Warm-up** | Seconds at the start that are sent but not measured. | Must be shorter than the test |
+| **What each virtual user runs** | **Scenarios** runs each test case from start to end. **Independent endpoints** sends the requests separately. | None |
+| **Requests in flight per user** | Independent endpoints only. Requests one user sends at the same time. The default is 1. | 1 to 50 |
+| **Pause between requests** | Independent endpoints only. | 0 to 60 seconds |
+| **Share auth tokens across users** | Users reuse one token for the same credentials instead of each signing in. Turn it on when sign-in is not what you are testing. | On or off |
 
-**Configuration:**
+Select **Scenarios** when a later request needs a value from an earlier one, or when the test uses messaging steps.
 
-The Ramp Up profile is edited with the **interactive Load Profile Editor**. Drag the phase handles to reshape the ramp curve. The X-axis is time (minutes) and the Y-axis is concurrent virtual users.
+## Scenario options
 
-| Field | Description |
+These options appear when each user runs **Scenarios**.
+
+| Option | Description | Range |
+|---|---|---|
+| **Think time from** and **Think time to** | A pause between steps, chosen from this range. | 0 to 60 seconds |
+| **Pacing** | The least time between the start of one iteration and the next. | 0 to 600 seconds |
+| **Setup test case** | Each user runs it once before its iterations, for example to sign in. | None |
+| **Cleanup test case** | Runs after every iteration, even a failed one, for example to delete test data. | None |
+| **Connections** | For messaging steps. Open new connections for each iteration, or keep them for the user's whole run. | None |
+| Weight | How often a scenario is chosen compared with the others. | 1 to 100 |
+
+## Give each user its own data
+
+In **Per-user data**, select a [data source](/docs/data-source) and its sheet. Each virtual user takes one row, and the columns become variables in your requests.
+
+| Variable | Value |
 |---|---|
-| **Virtual Users** | Maximum concurrent users at peak |
-| **Duration** | Total test duration (1–60 minutes) |
+| `{{!columnName}}` | The user's value from that column |
+| `{{!vu}}` | The number of the virtual user |
+| `{{!iteration}}` | The number of the iteration |
 
-![Load Profile Editor showing a Ramp Up curve from 0 to peak users with drag handles and phase badges](/performance/performance-ramp-up.png)
+## Request settings
 
----
+These settings apply to every request in the run.
 
-### Spike Test
+| Setting | Description | Default | Range |
+|---|---|---|---|
+| Request deadline | Longest time for a whole request. | 60 s | 1 to 600 s |
+| Connect deadline | Longest time to open a connection. | 30 s | 1 to 120 s |
+| Drain time | How long a stopping run waits for requests already sent. | 5 s | 1 to 60 s |
+| Follow redirects | Follow redirect responses. | On | None |
+| Most redirects | Redirects to follow before failing. | 10 | 0 to 20 |
+| Body size limit | How much of a response body is kept. The rest is only counted. | 32 MB | 1 to 1,024 MB |
+| Idle limit | Longest silence during a response. `0` turns it off. | 0 | 0 to 600 s |
+| Verify TLS certificates | When off, self-signed and internal certificates are accepted. | Off | None |
+| TLS profile | One profile for every request, or automatic selection by each request's host. | Automatic | None |
+| Reuse connections | Each user keeps connections open between requests. When off, every request opens its own connection. | On | None |
 
-Virtual users surge suddenly to the maximum and then drop back, simulating flash-sale events or traffic spikes.
+For gRPC tests, you can also choose one channel for each virtual user or one shared channel, a keepalive interval, and the largest message received.
 
-**Best for:** Testing resilience to sudden bursts of traffic — verifying that your system recovers quickly after an overload.
+## Troubleshooting
 
-**Configuration:**
+| Symptom | Cause | Fix |
+|---|---|---|
+| **The phases add up to** more than the test length | The phases are longer than **Test Duration**. | Shorten a phase, or extend the test. |
+| **Warm-up must be a whole number of seconds, shorter than** the test | The warm-up leaves nothing to measure. | Reduce the warm-up. |
+| Starts are dropped in an arrival-rate run | Every user was busy when work was due. | Add virtual users, or lower the rate. |
+| The number of open connections is too high | Users multiplied by connect steps is above 20,000. | Reduce the users, or the connections in the scenario. |
 
-Use the **Load Profile Editor** to drag the spike shape. The default is a sharp peak at the midpoint of the test duration.
+## Related
 
-| Field | Description |
-|---|---|
-| **Virtual Users** | Peak concurrent users during the spike |
-| **Duration** | Total test duration |
-
----
-
-### Peak Test
-
-Multiple sustained peaks separated by lower-traffic valleys, simulating a business day with morning rush, lunch lull, and afternoon surge.
-
-**Best for:** Testing how your system handles shifting demand — validating that it scales up and down without degradation.
-
-**Configuration:**
-
-Use the **Load Profile Editor** to drag the phase handles and create the multi-peak shape. Each phase can be independently positioned.
-
----
-
-## The Load Profile Editor
-
-For non-Fixed load types, the Load Profile Editor provides an interactive SVG canvas to shape the load curve visually.
-
-| Control | Description |
-|---|---|
-| **Drag phase handles** | Pull up/down or left/right to reshape the load curve |
-| **Snap to grid** | Toggle to snap drag positions to grid intervals for precise values |
-| **Show grid** | Toggle the background grid lines |
-| **Reset** | Restore the default shape for the selected load type |
-| **Phase badges** | Color-coded labels showing each phase type (Ramp Up, Hold, Ramp Down) |
-
-![Load Profile Editor with Ramp Up curve, drag handles, phase badges, and snap-to-grid controls visible](/performance/performance-snap-grid.png)
-
----
-
-## Success Criteria
-
-Define thresholds that automatically fail the performance test if exceeded:
-
-| Criterion | Description |
-|---|---|
-| **P90 Response Time** | 90th percentile latency must be below this value (milliseconds) |
-| **P95 Response Time** | 95th percentile latency threshold (milliseconds) |
-| **P99 Response Time** | 99th percentile latency threshold (milliseconds) |
-| **Error Rate** | Percentage of failed requests must not exceed this threshold |
-
-The comparison operator for each criterion is configurable: `<`, `≤`, `>`, `≥`.
-
-If any criterion is breached, the performance run is marked as **Failed** and the threshold violation is highlighted in the [Performance Monitor →](../monitor).
-
----
-
-## Running a Performance Test
-
-1. Navigate to **Performance** in the sidebar.
-2. Select the API test cases to include (searchable, grouped by suite).
-3. Choose a **Load Type** and configure the profile.
-4. Set any **Success Criteria**.
-5. Click **Run**.
-
-Robonito dispatches the test and opens the [Performance Monitor →](../monitor) for real-time observation.
+- [Performance testing](/docs/performance)
+- [Performance monitor](/docs/performance/monitor)
+- [Performance assistant](/docs/performance/assistant)
+- [Data source](/docs/data-source)

@@ -1,0 +1,95 @@
+# Organization Reporting
+
+Organization reporting combines results from the workspaces in your organization; use it to judge release readiness and to choose which quality problems to fix first.
+
+## Check release readiness
+
+1. Click **Reports** and select **Org Reporting**.
+2. Choose the workspaces and suites that belong to the release.
+3. Read the **Release Gate** and the blockers and warnings beside it.
+4. Click a card, such as **High Risk Failing**, to filter the tests to that group.
+5. Work through **Action Queue**, which lists the work with the highest impact first.
+
+![Organization reporting with the release gate, key figures and action queue](/reports/organization-reporting/org-reporting.png)
+
+| Release gate | Message |
+|---|---|
+| Go | **Cleared for release.** |
+| **WATCH** | **Proceed with care.** |
+| **HOLD** | The number of active blockers |
+
+The gate is advice based on the test results in Robonito. It does not block a deployment. Check its confidence and sample size before you rely on it.
+
+## Filters
+
+| Filter | Options |
+|---|---|
+| Workspaces | **All workspaces**, or a selection |
+| Suites | **All suites**, or one suite |
+| Days | Follows the shared [date window](/docs/reports#report-filters) and cannot be changed here |
+| Linked provider | Jira, Asana or Linear |
+| Linked status | Open, Blocked, In progress, Todo, Closed, or Stale/Unknown |
+| View | **Compact** or **Detailed**. Starts on **Compact**, and your choice is remembered. |
+
+Linked filters use the work items connected to your tests. See [Integrations](/docs/integrations).
+
+## Key figures
+
+| Figure | Meaning | View |
+|---|---|---|
+| Quality score, pass rate and flaky rate | Overall health, compared with the target. The default target is 80. | Both |
+| **Total Executions** | Runs in the period. | Both |
+| **High Risk Failing** | High-risk tests that are failing now. | Both |
+| **Newly Regressed** | Tests that started to fail. | Both |
+| **Unstable Suites** | Suites with unstable results. | Both |
+| **Unlinked High Risk** | High-risk tests with no linked work item. | Detailed |
+| **Low-Value Candidates** | Tests that always pass, or cost a lot for little signal. | Detailed |
+
+## Panels in the detailed view
+
+The compact view shows the release gate, the key figures and the top three actions. Switch to **Detailed** for these panels.
+
+| Panel | Use it to |
+|---|---|
+| **Workspace Health** | Compare workspaces by failure rate or score. |
+| **Highest failure-rate suites** | Find the five suites that fail most. |
+| **Organization Trend** | Follow pass rate, fail rate, risk or flaky rate over time. |
+| **Environment Breakdown** | Compare environments. |
+| **Failure Cause Distribution** | See which causes are most common. |
+| **Action Queue** | See the top actions, with impact scores. |
+| **Release Train Focus** | Review failing tests linked to open bugs, stories at risk, and high-risk tests with no link. |
+| **ROI & Time-to-Insight** | Review estimated time and cost savings. Open **How we calculated this** before you quote the figures. |
+| **Flaky Impact Queue** | Find the flaky tests with the most impact. |
+| **Low-Value Candidates** | Decide which tests to merge, simplify or remove. |
+| **Leadership Nudges** | Read short prompts. Click one to filter the tests. |
+| **Self-Healing Effectiveness** | See the auto-heal rate, average confidence and the number that need review. |
+| **Step Coverage** | See how much of your recorded steps are run. |
+| **Suite × Workspace Risk Matrix** | Compare the risk of suites across workspaces. |
+| **Organization Risk Matrix** | List tests with their risk, stability, links and latest risks. |
+
+Some panels appear only when there is data for them.
+
+## How the action queue is ranked
+
+| Problem | Weight for each item |
+|---|---|
+| New regression | 12 |
+| High-risk test with no linked work item | 10 |
+| Unstable suite | 8 |
+| Environmental noise | 5 |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Data load warning** | Part of the report could not be loaded. | Click **Retry report load**. |
+| A panel is missing | The view is **Compact**, or there is no data for the panel. | Switch to **Detailed**. |
+| **Unlinked High Risk** is high | Tests are not connected to work items. | Set up [Jira](/docs/integrations/jira), [Linear](/docs/integrations/linear) or [Asana](/docs/integrations/asana) and link the tests. |
+| The figures do not change when you click elsewhere | A card or panel filter is still active. | Click **Total Executions** to show all tests. |
+
+## Related
+
+- [Reports](/docs/reports)
+- [Risk analysis](/docs/reports/risk-analysis)
+- [Integrations](/docs/integrations)
+- [Self-healing locators](/docs/web-testing/self-healing)

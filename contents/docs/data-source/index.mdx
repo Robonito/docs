@@ -1,35 +1,41 @@
-# Data-Driven Testing
+# Data sources
 
-One of the most powerful strategies to enforce high test coverage is **Data-Driven Testing**. Internally, Robonito natively supports this through its **Data Source** module.
+A data source is a CSV, XLSX, or JSON file whose values your tests can use. Use one to test the same steps with many inputs, or to keep test data outside the steps.
 
----
+## How data sources work
 
-## What is a Data Source?
+1. Upload a file to the workspace. See [Upload a data source](/docs/data-source/upload-data-source).
+2. In a step, refer to a column and a row. See [Apply a data source](/docs/data-source/apply-data-source).
+3. To process several rows in one run, place the steps in a loop. See [Configure a test case](/docs/data-source/configure-test-case).
 
-A **Data Source** is a structured, external spreadsheet file (`.csv` or `.xlsx`) uploaded to a specific workspace. It contains a matrix of tabular values intended to dynamically populate test inputs across various scenarios.
+Files belong to a workspace and are available to all of its tests.
 
-Instead of writing dozens of identical test cases simply to hardcode different user emails or login passwords, you can configure Robonito to iterate over a single test case repeatedly, pulling fresh string parameters from your Data Source during each independent execution run.
+## The Data Sources page
 
----
+Open **Data Sources** from the sidebar. The page has two views.
 
-## The Execution Strategy
+![The Data Sources page with the upload area and the Files and Tables views](/data-source/data-sources-page.png)
 
-The primary objective of Data-Driven testing is to **record once, loop many times.**
+| View | Contents |
+| --- | --- |
+| **Files** | Files that you import |
+| **Tables** | Test data tables used by voice and agent tests. This view is read-only and shows up to the first 200 rows. |
 
-In Robonito, the execution engine dynamically loops over your target test case.
+![The Tables view of the Data Sources page before a table exists](/data-source/data-tables.png)
 
-**Autonomous Random Strategy:**
-To ensure tests accurately simulate unpredictable user behavior and avoid static caching traps, Robonito's engine inherently uses a **Random Selection Strategy** when parsing attached Data Sources.
+Select a file to preview it. The preview shows the number of entries and columns, a search field, and a tab for each sheet of an XLSX file.
 
-When a parameterized suite is actively triggered, the tracking engine seamlessly scrambles and randomly samples complete rows from the attached Data Source spreadsheet on the fly to inject highly variable parameter vectors into your UI bindings.
+## When to use something else
 
----
+| Need | Use |
+| --- | --- |
+| One value that differs between environments | [Global variables](/docs/variables/global-variables) |
+| A new random value on every run | [Fake data generation](/docs/variables/fake-data-generation) |
+| Data rows for an API test | [Test data for API tests](/docs/api-testing/test-data) |
+| Conversations for an AI agent | [Datasets](/docs/agentic-testing/datasets) |
 
-## Supported File Types
+## Related
 
-Robonito accepts the following tabular payloads:
-
-- **`.csv`** (Comma-Separated Values)
-- **`.xlsx`** (Microsoft Excel Spreadsheets)
-
-> **Important:** To operate correctly, the topmost row in your uploaded spreadsheet **must** act as the header structure. These exact string boundaries will map directly to the `{{@columnName}}` references inside your recorded browser steps.
+- [Upload a data source](/docs/data-source/upload-data-source)
+- [Apply a data source](/docs/data-source/apply-data-source)
+- [Configure a test case](/docs/data-source/configure-test-case)

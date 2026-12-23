@@ -1,119 +1,115 @@
-# Choose a Model & Provider in AI Studio
+# Configure provider and model
 
-Robonito's AI Studio gives you access to an extensive catalog of state-of-the-art vision and reasoning models—including Anthropic Claude, OpenAI GPT, Google Gemini, OpenRouter, NVIDIA NIM, and local Ollama instances.
+Choose which AI model runs your chats, and connect your own provider account or a local model.
 
-You can switch models directly from the chat composer toolbar at any point during your testing sessions.
+## Choose a model
 
-<Note type="important" title="Robonito Onboarding & Managed Provider Keys">
-**You do not need to provide or manage your own API keys to use AI Studio.**
+1. In the AI Studio header, open the model selector.
+2. Search for a model or scroll to it, then select it.
 
-During customer onboarding, the Robonito team provisions and configures the required enterprise provider API keys directly on your workspace. You can immediately select and run models like Claude Sonnet 4.6, GPT-5.5, Gemini 3.1 Pro, or Robonito Default without pasting secrets, setting up third-party billing accounts, or managing rate limits.
+![AI Studio model selector open with the available models](/ai-studio/provider-models/model-selector.png)
 
-If your enterprise has strict Bring-Your-Own-Key (BYOK) governance policies or requires custom billing attribution, you can optionally configure your own private API keys in **Settings → External APIs**.
+**Robonito (Default)** needs no API key. Every other provider needs its own setup, described below.
+
+<Note title="The list can change" type="note">
+The app updates its model catalog, so the selector can show models that are not listed here.
 </Note>
 
-![Model selector dropdown in AI Studio composer showing available AI providers and models](/ai-studio/ai-studio-model-selector.png)
+| Provider | Models | Context window |
+| --- | --- | --- |
+| Robonito | Robonito (Default) | 1,048,576 |
+| Anthropic | Claude Sonnet 4.6, Claude Opus 4.6, Claude Haiku 4.5 | 200,000 |
+| OpenAI | GPT-5.5 | 1,050,000 |
+| OpenAI | GPT-5.4 mini | 400,000 |
+| OpenAI | GPT-4.1 | 1,047,576 |
+| Google | Gemini 3.1 Pro, 3 Flash, 2.5 Flash, 3.1 Flash Lite, 3.5 Flash Lite | 1,048,576 |
+| Google Vertex AI | The same Gemini models | 1,048,576 |
+| OpenRouter | Chosen from the provider's catalog | Depends on the model |
+| NVIDIA NIM | Chosen from the provider's catalog | Depends on the model |
+| Ollama | Models installed on your Ollama server | Set in Ollama settings |
 
-> **Image Update Note:** The model selector screenshot (`/ai-studio/ai-studio-model-selector.png`) should be refreshed with a capture of the modern searchable combobox dropdown in the AI Studio composer toolbar, showing the categorized catalog (Robonito Default, Anthropic, OpenAI, Google, OpenRouter, NVIDIA NIM, and Ollama).
+## Add an API key
 
----
+1. Open user settings and select **External APIs**.
+2. Under **AI Models Configuration**, choose how to assign models:
+   - Set a **Reasoning Model** for planning and complex tasks, and a **Basic Model** for simple completions.
+   - Or turn on **Use same models for both Reasoning and Basic** and set one **Unified Model**.
+3. Select the **Provider** and **Model Name**.
+4. Enter the **API Key**. For Google Vertex AI, enter the **Service Account Key JSON** instead.
+5. Select **Save**.
 
-## How to Choose the Right Model
+![AI Models Configuration with provider, model and API key fields](/ai-studio/provider-models/external-apis.png)
 
-Different testing tasks benefit from different model capabilities. Use the guidance below to select the optimal model for your workflow:
+The configuration belongs to the current workspace. The trash icon deletes it, and you cannot undo this.
 
-| Testing Objective | Recommended Model | Why This Model? |
-|---|---|---|
-| **Complex Exploratory & End-to-End Testing** | **Claude Sonnet 4.6** or **GPT-5.5** | Exceptional spatial reasoning, deep vision perception for canvas/custom widgets, and superior judgment for multi-step checkout and onboarding flows. |
-| **Fast Regression Authoring & Daily Scenarios** | **Robonito (Default)**, **Gemini 3 Flash**, or **GPT-5.4 mini** | Extremely fast time-to-first-token (TTFT) and high throughput. Ideal for generating standard form tests, navigation paths, and repetitive CRUD suites. |
-| **Massive Context & Deep Documentation Ingestion** | **Gemini 3.1 Pro** | Huge 1M+ token context window. Ingests full Figma component trees, lengthy Swagger/OpenAPI specs, and comprehensive PRD documents in a single prompt. |
-| **Local, Air-Gapped, or Zero-Cloud Testing** | **Ollama (Local)** | Runs completely on your local workstation GPU/CPU without transmitting screenshots or DOM trees over the internet. |
+## Set up a provider
 
----
+Select the provider's model in AI Studio, then open the provider settings icon beside the selector.
 
-## Switching Models in the UI
+<Tabs defaultValue="ollama">
+<TabsList>
+<TabsTrigger value="ollama">Ollama</TabsTrigger>
+<TabsTrigger value="openrouter">OpenRouter</TabsTrigger>
+<TabsTrigger value="nvidia">NVIDIA NIM</TabsTrigger>
+<TabsTrigger value="vertex">Google Vertex AI</TabsTrigger>
+</TabsList>
+<TabsContent value="ollama">
 
-You can change the active model at any time—even in the middle of an active conversation thread:
+1. Start Ollama and set `OLLAMA_ORIGINS` so that it accepts requests from Robonito.
+2. Install a model on the Ollama server.
+3. Check the **Base URL**. The default is `http://localhost:11434`.
+4. Set **Context Window (tokens)** to a value from 2,048 to 1,048,576.
+5. Select **Refresh Models** and choose a model.
 
-1. In the AI Studio chat interface, locate the **Model Selector** dropdown in the composer toolbar (positioned directly beside the platform selector).
-2. Click the dropdown to open the searchable model catalog.
-3. Scroll through the grouped list or type to filter by model name (e.g., type *"Sonnet"* or *"Flash"*).
-4. Select your preferred model.
-5. The session updates immediately. Subsequent prompts and agent execution steps will run on the newly selected model.
+Local models need no API key. Models whose tag is `cloud` or ends in `-cloud` run on Ollama's cloud service and need an Ollama key.
 
----
+</TabsContent>
+<TabsContent value="openrouter">
 
-## Supported Model Providers
+1. Save an OpenRouter key under **External APIs**.
+2. In the provider settings, select **Refresh Models**.
+3. Choose a model.
 
-Robonito supports an expansive roster of models out of the box:
+</TabsContent>
+<TabsContent value="nvidia">
 
-### 1. Robonito (Default)
-- **Model:** Robonito (Default) — powered by Gemini 3.1 Flash Lite.
-- **Capabilities:** Fast multi-modal vision perception, 1M context window, zero setup.
-- **Managed:** Enabled automatically for all workspaces.
+1. Save an NVIDIA key under **External APIs**.
+2. In the provider settings, select **Refresh Models**. **Browse NVIDIA API Catalog** opens the provider's list.
+3. Choose a model. You cannot send a message until you do.
 
-### 2. Anthropic Claude
-- **Models:** Claude Sonnet 4.6, Claude Opus 4.6, Claude Haiku 4.5.
-- **Capabilities:** High-fidelity vision understanding, nuanced reasoning, exceptional tool calling precision, and robust self-correction.
-- **Key Setup:** Pre-configured on your workspace during customer onboarding (or BYOK via Settings).
+NVIDIA intends Developer Program access for prototyping. Check NVIDIA's terms before you use it for other work.
 
-### 3. OpenAI GPT
-- **Models:** GPT-5.5, GPT-5.4 mini, GPT-4.1.
-- **Capabilities:** Multimodal vision, fast structured JSON generation, strong code and locator synthesis.
-- **Key Setup:** Pre-configured on your workspace during customer onboarding (or BYOK via Settings).
+</TabsContent>
+<TabsContent value="vertex">
 
-### 4. Google Gemini
-- **Models:** Gemini 3.1 Pro, Gemini 3 Flash, Gemini 2.5 Flash, Gemini 3.1 Flash Lite.
-- **Capabilities:** Industry-leading 1M+ token context windows, native multimodal processing, high throughput.
-- **Key Setup:** Pre-configured on your workspace during customer onboarding (or BYOK via Settings).
+Under **Vertex authentication**, choose one:
 
-### 5. OpenRouter
-- **Model Selection:** Dynamic catalog fetched at runtime via OpenRouter API.
-- **Capabilities:** Access to hundreds of open-source and proprietary models through a unified proxy.
-- **Key Setup:** Provide your OpenRouter API key in **Settings → External APIs**.
+- **Configured service account** is the default. It uses the service account saved for the workspace.
+- **Application Default Credentials** uses the Google credentials on your computer. Enter the **Google Cloud project** and the **Location**. The default location is `global`.
 
-### 6. NVIDIA NIM
-- **Models:** Specialized models including Kimi K2.6 and domain-specific NIM microservices.
-- **Capabilities:** High-concurrency enterprise inference with 256k context. Base URL `https://integrate.api.nvidia.com/v1`.
+</TabsContent>
+</Tabs>
 
-### 7. Ollama (Local Daemon)
-- **Model Selection:** Automatically detects models installed locally on your machine (e.g., `llama3.3`, `qwen2.5-coder`, `mistral`).
-- **Setup:**
-  1. Ensure your Ollama daemon is running (`ollama serve`).
-  2. Select **Ollama (Local)** in the model selector.
-  3. Click the gear icon next to the selector to verify your **Base URL** (default: `http://localhost:11434`).
-  4. Robonito queries the local daemon and populates your installed models.
+## Choose a model for the task
 
----
+- For attached images, choose a model that accepts images. The models with a fixed context window in the table do.
+- For long explorations, choose a model with a large context window.
+- If a local model is slow or loses track of the task, narrow the request or use a larger model.
 
-## Bring-Your-Own-Key (BYOK) & Custom Scoping
+## Troubleshooting
 
-While Robonito provisions enterprise keys during customer onboarding, organizations that require private billing attribution or isolated rate limits can add custom keys:
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Authentication with the AI provider failed" | The API key is missing, wrong or expired | Update it under **External APIs** |
+| "The AI provider has temporarily rate-limited this session" | The provider's limit was reached | Wait, then send again, or choose another model |
+| "Connection to the AI service timed out or was refused" | Network problem or unavailable service | Check your connection, proxy and provider status |
+| "Ollama unavailable" | Robonito cannot reach Ollama | Check that it is running, the **Base URL** and `OLLAMA_ORIGINS` |
+| "Select a model" | No specific model is chosen for the provider | Refresh the list and choose one |
+| "Configure Vertex authentication" | The Vertex settings are incomplete | Enter the project and location, or use the service account |
+| "The model declined this request" | The model refused the content | Rephrase the message, or choose another model |
 
-1. Navigate to **Settings → External APIs**.
-2. Select your target provider (Anthropic, OpenAI, Google, etc.).
-3. Enter your private API Key.
-4. **Key Scoping & Protection:**
-   - Keys are stored encrypted at rest with **AES-256**.
-   - You can scope keys to specific **Workspaces** or add them to a shared **Organization Pool**.
-   - When a test run starts, Robonito resolves workspace-scoped keys first, falling back to the organization pool, while enforcing per-minute token and request rate limits.
+## Related
 
----
-
-## Verifying Model Connectivity
-
-To verify your model selection:
-1. Open AI Studio and select your desired model from the composer dropdown.
-2. Enter a prompt such as *"Analyze the current page and generate a smoke test for the navigation bar."*
-3. When the agent responds, check the **Session Metadata** bar at the bottom of the thread:
-   - It displays the active model name.
-   - Shows live input/output token usage.
-   - Tracks cache hit ratios and execution latency.
-
----
-
-## Related Documentation
-
-- [AI Studio Quick Start](/docs/ai-studio/quick-start) — Record and explore with your first AI Studio agent.
-- [Choose an Agent Mode](/docs/ai-studio/agent-modes) — Selecting Explore, Bug Hunter, or Test Architect modes.
-- [AI Studio Reference](/docs/ai-studio/reference) — Full reference for tool calling, thread history, and settings.
+- [User settings](/docs/environment-manager/user-settings)
+- [Reference](/docs/ai-studio/reference)
+- [Billing & Usage](/docs/organization/billing)

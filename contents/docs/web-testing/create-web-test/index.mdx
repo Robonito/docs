@@ -1,54 +1,98 @@
-# Creating a New Web Test
+# Create a web test
 
-This guide will walk you through the process of setting up and creating a new Web Test Case inside Robonito.
+A web test case stores the browser, target URL, and device that Robonito uses to record and run a journey. Create one before you start recording.
 
-## Organizing Your Tests
+## Before you begin
 
-In Robonito, tests are systematically organized inside containers called **Test Suites**. Suites help group related functional behaviors together (e.g., "E-commerce Checkout", "User Profile Management"). 
+- Your role must include permission to write test cases.
+- Install or download at least one browser. Only browsers available on your computer are listed. See [Browsers](/docs/environment-manager/browsers).
 
-When automating web applications, it is recommended to put your Test Cases inside a designated **Web** Test Suite.
+## Create the test case
 
----
+1. Open **Test Explorer** from the sidebar.
+2. Select the **Create Test Case** icon above the suite list. The **Add test case** window opens.
+3. In **Target Suite**, select a suite, or type a new name to create one. Creating a suite requires permission to write suites.
+4. Enter a **Test case name** of up to 128 characters.
+5. Set **Type** to **Web**.
+6. Choose the **Browser**, **Target URL**, and **Device**.
+7. Fill in any optional fields.
+8. Select **Create**.
 
-## Step-by-Step Guide
+![The Add test case window with the web configuration fields](/web-testing/create-web-test/add-test-case-web.png)
 
-Follow these simple steps to initialize a new web test case:
+The test case opens with no steps. Select **Record** to capture them, or add steps by hand in the step editor.
 
-1. **Select the Target Suite**  
-   Click the **Target Suite** dropdown. You can either select an existing suite or type a new name to dynamically generate one.  
-   ![Target Suite](/test-case/target-suite.png)
+## Field reference
 
-2. **Name Your Test Case**  
-   Provide a clear, human-readable name in the **Test case name** field (e.g., `Verify Add to Cart Functionality`). A descriptive name ensures your team understands the scenario instantly.  
-   ![Test Case Name](/test-case/test-case-name.png)
+| Field | Required | Description |
+| --- | --- | --- |
+| **Target Suite** | Yes | The suite that holds the test case. |
+| **Test case name** | Yes | Up to 128 characters. |
+| **Type** | Yes | **Web**, **API**, **Agent**, **Mobile**, or **Voice (IVR)**. |
+| **Browser** | Yes | **Google Chrome** (default), **Mozilla Firefox**, or **Microsoft Edge**. |
+| **Target URL** | Yes | The first page to open. Start it with `http://` or `https://`, or use a variable such as `{{!baseUrl}}`. |
+| **Test Chrome Extension** | No | Available for Chrome and Edge. Turn it on to load an extension while recording and running. |
+| **Device** | Yes | The viewport size. The default is **Laptop 13**. Select **Add new device...** to define your own. |
+| **Auth Test Case** | No | A web test whose recorded cookies and site storage are loaded, so this test starts signed in. |
+| **Saved login for cloud runs** | No | The login that cloud runs of this test use. See [Saved logins](/docs/web-testing/saved-logins). |
+| **Description** | No | What the test covers. |
+| **Status** | No | **Published** (default) or **Draft**. |
+| **Tags** | No | Labels for finding and grouping tests. See [Tags](/docs/tags). |
+| **Expected Outcome** | No | The result a reader should expect from the test. |
 
-3. **Choose the Test Type**  
-   Select **Web** under the test type options. This instructs Robonito to load the UI automation workspace rather than the API workspace.  
-   ![Test Type](/test-case/test-type.png)
+## Manage device sizes
 
-4. **Provide a Description (Optional but Recommended)**  
-   Enter a short summary outlining the goal of the test. Documenting the scope greatly aids team collaboration and maintenance.
+The **Device Manager** holds the viewport sizes that everyone in the workspace can choose in the **Device** field.
 
-5. **Select Your Browser**  
-   Choose the browser environment in which the test will eventually execute (e.g., Google Chrome, Firefox).  
-   ![Browser Selection](/test-case/browser.png)
+![Device Manager with the workspace's device list and the Import Defaults and Add Device buttons](/web-testing/device-manager.png)
 
-6. **Define the Target URL**  
-   Enter the starting URL of your application. This is the page Robonito will load when the test begins.  
-   ![Target URL](/test-case/url.png)
+1. In **Test Explorer**, select the **Device List** icon in the toolbar.
+2. To add the standard sizes that your workspace does not have yet, select **Import Defaults**.
+3. To define your own size, select **Add Device**, complete the fields and save.
+4. To change a device, select its edit icon. To remove devices, select them and then select **Delete**.
 
-7. **Choose the Viewport Device**  
-   Select a predefined device preset (e.g., `Laptop 11 – 1366×768` or `iPhone 13`). This forces the browser to render the application at the exact screen resolution specified, ensuring accurate responsive testing.  
-   ![Device Selection](/test-case/device.png)
+<Note title="Deleting is immediate" type="warning">
+**Delete** removes the selected devices for the whole workspace without asking you to confirm.
+</Note>
 
-8. **Inject Authentication (Optional)**  
-   If your test requires an authenticated user session, you can select an existing **Auth Test Case**. Robonito will automatically inject valid session cookies before loading the Target URL, allowing you to bypass repetitive login screens entirely!
+| Field | Limits |
+| --- | --- |
+| **Device Name** | Must be unique in the workspace |
+| **Viewport Width** | 320 to 7680 pixels |
+| **Viewport Height** | 240 to 4320 pixels |
+| **Device Scale Factor** | 0.5 to 5. For example, 2 for Retina displays |
+| **User Agent (Optional)** | The browser identity to send |
+| **Mobile Device** and **Has Touch** | Turn on to behave like a phone or a touch screen |
 
-9. **Finalize Creation**  
-   Click the **Create** button. Your web test case is now saved to the suite!
+## Start signed in
 
----
+Use **Auth Test Case** when many tests need the same signed-in session.
 
-## Next Steps
+1. Create a web test that signs in, and record it to completion.
+2. In the test that needs the session, select the sign-in test in **Auth Test Case**.
+3. Record or run the test.
 
-With your test case created, you are now ready to begin capturing user actions using the [Robonito Recorder](/docs/web-testing/recording)!
+The browser opens with the cookies and storage captured when the sign-in test was recorded. If your application expires the session, record the sign-in test again.
+
+## Test a Chrome extension
+
+1. Upload the extension as a `.zip` file on the **Resources** page, with the resource type **Chrome Extension**. See [Resources](/docs/resources).
+2. In the test configuration, select Chrome or Edge and turn on **Test Chrome Extension**.
+3. Select the uploaded extension in **Chrome Extension**.
+4. To start on one of the extension's own pages, enter its path in **Extension Entry Page (Optional)**, for example `popup.html`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A browser is missing from the list | It is not installed or downloaded on this computer | Download it from the settings. Install Microsoft Edge on the system; Robonito does not download it. |
+| "Url must starts with http:// or https:// or use variables" | The target URL has no protocol | Add `https://`, or use a variable that contains the full URL. |
+| "Test case name cannot be empty" | The name is blank | Enter a name. |
+| You cannot create a new suite from the window | Your role cannot write suites | Select an existing suite, or ask an administrator. See [Roles and permissions](/docs/organization/roles-permissions). |
+
+## Related
+
+- [Recording](/docs/web-testing/recording)
+- [Edit a web test](/docs/web-testing/edit-web-test)
+- [Suites](/docs/suites)
+- [Global variables](/docs/variables/global-variables)

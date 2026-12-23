@@ -1,84 +1,166 @@
-# Assertion Types in Robonito
+# API Assertions
 
-Assertions are the backbone of automated API testing. They programmatically validate API responses, ensuring that your endpoints behave correctly, reliably, and within acceptable performance thresholds.
+Add assertions to an API step to state what a correct response looks like, so the step fails when the response differs.
 
-In Robonito, you can quickly configure assertions without writing code to verify:
-- **HTTP Status Codes:** E.g., Verifying a `200 OK` or `201 Created` response.
-- **Response Time:** E.g., Ensuring the API responds in under 500ms.
-- **Response Body:** E.g., Validating specific JSON values or text strings.
-- **Response Headers:** E.g., Checking for a valid `Content-Type`.
-- **Response Size:** E.g., Validating that payloads remain lightweight.
+## Add an assertion
 
-If **any** assertion fails, the entire test is flagged as **Failed**. If **all** assertions pass, the test is marked as **Passed**.
+1. Select the step and open **Assertions**.
+2. Select **Add Assertion**. A new assertion checks that **Status Code** `=` `200`.
+3. Choose the type, then fill in the property, operator and expected value.
+4. Select **Send**. Each assertion shows **PASS** or **FAIL** with the value that was found.
+5. Save the step.
 
----
+![Assertions tab with the Add Assertion and Suggest with AI buttons](/api-testing/assertions/assertions-tab.png)
 
-## Supported Assertion Types
+Use the switch on an assertion to turn it off without deleting it. To compare a number with a variable, turn on **Use variable or expression** and enter, for example, `{{!expectedCount}}`.
 
-### 1. Status Code
-Verifies the HTTP status code returned by the server.
+You can also open **Chain** in the response pane, pick a field and check its value. The path is filled in for you.
 
-- **When to Use:** Confirming successful operations (`200`, `201`), client errors (`400`, `401`), or anticipating specific server errors (`500`).
-- **Example:** Setting `Status Code` `=` `200` ensures a successful fetch.
+## Get suggestions from AI
 
-### 2. Response Time (ms)
-Validates that the API response is served within a strict time limit (in milliseconds).
+1. Send the request. Suggestions are based on the response.
+2. In **Assertions**, select **Suggest with AI**.
+3. In **Suggested assertions**, review the list and keep the ones you want.
+4. Apply them, then save the step.
 
-- **When to Use:** Performance monitoring and enforcing Service Level Agreements (SLAs).
-- **Example:** Setting `Response Time` `<` `800` fails the test if it takes too long.
+The assertions are added to your unsaved edits. Check each one: a suggestion describes the response you received, which is not always the response you want. AI suggestions are not available for gRPC calls.
 
-### 3. Response Body (JSON)
-Extracts and validates a specific value inside a JSON payload using standard **JSONPath**.
+## Assertion types
 
-- **When to Use:** Verifying user IDs, transaction statuses, or validating nested objects.
-- **Example:** 
-  For the response `{"user": {"role": "admin"}}`:
-  - JSONPath: `$.user.role`
-  - Operator: `=`
-  - Value: `admin`
+### Response
 
-### 4. Response Body (Text)
-Validates raw, plain text responses.
+| Type | Property | Operators | Default |
+|---|---|---|---|
+| **Status Code** | None | `=` `≠` `>` `<` `≥` `≤` | `200` |
+| **Response Time (ms)** | None | `<` `≤` `>` `≥` | `1000` |
+| **Header Exists** | **Header Name** | None | |
+| **Header Value** | **Header Name** | Presence and text operators | |
+| **Response Size (bytes)** | None | `<` `≤` `>` `≥` | `5000` |
+| **Contains Text** | None | None: the body must contain the text | |
+| **Regex Match** | None | None: the body must match the pattern | |
+| **GraphQL errors** | **Field inside each error** (optional) | `is empty`, `is not empty`, `=` `≠` `>` `<` `≥` `≤`, `contains`, `not contains`, `starts with`, `ends with`, `matches` | |
 
-- **When to Use:** Checking HTML responses, raw text streams, or hardcoded error messages.
-- **Example:** Searching if the text `contains` the word `Welcome`.
+**GraphQL errors** is listed only for GraphQL requests.
 
-### 5. Response Header
-Validates the presence and exact value of an HTTP header returned by the server.
+### JSON
 
-- **When to Use:** Confirming correct caching mechanisms, security policies, or response content types.
-- **Example:** Validating that the `Content-Type` header `contains` `application/json`.
+| Type | Checks | Operators or values |
+|---|---|---|
+| **JSON Path Exists** | The path is in the body | None |
+| **JSON Path Value** | The value at the path | Presence and text operators, `>` `<` `≥` `≤` |
+| **JSON Schema** | The whole body against a JSON Schema | None |
+| **JSON Path Type** | The type of the value | String, Number, Boolean, Array, Object, Null |
+| **JSON Path Length** | The number of items in an array, or the length of a string | `=` `≠` `>` `<` `≥` `≤` |
+| **JSON Path Format** | The value has a known format | **ISO date**, **ISO date-time**, **UUID**, **Email**, **URL** |
 
-### 6. Response Size (Bytes)
-Validates the overall byte size of the response payload.
+Enter **JSON Path** in JSONPath syntax, for example `$.data[0].id`.
 
-- **When to Use:** Preventing massive data dumps that could hamper client performance.
-- **Example:** Ensuring the response size is `<` `2048` bytes.
+### Stream
 
----
+| Type | Checks | Operators |
+|---|---|---|
+| **Stream Event Count** | How many events arrived, optionally of one **Event type** | `≥` `=` `≠` `>` `<` `≤` |
+| **Stream Ending** | How the transfer ended | `=` `≠` |
+| **Stream Event Value** | A value in **Any event**, **Every event**, **The first event** or **The last event** | Text and presence operators, `>` `<` `≥` `≤` |
 
-## Available Operators
+**Event type** filters apply to Server-Sent Events only.
 
-Robonito provides logical operators to make varied and precise comparisons:
+| Stream ending | Meaning |
+|---|---|
+| **Arrived in full** | The server finished the response |
+| **Observed as asked** | Robonito stopped after the window, count or match you set |
+| **Reached its event limit** | The **Event limit** was reached |
+| **Timed out** | The request's time ran out |
+| **Went quiet** | Nothing arrived within the idle limit |
+| **Stopped with the run** | The run was stopped |
+| **Failed** | The transfer failed |
 
-| Operator | Description |
-| :--- | :--- |
-| `=` | Exactly equal to |
-| `!=` | Not equal to |
-| `>` / `<` | Strictly greater than / less than |
-| `>=` / `<=` | Greater than or equal to / less than or equal to |
-| `contains` | Checks if a substring exists within the target |
-| `not contains` | Checks if a substring is absent |
-| `is empty` | Validates that a field is null or entirely empty |
-| `is not empty` | Validates that a field possesses some value |
-| `matches regex` | Validates the target against a Regular Expression |
+### Binary and media
 
----
+| Type | Checks |
+|---|---|
+| **Typed Buffer** | A binary array: element type, byte order, shape, value range and checksum |
+| **Media** | An image, audio or video file, a stream of frames, or an HLS or DASH stream |
+| **Media Content (AI)** | What the media shows or says, judged by an AI model |
 
-## How to Configure an Assertion
+## Operators
 
-1. **Open the Test Case:** Navigate to your API request.
-2. **Access Assertions:** Open the **Assertions** tab.
-3. **Add New:** Click the **Add Assertion** button.
-4. **Configure:** Select your desired **Assertion Type**, choose the appropriate **Operator**, provide an **Expected Value**, and (if necessary) specify a **JSONPath**.
-5. **Save and Execute:** Save your test configuration and run the test to see the assertions evaluated in real-time.
+| Group | Operators |
+|---|---|
+| Presence | `is null`, `is not null`, `is empty`, `is not empty` |
+| Text | `=`, `≠`, `contains`, `not contains`, `starts with`, `ends with`, `matches` (regular expression) |
+| Number | `=`, `≠`, `>`, `<`, `≥`, `≤` |
+
+## Check a typed buffer
+
+Use **Typed Buffer** for a response that is a raw array of numbers, such as a tensor or sensor data.
+
+| Field | Notes |
+|---|---|
+| **Element type** | Int8, UInt8, Int16, UInt16, Int32, UInt32, Int64, UInt64, Float32 (default) or Float64 |
+| Byte order | **Little-endian** (default) or **Big-endian** |
+| **Shape** | The array's dimensions, for example `3, 224, 224` |
+| **Element count** | Used when no shape is given |
+| **Offset (bytes)**, **Stride (bytes)**, **Alignment (bytes)** | How the elements are laid out |
+| **Least value**, **Greatest value** | The allowed range |
+| **Allow NaN**, **Allow Infinity** | Float types only |
+| **Checksum** | CRC-32 or SHA-256 of the whole body, in hex |
+
+## Check media
+
+Use **Media** to check a file by its bytes, not only its `Content-Type`. Fields appear only when they apply to the **Formats** you choose.
+
+| Field | Applies to |
+|---|---|
+| **Formats** | PNG, JPEG, WAV, MP3, MP4, WebM, MPEG-TS. Any of these when none is chosen. |
+| **Width**, **Height** | Images and video |
+| **Decode the whole image** | Images |
+| **Duration** | Audio and video |
+| **Sample rates**, **Channels**, **WAV bit depths**, **MP3 layers** | Audio |
+| **Codecs**, **Must have a video track**, **Must have an audio track**, **Continuous stream** | MP4, WebM and MPEG-TS |
+| **Expect a stream of frames** | Multipart responses: frame count, frame rate, and equal frame size |
+| **Segmented stream (HLS/DASH)** | Playlists and manifests: renditions, codecs, picture sizes and segment duration |
+
+For a segmented stream, Robonito checks the playlist and then fetches 2 segments of each chosen rendition by default, up to 4 segments from up to 4 renditions. **Watch it live** follows a live playlist for up to 120 seconds. Load tests check only the playlist unless you turn on **Also fetch segments in load tests**.
+
+## Check media content with AI
+
+1. Add an assertion and choose **Media Content (AI)**.
+2. In **What the media should show or say**, describe the expected content in up to 500 characters.
+3. Set the limits: **Images or frames to send** (up to 4), **Seconds of audio to send** (up to 30) and **Least confidence to pass** (0 to 1).
+4. Under **Hidden regions**, select **Hide a region** to black out faces, names or other private areas before anything is sent.
+5. Read **What this check sends**.
+6. Select **I confirm these samples may be sent to the AI provider**.
+
+<Note title="Samples leave your machine" type="warning">
+
+This check sends small samples of the response, and your description, to the AI provider configured for your workspace. It does not run until you confirm. If you change what is sent, you must confirm again. It never runs in load tests, and it does not judge video files.
+
+</Note>
+
+## Which types each step supports
+
+| Step | Not available |
+|---|---|
+| HTTP request | All types are available. **GraphQL errors** needs a GraphQL body. |
+| **gRPC call** | GraphQL errors, Typed Buffer, Media, Media Content (AI) |
+| **Connect** | Stream, binary and media types, JSON Schema, JSON Path Length, JSON Path Format, Regex Match, Response Size |
+| **Subscribe** | Everything except Status Code, Response Time, JSON Path Exists, JSON Path Value and Contains Text |
+| **Send message** | Everything except the **Subscribe** types plus JSON Path Type and JSON Schema |
+| **Expect message** | Status Code, header, binary and media types |
+| **Disconnect** | Everything except Status Code and Response Time |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "Complete required assertion fields before saving" | An assertion has no property, value or valid settings | Fill in the marked field, or delete the assertion |
+| **Suggest with AI** is unavailable | There is no response yet | Send the request first |
+| A JSON assertion fails on a correct body | The path does not match, or a number is compared with text | Pick the field from **Chain**, and check the type with **JSON Path Type** |
+| An assertion passes one time and fails the next | It checks a value that changes, such as an id or a time | Use **JSON Path Format** or **JSON Path Type** |
+
+## Related
+
+- [Execution report](/docs/api-testing/execution-report)
+- [Failure diagnosis](/docs/api-testing/failure-diagnosis)
+- [Assertions for web tests](/docs/assertions)

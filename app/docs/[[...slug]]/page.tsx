@@ -17,7 +17,7 @@ export default async function DocsPage({ params: { slug = [] } }: PageProps) {
   if (!res) notFound();
   return (
     <div className="flex items-start gap-10">
-      <div className="flex-[4.5] pt-10">
+      <div className="flex-[4.5] min-w-0 pt-10">
         <DocsBreadcrumb paths={slug} />
         <Typography>
           <div className="pt-2">{res.content}</div>
@@ -37,6 +37,7 @@ export async function generateMetadata({ params: { slug = [] } }: PageProps) {
   return {
     title: frontmatter.title,
     description: frontmatter.description,
+    alternates: { canonical: `/docs/${pathName}` },
   };
 }
 

@@ -1,85 +1,59 @@
-# Parallel Execution
+# Parallel and Batch Execution
 
-Parallel execution lets you run multiple test cases simultaneously — across different browsers, devices, or environments — instead of waiting for each test to finish before starting the next. This dramatically reduces the total time for large regression suites.
+A batch runs several test cases in one session, and cloud runs can execute at the same time up to the parallel limits of your plan; use them to run a regression set with one action.
 
-![Bulk execution configuration dialog showing multiple test cases queued for parallel cloud execution](/executions/execution-parallel-bulk.png)
+## Before you begin
 
----
+- You need the `executions:trigger` permission.
+- Select the environment in the app header first. The batch uses it, and you cannot change it in the batch drawer.
+- For cloud runs, give each web test at least one configuration. See [Cloud execution](/docs/executions/cloud).
 
-## Local vs. Cloud Parallelization
+## Run a batch
 
-| Mode | Parallelization | Best For |
+1. In **Test Explorer**, click the play icon in the toolbar. Its tooltip is **Run tests in batch**.
+2. In **Run test batch**, choose the **Execution Mode**: **Local** or **Cloud**.
+3. Check that **Environment** shows the environment you want.
+4. Select the test cases. Arrange them in the order you want them to run.
+5. For mobile tests, choose the devices and app versions.
+6. Click **Review and run**. The button shows how many tests are selected.
+
+![Run test batch drawer with execution mode, environment and the suite list](/executions/parallelization/run-test-batch.png)
+
+The whole batch is recorded as one session. Open **Reports** and select it in the [Execution Overview](/docs/reports/execution-overview).
+
+You cannot mix agent evaluations with other tests in one batch. **Repetitions** appears only for agent evaluations.
+
+## How local and cloud batches differ
+
+| | Local | Cloud |
 |---|---|---|
-| **Local** | Sequential by default | Development, debugging, single-machine runs |
-| **Cloud** | Parallel by default | CI/CD pipelines, large regression suites, overnight runs |
+| Order | One test after another, in the order you set | Can run at the same time, within your plan's parallel limits |
+| Failure | A failed test does not stop the rest | Each test reports its own result |
+| Web configuration | The default configuration, or the oldest one | The configurations of each test case |
+| Mobile devices | One device for each platform | Cloud devices from the configuration |
+| Voice tests | Skipped, and the batch is reported as failed | Supported |
+| Your computer | Must stay on, with the app open | Not used |
 
-### Local Execution
-Local execution runs tests sequentially on your machine using the locally installed browser. Running multiple tests in parallel locally is constrained by your machine's CPU and memory — launching too many browser instances simultaneously can cause flakiness.
+During a local batch, the app shows progress as `Running [2/10]` followed by the test name.
 
-For parallelism on a local machine, keep the concurrency low (2–4 parallel tests) and ensure your machine has enough resources.
+## Parallel limits
 
-### Cloud Execution
-Cloud execution distributes tests across Robonito's managed cloud infrastructure. Multiple tests run simultaneously on isolated, identical cloud machines — each gets its own dedicated browser instance and network environment. This eliminates interference between tests and removes the physical limit of your local hardware.
+Your plan can limit two things: the number of parallel web runs, and the number of parallel mobile devices. To see how many are in use, open the billing section of the organization settings and look under **Running now**. A plan that sets no limit shows no cap.
 
----
+When every slot is in use, new cloud runs wait. The session shows **Waiting for a free parallel slot** in the Execution Overview. Runs start as others finish, and fail if no slot frees up within 2 hours.
 
-## Running Tests in Parallel
+## Troubleshooting
 
-### Suite-Level Bulk Execution
+| Symptom | Cause | Fix |
+|---|---|---|
+| The batch reports failures, but every web and API test passed | The local batch contains voice tests, which are skipped. | Run voice tests in **Cloud** mode. |
+| The batch uses the wrong environment | The batch takes the environment from the app header. | Cancel, change the environment in the header, then open the drawer again. |
+| Cloud runs stay in a waiting state | The plan's parallel slots are full. | Wait, run fewer tests at once, or review your plan in [Billing & Usage](/docs/organization/billing). |
+| Runs fail after waiting | No slot was free within 2 hours. | Run the batch again when fewer runs are active. |
 
-The fastest way to run tests in parallel is through **Suite Execution**:
+## Related
 
-1. In the Test Explorer, click the **Execute** button at the suite level (not on an individual test case).
-2. The Execution Configuration dialog opens. Select **Cloud** under **Runs On**.
-3. Choose the target **Environment**.
-4. Click **Execute**.
-
-Robonito dispatches all test cases in the suite to the cloud simultaneously. Progress for each test is streamed back to your dashboard in real-time.
-
-![Suite-level Execute button and cloud execution selection in the Execution Configuration dialog](/executions/execution-parallel-suite.png)
-
-### Scheduled Parallel Execution
-
-Schedules automatically run all mapped test cases in parallel on the cloud. When a schedule fires:
-1. Robonito fetches all test cases mapped to that schedule.
-2. All tests are dispatched to cloud workers simultaneously.
-3. A unified execution report is generated once all tests complete.
-
-See [Schedules →](../schedules) for setup.
-
-### GitHub Check Runs
-
-When a GitHub event triggers a check run (e.g., a PR is opened), all test cases in the configured event rule run in parallel on the cloud — returning a single combined pass/fail status to the PR.
-
-See [GitHub Integration →](../integrations/github).
-
----
-
-## Execution Report with Parallel Runs
-
-When tests run in parallel, the **Reports** dashboard shows each individual test execution and its result independently. You can filter by execution batch, suite, or timestamp to view the results of a specific parallel run.
-
-A single cloud execution batch that ran 10 tests simultaneously will appear in Reports as 10 individual test case results, all sharing the same timestamp and batch ID.
-
-![Reports dashboard showing multiple test results sharing the same execution batch ID](/executions/execution-parallel-reports.png)
-
----
-
-## Cross-Browser Parallel Testing
-
-When running via the cloud, you can configure different test cases to run against different browsers (Chrome, Firefox) simultaneously. This is configured at the Execution Configuration level:
-
-1. Open the Execution Configuration dialog.
-2. Under **Environment**, select a browser profile that targets a different browser.
-3. Create multiple execution configs — one per browser — and run them together.
-
-> See [Browser Management →](../environment-manager/browsers) for configuring browser profiles.
-
----
-
-## Tips for Reliable Parallel Runs
-
-- **Isolate test data** — parallel tests that operate on the same data (same user, same record) can interfere. Use `{{$email}}` or data source randomization to ensure each parallel test uses a unique data set.
-- **Avoid shared state** — tests should not depend on the output of another test running in parallel. Use Global Variables only for read-only shared configuration, not for mutable state.
-- **Set reasonable timeouts** — cloud workers have a default session timeout. For long E2E flows, ensure your test case is scoped to a single scenario rather than chaining many unrelated operations.
-- **Use tags to partition** — tag your test cases (`smoke`, `regression`, `P0`) and run only the relevant subset in parallel for specific scenarios (e.g., only `smoke` tests before a deploy).
+- [Run tests](/docs/executions)
+- [Test suites](/docs/suites)
+- [Schedules](/docs/schedules)
+- [Execution overview report](/docs/reports/execution-overview)

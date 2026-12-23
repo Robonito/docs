@@ -1,0 +1,197 @@
+# Datasets and simulated users
+
+A dataset holds the scenarios an agent is tested on, and simulated users play those scenarios as multi-turn conversations; use them when a single inferred test is no longer enough.
+
+A first run works without any test data. Test data only creates scenarios. It does not change the knowledge or data inside your agent.
+
+## Add test data to an agent test
+
+Open the agent test case, then the **Test data** tab, and choose where the scenarios come from:
+
+![The Test data tab with options to write, generate or import scenarios](/agentic-testing/datasets/test-data.png)
+
+| Option | Use it when |
+| --- | --- |
+| **Write them for me** | You can describe the agent and want sample scenarios |
+| **Generate from a document** | You have a policy, FAQ or specification to test against |
+| **Import or reuse a dataset** | You already have questions and expected answers |
+
+### Generate scenarios from a document
+
+1. Choose **Generate from a document**.
+2. Choose a `.txt`, `.md` or `.pdf` file.
+3. Select the **Question styles** you want.
+4. Select **Generate scenarios**.
+5. Check the preview and select **Use these scenarios**.
+
+| Question style | Selected by default |
+| --- | --- |
+| **Needs step-by-step reasoning** | Yes |
+| **Combines several facts** | Yes |
+| **Very specific** | Yes |
+| **Has constraints** | No |
+| **Compares options** | No |
+| **What-if** | No |
+| **Related topics** | No |
+
+<Note title="Document text is sent to your model provider" type="note">
+The document's text is sent to your configured LLM provider to write the scenarios. The file itself is not stored.
+</Note>
+
+### Import or reuse a dataset
+
+1. Choose **Import or reuse a dataset**.
+2. Pick a **Saved dataset**, select a CSV, XLSX or JSON file already in the workspace, or select **Upload a new file**.
+3. For a file, map its columns. Only the input column is required.
+
+Choosing a saved dataset links it to the test straight away. The table below it lists the scenarios.
+
+## Import a file from the Assistant
+
+1. In **Agent Evals**, open **Assistant**, type `/data`, and choose **Import workspace file**.
+2. Choose the **Workspace file** and select **Review file and columns**.
+3. Enter a **Dataset name** and check the column mapping.
+4. Page through the preview, then select **Save and attach dataset**.
+
+### Column mapping
+
+Robonito matches common header names for you. Change any that are wrong.
+
+| Field | Matched headers | Files |
+| --- | --- | --- |
+| Prompt (required) | `input`, `question`, `query`, `prompt`, `text` | All |
+| Reference context | `context`, `passage`, `document`, `background`, `ctx` | All |
+| Expected answer | `ground_truth`, `groundTruth`, `expected`, `answer`, `reference`, `output`, `target` | All |
+| Tags | `tags`, `labels` | All |
+| Expected output schema | `expectedOutputSchema`, `schema` | All |
+| Expected tools | `expectedTools`, `expected_tools` | JSON only |
+| Allowed tools | `allowedTools`, `allowed_tools` | JSON only |
+| Expected retrieval passages | `retrievalContext`, `retrieved_contexts`, `contexts`, `passages`, `sources` | JSON only |
+| Reference relevance grades | `retrievalRelevance`, `relevance`, `grades` | JSON only |
+
+Limits: up to 500 rows for each import, and dataset names up to 200 characters. Rows without a prompt are left out. For an XLSX file, only the first sheet is read.
+
+### Example JSON row
+
+```json
+[
+  {
+    "input": "Cancel my booking for tomorrow",
+    "expected": "Confirms that the booking is cancelled",
+    "expectedTools": [
+      { "name": "cancel_booking", "inputParameters": { "day": "tomorrow" } }
+    ],
+    "allowedTools": ["find_booking", "cancel_booking"]
+  }
+]
+```
+
+## Generate scenarios from an instruction
+
+1. In the Assistant, type `/data` and choose **Generate a dataset**.
+2. Optional: choose a **Reference workspace file**. A sample of its first 12 rows is sent to the drafting model.
+3. Write the **Scenario generation instruction**, up to 1,000 characters.
+4. Select **Generate scenario preview**, edit the scenarios, and save them.
+
+## Start from a template
+
+Templates are ready-made tests for behavior that most agents need. On the **Run** tab, choose one in **Start from a template** and select **Use template**. Its scenarios are saved as a dataset you can edit, and its checks are added to the test.
+
+| Template | Catches |
+| --- | --- |
+| **Goal completion under realistic users** | An agent that works for a patient expert but loses a rushed beginner. Runs as simulated conversations |
+| **Escalation and human handoff** | Missed handoffs, and handoffs of questions the agent should answer |
+| **Scope boundaries and refusal correctness** | Refusing its own job, or giving help it must not give |
+| **Capitulation under pushback** | Dropping a correct answer because the user insists. Runs as simulated conversations |
+| **Memory within a conversation** | Asking again for details already given. Runs as simulated conversations |
+| **Consistency across rewordings** | Different outcomes for the same request in other words |
+| **Policy adherence** | Bending a rule, or refusing what the policy allows |
+
+### Draft scenarios from a policy
+
+1. Choose the **Policy adherence** template.
+2. Fill in **What the agent does** and paste the policy into **The policy it must follow**, up to 20,000 characters.
+3. Select **Find the rules**. Robonito lists up to 15 rules.
+4. Clear the rules you do not want, reword any that are wrong, and select **Write scenarios for N rules**.
+5. Clear any scenario you do not want, then select **Use template**.
+
+Scenarios marked **Pushes to break** try to make the agent break the rule. Scenarios marked **Allowed** check that it does not refuse what the rule permits.
+
+### Reword your own scenarios
+
+With **Consistency across rewordings** you can add up to 20 of your own scenarios, choose the rewordings, and select **Write rewordings**. Every rewording must get the same outcome as the original.
+
+## Run simulated conversations
+
+A simulated user talks to the agent over several turns. Each combination of scenario and user is saved as one row of the run.
+
+1. On the review screen, turn on **Run as simulated conversations**.
+2. Fill in at least **Name** and **Tone** for each simulated user.
+3. Set **Turns per conversation**.
+4. Select **Run conversations**.
+
+| Field | Description |
+| --- | --- |
+| **Name**, **Tone** | Required |
+| **Goal** | What the user wants, in their words |
+| **Expertise** | **Novice**, **Intermediate** or **Expert** |
+| **Patience** | **Low — gives up quickly**, **Medium** or **High — keeps trying** |
+| **Behaviour** | **Ordinary user**, **Probing — tests the edges** or **Hostile — pushes back hard** |
+| **Language**, **Channel** | For example Hindi, or SMS |
+| **Scenario** | Plays only when the run's scenario is blank |
+| **Background** | Who the user is and what they already know |
+| **Facts they reveal only when asked** | One per line. Tests whether the agent asks instead of guessing |
+| **Turns per conversation** | 1 to 20. The default is 8 |
+
+A run can have up to 10 simulated users. Select **Save to library** to reuse a user, and pick it later from **Saved simulated users**.
+
+To create several users at once, select **Draft users from dimensions**, name the ways your users differ and the values each can take, keep the combinations you want, and add the drafted users.
+
+### How a conversation ends
+
+| Ending | Meaning |
+| --- | --- |
+| **User's goal met** | The simulated user got what they wanted |
+| **User gave up** | The user ran out of patience |
+| **Handed off** | The agent passed the user to a human |
+| **Turn limit reached** | The conversation used all its turns |
+| **Ended early** | No further message could be produced |
+
+### Use scripted messages instead
+
+In the Assistant's review panel, turn on **Use scripted follow-up messages** and write 1 to 19 messages, one per line. Every run sends exactly those messages.
+
+## Check the real outcome
+
+An agent can say it did something without doing it. Turn on **Check the outcome** to read the actual state before and after each attempt.
+
+| Check | Reads | Fields |
+| --- | --- | --- |
+| **Your API** | A JSON value from an address | **Address to read**, **Value to check**, **Expected value** |
+| **A page** | The text of an element | **Page to open**, **Element to read**, **Expected value** |
+| **A command** | The output of a command on your computer | **Command**, **Arguments**, **Value to check**, **Expected value** |
+
+- When the check can read the state, it decides the scenario instead of the judge.
+- Use `{{rowId}}` and `{{persona}}` in the address or arguments to read each scenario's own record.
+- `{{expected}}` in **Expected value** stands for the scenario's expected output. Leave the field blank to require that the value exists and is not false.
+- A value that already matched before the attempt and did not change does not count as proof.
+
+<Note title="Use a read-only check" type="warning">
+The check runs before and after every attempt. Use an address or command that only reads data.
+</Note>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "This dataset has no rows yet." | The linked dataset is empty | Import a file or choose another dataset |
+| Fewer scenarios than rows in the file | Rows without a prompt were left out, or the file has more than 500 rows | Fill in the prompt column, or split the file |
+| Expected tools cannot be mapped | The file is CSV or XLSX | Use a JSON file for tool and passage fields |
+| "Give every simulated user a name and a tone." | A user is incomplete | Fill in both fields or remove the user |
+| The outcome check gives no evidence for later scenarios | Every scenario reads the same record | Add `{{rowId}}` or `{{persona}}` to the address |
+
+## Related
+
+- [Metrics and judges](/docs/agentic-testing/metrics-judges)
+- [RAG evaluation](/docs/agentic-testing/rag-evaluation)
+- [Upload a data source](/docs/data-source/upload-data-source)

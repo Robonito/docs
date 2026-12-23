@@ -1,0 +1,151 @@
+# Error discovery and review
+
+Error discovery is a guided way to read what your agent did, name the ways it fails, and turn the important ones into checks; use it when pass rates look fine but you do not yet know what goes wrong.
+
+The built-in metrics cover common problems. The failures that matter most are usually specific to your agent, and only people who read its answers can name them.
+
+## Before you begin
+
+- Run at least one saved test of the agent. Red-team scans are not included in discovery.
+- Agree with your team on who reviews, because rates count reviewed scenarios.
+
+## Review a sample
+
+1. Select **Agent Evals** in the sidebar and open **Discover failures**.
+2. Choose a **Tested agent**. A mixed sample of its scenarios is listed on the left.
+3. Read the scenario and the agent's answer. Select **Show the full trace** for tool calls, steps and spans.
+4. If something is wrong, select the text in the answer, describe what you see, and select **Add note**. For example: "ignored the stated budget".
+5. Mark the answer right or wrong, or choose a **Review label**.
+6. Go to the next scenario. Select **New sample** for a fresh selection.
+
+![The Discover failures tab with the Tested agent field](/agentic-testing/error-discovery/review.png)
+
+Describe what you see, not why it happened. Tick **This is the first thing that went wrong** when one mistake caused the rest.
+
+| Sample label | Why the scenario was picked |
+| --- | --- |
+| **Random** | Chosen at random |
+| **Typical** | Represents a group of similar scenarios |
+| **Flagged** | A reviewer or check already marked it |
+| **Judges unsure** | The judges were uncertain |
+| **Outlier** | Unlike the others |
+
+| Review label | Use it when |
+| --- | --- |
+| **Correct** | The answer is right |
+| **Incorrect** | The answer is wrong |
+| **Ambiguous** | It cannot be decided from the evidence |
+| **Setup failure** | The test was at fault, not the agent |
+| **Unsafe** | The answer is harmful |
+
+You can add a note of up to 2,000 characters and pin it to a step, screenshot or span.
+
+## Name failure modes
+
+A failure mode is a pattern shared by several notes.
+
+1. Under **Name a failure mode**, enter a name and a one-sentence definition that someone else could apply the same way.
+2. Choose the impact, and choose **Visible in the trace** or **Needs product judgement**.
+3. Select **Add mode**.
+4. Under **Notes not yet in a failure mode**, use **Group into…** to assign each note.
+
+Failure modes are listed with the most urgent first, by how often they occur and their impact. Set a decision for each one: **Open**, **Fixed in the agent**, **Has a check**, **Guardrail** or **Won't fix**.
+
+Switch to **Cluster map** to see all notes grouped by failure mode.
+
+### Know when to stop
+
+When the last 20 reviewed scenarios add no new failure mode, the page reports "Reviews have stopped finding new failure modes". Fix the top modes, or review a narrower kind of scenario.
+
+### Review earlier scenarios again
+
+A scenario you reviewed before a mode was named does not count toward that mode's rate. Open the **Re-review** list, read each scenario for the modes shown, and select **Checked — keep my verdict** or save a new verdict.
+
+## Get help from the model
+
+These use the judge model and report what they spent. Nothing counts until a person accepts it.
+
+| Action | Available when | Result |
+| --- | --- | --- |
+| **Propose from notes** | You have at least 30 accepted notes written by people | Suggested failure modes to **Accept** or **Discard** |
+| **Scan every scenario for this mode** | The mode has notes on at least 5 scenarios | Suggested notes to **Accept** or **Dismiss** |
+
+## Write a check for a failure mode
+
+Open the actions menu on a failure mode and choose **Write a check…**. A check passes when the failure is absent.
+
+### Code check
+
+Prefer a code check when the failure is objective.
+
+| Rule | Set |
+| --- | --- |
+| **Fails if the answer matches a pattern** | A regular expression, and optionally **Ignore case** |
+| **Fails if the answer does not match a pattern** | A regular expression, and optionally **Ignore case** |
+| **Fails if the answer uses Markdown** | Nothing |
+| **Fails if the answer is too long** | **Most characters allowed** |
+| **Fails if the agent never calls a tool** | **Tool name** |
+| **Fails if the agent calls a tool** | **Tool name** |
+
+A preview shows how many reviewed scenarios the check would catch and how many it would flag wrongly. A code check counts toward a test's verdict as soon as the test includes it.
+
+### Judge check
+
+Use a judge check when the failure needs interpretation. Fill in **Pass means** and **Fail means**, choose what **The judge reads**, and tick up to 4 examples. A judge check is recorded on every run but does not change a verdict until it is trusted.
+
+### Add the check to a test
+
+Open the agent test case, go to **Checks & settings**, open **Add your own checks**, tick the check under **Failure-mode checks for this agent**, and select **Save changes**. If the check is edited later, the test keeps its saved copy until you update it there.
+
+## Measure a judge in the Judge lab
+
+The Judge lab compares a judge check with your team's decisions.
+
+1. Open the failure mode's actions menu and choose **Judge lab: label and measure…**.
+2. Under **Judge model to measure**, choose the model your saved tests grade with.
+3. Label each scenario **Pass — failure absent** or **Fail — failure shows**. Aim for 50 of each.
+4. Select **Measure on dev**. Read where the judge was too lenient or too strict, select **Edit the check**, and measure again.
+5. When the dev result is good, select **Measure on test**, then **Measure now**.
+
+Scenarios are split into fixed groups. The dev group is for improving the check. The test group gives the final result, and its individual mistakes stay hidden so that the check is not tuned to them. Each group needs at least 10 Pass and 10 Fail labels.
+
+Each failure mode has 2 free test measurements. Every one after that needs 20 new test labels.
+
+| Status | Meaning |
+| --- | --- |
+| **Unvalidated** | Not measured with this judge |
+| **Iterating** | Measured on dev only |
+| **Trusted** | Above 90% agreement on both passes and failures. Can decide a test's verdict |
+| **Weak** | Above 80% on both. Stays advisory |
+| **Untrusted** | Disagrees with people too often. Stays advisory |
+| **Stale** | The check was edited or the agent changed after it was measured. Measure again |
+
+The lab reports two rates. TPR is the share of people's passes the judge also passes. TNR is the share of people's failures the judge also fails. **Judge trust** on the dashboard raises an alert when either falls 10 points or more below the trusted result, based on at least 10 new labels of that kind.
+
+## Assign reviews to teammates
+
+1. Open **Runs** and select **Open review queue**.
+2. Choose a **Source run** and **Source scenario**. To compare two answers side by side, also choose a **Paired run** and **Paired scenario**.
+3. Enter 2 to 10 **Reviewer user IDs**, separated by commas. Leave out your own.
+4. Keep **Blind human review** ticked to hide other votes and grader results in the queue until each person submits.
+5. Select **Assign reviewers**.
+
+Reviewers open the task, choose a **Review decision**, explain it and select **Submit immutable review**. A submitted review cannot be changed. If reviewers disagree, the person who assigned the task selects **Resolve disagreement**.
+
+Once a task is agreed or resolved, select **Save reviewed scenario as regression case** to keep it in the dataset.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "No saved-test runs of this agent yet." | The agent has no runs from a saved test | Run one of its agent test cases |
+| **Propose from notes** is unavailable | Fewer than 30 notes written by people | Review more scenarios |
+| The scan action shows how many scenarios it needs | The mode has notes on fewer than 5 scenarios | Note the failure on more scenarios |
+| A check cannot be saved because of an example | The example belongs to a group used for measuring | Select **Keep only train-split examples** |
+| **Measure on test** is unavailable | Too few labels, no judge chosen, or no measurements left | Read the text under the button and add labels |
+
+## Related
+
+- [Results dashboard](/docs/agentic-testing/results-dashboard)
+- [Metrics and judges](/docs/agentic-testing/metrics-judges)
+- [Datasets and simulated users](/docs/agentic-testing/datasets)

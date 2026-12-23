@@ -1,112 +1,122 @@
-# Mobile Testing with Robonito
+# Mobile Testing
 
-Robonito lets you record and replay automated tests on native mobile applications without writing code. You interact with the app naturally on an emulator or simulator, and Robonito captures every tap, swipe, input, variable, and assertion as a reusable, modular test step.
+Use mobile testing to record and run tests of native Android and iOS apps on local emulators, a USB-connected Android phone, or cloud devices.
 
----
+You record actions on a live mirror of the device. Robonito saves each action as a step with ranked selectors, and you can add assertions, variables, verification codes, and agent steps while you record.
 
-## Supported Platforms
+## Platform support
 
-| Platform | File Type | System Requirement | Automation Driver |
-|---|---|---|---|
-| 🤖 **Android** | `.apk` | Windows, macOS, or Linux | UiAutomator2 (via Appium / ADB) |
-| 🍏 **iOS** | `.ipa` (simulator build) | macOS with Apple Silicon (M1/M2/M3/M4) | XCUITest (via Appium) |
+What you can run locally depends on your operating system. Cloud devices need no local emulator, but recording and running on them uses your plan's cloud device allowance.
 
-<Note type="note" title="iOS Requirement">
-iOS simulation requires Xcode installed from the Mac App Store and macOS running on Apple Silicon. It cannot run on Windows or Linux. See the [iOS Setup guide](/docs/mobile-testing/ios-setup) for full configuration steps.
-</Note>
+| Device type | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| Android, **Local emulator** | Yes (not on ARM64 Windows) | Yes | Yes |
+| **Android device via USB** | Yes | Yes | Yes |
+| iOS, **Local emulator** (simulator) | No | Yes, with Xcode | No |
+| Android, **Cloud device** | Yes | Yes | Yes |
+| iOS, **Cloud device** | Yes | Yes | Yes |
 
----
+## What each device type supports
 
-## How to Get Started
+| Capability | Local emulator | Android device via USB | Cloud device |
+| --- | --- | --- | --- |
+| Record and run a test | Yes | Yes, Android only | Yes |
+| Second device in one recording | Android only | No | No |
+| Camera images | Android only | No | No |
+| Start from a saved snapshot | Android only | No | No |
+| Recording time limit | None | None | 10 minutes per session |
 
-Follow these steps in order to set up and run your first mobile test:
+A test that already uses two devices can run on the cloud. It uses two cloud devices and two parallel slots.
 
-### Step 1 — Configure Mobile Environment
-Before recording, verify your environment has the required Android SDK tools, emulator images, and Appium drivers installed. Robonito handles this automatically through the Mobile Setup wizard.
+## Get started
 
-➡️ **[Configure Mobile Setup →](/docs/environment-manager/mobile-setup)**
+1. Install the local tools in [Mobile setup](/docs/environment-manager/mobile-setup). Skip this step if you use only cloud devices.
+2. Upload your app in [Resources](/docs/resources).
+3. [Create a mobile test](/docs/mobile-testing/create-mobile-testcase).
+4. [Record the steps](/docs/mobile-testing/recording) and add [assertions](/docs/mobile-testing/assertions).
+5. [Run the test](#run-a-mobile-test).
 
-If you are automating iOS apps on a Mac, complete the Xcode simulator prerequisites.
+## App files
 
-➡️ **[iOS Setup →](/docs/mobile-testing/ios-setup)**
+Upload app files in **Resources**. Each app needs a **Package Name / Bundle ID** and a **Version**.
 
-### Step 2 — Create a Mobile Test Case
-Initialize a new test case inside a Mobile suite and choose your target platform (**Android** or **iOS**).
+| Platform | Accepted files | Notes |
+| --- | --- | --- |
+| Android | `.apk` | Robonito tries to read the package name and version from the file. |
+| iOS | `.ipa`, `.zip` | A local simulator needs a `.zip` that contains a simulator `.app` bundle. It rejects an `.ipa`. |
 
-➡️ **[Create a Mobile Test Case →](/docs/mobile-testing/create-mobile-testcase)**
+If Robonito cannot read the details, it shows "Unable to auto-extract app metadata. Please fill in manually."
 
-### Step 3 — Record Your Test
-Upload your `.apk` or `.ipa` build, launch the emulator mirror, and interact with the app.
+## Run a mobile test
 
-➡️ **[Start Recording →](/docs/mobile-testing/recording)**
+You need the `executions:trigger` permission and at least one environment.
 
----
+![Test Case Report of a mobile test with device, OS version and runtime for each run](/mobile-testing/run-history.png)
 
-## What Gets Recorded
+1. Open the test in **Test Explorer** and select **Execute**.
+2. Choose where the test runs, then select an **Environment**.
+3. Select a **Device Type**: **Local emulator**, **Android device via USB**, or **Cloud device**.
+4. Select the device. For runs on cloud infrastructure, use a saved entry under **Mobile Cloud Configurations** instead.
+5. To test another build without changing the test, select an **App version**.
+6. Select **Execute**.
 
-During an interactive mobile recording session, Robonito automatically captures:
+The run appears under **Logs**. Mobile runs have these log tabs, depending on what the launch step captures: **Videos**, **Appium Logs**, **Device Logs**, **TCP Dump**, and **Performance**.
 
-| Interaction / Tool | Recorded Step Type | Description |
-|---|---|---|
-| **Tap** | `mobile-tap` | Tapping on native buttons, tab bars, icons, or links. |
-| **Text Input** | `mobile-input` | Entering text dynamically into inputs or search bars (supports `{{variable}}` interpolation). |
-| **Swipe & Scroll** | `mobile-swipe` | Swiping vertically or horizontally across scrollable viewports. |
-| **System Buttons** | `mobile-system-button` | Hardware navigation (Back, Home, Enter, Recent Apps). |
-| **Dynamic Variables** | `mobile-local-variable` | Extracting text, attribute values, or IDs from mobile elements to reuse downstream. |
-| **Geolocation** | `mobile-geolocation` | Setting simulated GPS coordinates (Latitude, Longitude, Altitude) during the test. |
-| **Mobile Assertions** | `mobile-assert` | Verifying element visibility, text equality, or enabled state. |
+### Mobile Cloud Configurations
 
-Each action becomes an independent test step that can be replayed, edited, reordered, or executed in parallel across your regression suites.
+Select **+ Add New** to add a configuration, then **Save configuration**. A cloud run uses every saved configuration. You cannot delete the default one.
 
----
+| Field | Options |
+| --- | --- |
+| Platform | Set by the test case |
+| Device type | Android: virtual or real device. iOS: real device only |
+| OS version | Taken from the devices that are currently available |
+| Device model | Real Android devices only |
+| Start Device 2 | **At its launch step (billed from then)** or **When the run starts (faster, billed for the whole run)**. Shown for two-device tests |
+| Continue on failure | Keeps running after a step fails |
 
-## Android vs. iOS: Key Differences
+### Suites and schedules
 
-| Aspect | Android | iOS |
-|---|---|---|
-| **OS Requirement** | Windows, Mac, or Linux | macOS with Apple Silicon only |
-| **Application Build** | Standard `.apk` | Debug `.ipa` signed for simulator architecture |
-| **Targeting Selectors** | Resource IDs (`id`), Accessibility labels (`content-desc`), XPath | Accessibility Identifiers (`accessibilityIdentifier`), XPath |
-| **Hardware Buttons** | Back, Home, Recent Apps | Home button, navigation gestures |
-| **Permission Alerts** | Handled natively via system dialog taps | iOS system alerts (require explicit interaction steps) |
-| **Emulator Startup** | Fast warm-reuse with persistent ADB channel | Xcode Simulator device runtime |
+When you run several mobile tests together, you pick one device for each platform and every test on that platform uses it. You can also choose app versions for the run. Scheduled runs use the version that is in use when the schedule fires. See [Executions](/docs/executions) and [Schedules](/docs/schedules).
 
-### Android-Specific Notes
-- **Resource IDs:** Always prefer Android Resource IDs (e.g., `com.example.app:id/submit_button`) or `content-desc` for resilient locator stability.
-- **Warm Emulator Reuse:** Robonito automatically detects and attaches to warm, running emulators, cutting startup delays between recording and test runs to seconds.
-- **Windows Acceleration:** On Windows systems, opt-in to the Windows Defender exclusion during Mobile Setup to eliminate emulator file scanning latency.
+## Mobile step types
 
-➡️ **[Comprehensive Android Testing Guide →](/docs/mobile-testing/android-testing)**
+You can record these steps or add them by hand from the step drawer.
 
-### iOS-Specific Notes
-- **Simulator Build Signing:** App Store distribution builds cannot run in the simulator. Ensure your iOS engineering team builds the `.ipa` with `SDK=iphonesimulator`.
-- **Accessibility Identifiers:** Ask your iOS developers to add `accessibilityIdentifier` to key interactive elements for the cleanest automation targeting.
-- **Bundle ID:** Provide the application's unique Bundle ID (e.g., `com.company.myapp`) in the launch configuration.
+![A mobile test with launch, tap and input steps](/mobile-testing/mobile-test-open.png)
 
-➡️ **[Comprehensive iOS Testing & Setup Guide →](/docs/mobile-testing/ios-setup)**
+| Step | What it does | Main options |
+| --- | --- | --- |
+| **Mobile-launch** | Launches the app and sets what the run captures | **Mobile Permissions** (microphone, camera, geolocation), **Record Video**, **Capture Appium Server Logs**, **Capture TCP Dump Logs**, **Capture Device Logs**, **Capture Performance Metrics** |
+| **Mobile Tap** | Taps an element or a point | Selectors, X and Y |
+| **Mobile Tap Hold** | Presses and holds | **Hold Time** in seconds, default 3 |
+| **Mobile Input** | Types into a field | **Regular Input**, OTP from email, or TOTP from an authenticator |
+| **Mobile Swipe** | Swipes the screen | UP, DOWN, LEFT, RIGHT, or the recorded gesture |
+| **Mobile Click** | Presses a system button | HOME, BACK, ENTER |
+| **Mobile Assert** | Checks an element or the screen | See [Mobile assertions](/docs/mobile-testing/assertions) |
+| **Mobile Drawing** | Replays a signature or drawing | **Locator strategy**, **Pad locator**, **Allow recorded screen-region fallback**, **Duration multiplier** |
+| **Mobile Notification Panel** | Opens or closes the notification panel | Android only |
+| **Capture Mobile Variable** | Saves text from an element in a variable | Variable name, slice expression |
+| **Mobile Geolocation** | Sets the device location | Latitude, longitude, altitude |
+| **Mobile Agent Step** | Lets an AI agent reach a goal | **Agent Instruction / Prompt**, **Context / Hints (Optional)**, **Maximum Steps** (1 to 50) |
 
----
+A mobile test can also include an API step. Each capture option on the launch step can be set to **Always** or **On-failure**.
 
-## Mobile Assertions
+## Troubleshooting
 
-Validate element visibility, text matches, accessibility attributes, transient toast notifications, or pixel-perfect visual snapshots:
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Local iOS emulator execution is only supported on macOS." | You selected a local iOS run on Windows or Linux. | Select **Cloud device**, or run on a Mac. |
+| "Please record the test case first." | The test has no steps. | Record it or add a step. |
+| "At least one environment is required." | The workspace has no environment. | [Create an environment](/docs/environment-manager). |
+| "This test case is already running." | A run of the same test is in progress. | Stop that run or wait for it to finish. |
+| A test has no cloud device in a cloud run | No cloud device is set in the test's Execution Configuration. | Choose a **Cloud device** for the test. |
+| A test has no app a cloud device can install | The app is not from Resources, has no file, or is for the other platform. | Choose an app in the test's launch options. |
 
-| Category | Available Assertions |
-|---|---|
-| **Element State** | Element Visible, Element Not Visible, Enabled, Disabled, Selected, Focused |
-| **Text & Content** | Text Equals, Text Contains, Starts With, Ends With, Regex (supports `{{variables}}`) |
-| **Attributes** | Resource ID, Accessibility Identifier, Class Name, Bounding Box |
-| **Visual Regression** | Full-screen or element reference snapshot with pixel diff heatmap and tolerance slider |
-| **System Events** | Android Toast notifications, Activity name, and Screen Orientation |
+## Related
 
-➡️ **[Complete Mobile Assertions Reference →](/docs/mobile-testing/assertions)**
-
----
-
-## Executing Mobile Tests
-
-To run your saved mobile tests:
-1. Open any mobile test case in your workspace.
-2. Click **Execute** and choose **Local Execution**.
-3. Robonito launches the emulator or attaches to a warm running instance, bootstraps the application build, and replays all recorded gestures, variable extractions, and assertions with millisecond precision.
-4. Detailed execution logs, timing metrics, and failure screenshots are recorded in the test execution report.
+- [Mobile setup](/docs/environment-manager/mobile-setup)
+- [Android testing](/docs/mobile-testing/android-testing)
+- [iOS testing](/docs/mobile-testing/ios-setup)
+- [Create a mobile test](/docs/mobile-testing/create-mobile-testcase)
+- [Record a mobile test](/docs/mobile-testing/recording)

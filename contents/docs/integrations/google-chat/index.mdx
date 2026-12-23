@@ -1,46 +1,54 @@
-# Google Chat Integration
+# Google Chat
 
-The Google Chat integration posts test execution result cards to a Google Chat space using a webhook URL.
+Add a Google Chat webhook to post a message to a space when test runs start and finish.
 
----
+## Before you begin
 
-## Prerequisites
+In Google Chat, open the space, add an incoming webhook in the space settings for apps and integrations, and copy its URL. If you cannot, ask your Google Workspace administrator.
 
-- A Google Chat space where you are a manager
-- A Robonito workspace with Admin or Owner access
+## Add a webhook
 
----
+1. In the sidebar, select **Integration**.
+2. On the **Google Chat** card, select **Connect**, or **Configure** if a webhook already exists.
+3. Select **Add Webhook**.
+4. Fill in the fields and select **Save**.
 
-## Setup
+![Google Chat Channels drawer with the Add Webhook button](/integrations/google-chat/setup.png)
 
-### Step 1 — Create a Webhook in Google Chat
+| Field | Value | Default |
+| --- | --- | --- |
+| **Channel Name** | A name that helps you recognize the target | |
+| **Webhook URL** | The URL from Google Chat | |
+| **Verbosity** | **Summary** or **Detailed** | **Detailed** |
+| **Event Filter** | **All Events**, **Failures Only** or **Completions Only** | **All Events** |
+| **Active** | Turns messages on or off | |
 
-1. Open Google Chat and navigate to the space where you want notifications.
-2. Click the space name at the top → **Apps & Integrations → Add Webhooks**.
-3. Click **Add Webhook**, enter a name (e.g., "Robonito"), and optionally add an avatar URL.
-4. Click **Save** and copy the webhook URL.
+The webhook appears in the list. Start a test run to check that a message arrives. You can add more webhooks, for example one for all events and one for failures only.
 
-### Step 2 — Connect in Robonito
+Messages cover runs that people start one at a time or in bulk, scheduled runs and CI/CD runs.
 
-1. In Robonito, navigate to **Integrations → Google Chat**.
-2. Paste the webhook URL into the **Webhook URL** field.
-3. Click **Save**.
+## Edit, pause or delete a webhook
 
-![Google Chat integration configuration panel showing the Webhook URL field](/integrations/google-chat/google-chat-webhook.png)
+1. On the **Google Chat** card, select **Configure**.
+2. Open the menu of the webhook and select **Edit** or **Delete**.
 
----
+To pause messages, edit the webhook and turn off **Active**. The list marks it as **Inactive**.
 
-## What Gets Posted
+<Note title="Keep the URL private" type="warning">
 
-Robonito sends a structured card message to the Google Chat space after each suite or scheduled run with:
+Anyone who has the webhook URL can post to the space. If it leaks, delete it in Google Chat and create a new one.
 
-- Suite name and run timestamp
-- Pass/fail counts and overall pass rate
-- List of failed test cases (up to 5)
-- A link to the full execution report
+</Note>
 
----
+## Troubleshooting
 
-## Updating or Disconnecting
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No messages arrive | The webhook is inactive, or the event filter excludes the run | Edit the webhook and check **Active** and **Event Filter**. |
+| Messages stopped | The webhook was removed in Google Chat | Create a new webhook and update the **Webhook URL**. |
 
-Navigate to **Integrations → Google Chat** and update the webhook URL or click **Disconnect** to remove the integration.
+## Related
+
+- [Slack](/docs/integrations/slack)
+- [Microsoft Teams](/docs/integrations/microsoft-teams)
+- [Schedules](/docs/schedules)

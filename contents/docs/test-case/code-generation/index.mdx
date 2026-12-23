@@ -1,0 +1,82 @@
+# Generate code
+
+Code generation turns the recorded web tests of a suite into a Playwright project that you can run without Robonito. Use it to keep a copy in source control or to run tests in an existing pipeline.
+
+## Before you begin
+
+- Record the test cases you want to export. A test without steps has no code.
+- Install Node.js on the computer that will run the project.
+
+## Generate and download a project
+
+1. In **Test Explorer**, open the menu of the suite and select **Generate code**. The **Code Generation** drawer opens.
+2. Keep the language set to **JavaScript**.
+3. Select **Generate Code**. Code is generated for the whole suite.
+4. Expand a test case to review its code. The search field filters the list by name.
+5. Select **Download Code**.
+
+Robonito downloads `robonito-<suite>-project.zip`, where the middle part is the suite name.
+
+## Code-generation targets
+
+| Item | Value |
+| --- | --- |
+| Test type | Web |
+| Language | **JavaScript** is the only option. The project contains `.ts` files and a TypeScript configuration. |
+| Test framework | Playwright Test, version 1.50.1 |
+| Reporter | Playwright HTML report |
+| Workers | 1 |
+| Test timeout | 60 seconds |
+| Browser window | Visible (headed) |
+
+## Project contents
+
+| Path | Contents |
+| --- | --- |
+| `tests/` | One `.spec.ts` file for each test case |
+| `playwright.config.ts` | Workers, timeout, reporter, and browser settings |
+| `package.json`, `tsconfig.json` | Dependencies and compiler settings |
+| `storage/variable.json` | Variables used by the tests |
+| `storage/data-source/` | Data files used by the tests |
+| `assets/` | Supporting files |
+| `README.md` | Instructions for the project |
+
+<Note title="Check for sensitive values" type="warning">
+`storage/variable.json` can contain credentials. Review it before you share the project, and do not commit it to source control.
+</Note>
+
+## Run the project
+
+1. Extract the archive and open a terminal in the project folder.
+2. Install the dependencies and the browsers:
+
+```bash
+npm install
+npx playwright install
+```
+
+3. Run the tests and open the report:
+
+```bash
+npx playwright test
+npx playwright show-report
+```
+
+Playwright runs each test in a visible browser window and writes an HTML report.
+
+The project is a copy. Later changes to the test cases in Robonito do not reach it; generate the code again to update it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The code contains "Test case is not recorded. Please record test case to generate code" | The test case has no steps | Record it, then generate again. |
+| Playwright reports a missing browser | The browsers are not installed | Run `npx playwright install`. |
+| Tests fail on a build server without a display | The project runs in a visible browser | Set `headless: true` in `playwright.config.ts`. |
+
+## Related
+
+- [Suites](/docs/suites)
+- [Web testing](/docs/web-testing)
+- [GitHub](/docs/integrations/github)
+- [Global variables](/docs/variables/global-variables)

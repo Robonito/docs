@@ -9,9 +9,9 @@ export function Footer() {
       <div className="container flex items-center sm:justify-between justify-center sm:gap-0 gap-4 h-full text-muted-foreground text-sm flex-wrap sm:py-0 py-3 max-sm:px-4">
         <div className="flex items-center gap-3">
           {/* <CommandIcon className="sm:block hidden w-5 h-5 text-muted-foreground" /> */}
-          <Image src="/icon.png" height={30} width={30} alt="github logo" />
+          <Image src="/icon.png" height={30} width={30} alt="" />
           <p className="text-center">
-            Copyright &#169; {" "} 2024-2025
+            Copyright &#169; {" "} 2024-{new Date().getFullYear()}
             <Link
               className="px-1 underline underline-offset-2"
               href="https://github.com/robonito"

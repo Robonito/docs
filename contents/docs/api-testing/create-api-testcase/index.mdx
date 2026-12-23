@@ -1,29 +1,87 @@
-# Creating an API Test Case
+# Create an API Test
 
-This guide provides step-by-step instructions on creating a new API test case in Robonito.
+Create an API test case, add its first request, and save it, when you want to build a test by hand instead of importing one.
 
-## Organizing Test Cases
+## Before you begin
 
-In Robonito, test cases are logically organized within **Test Suites**. A Test Suite serves as a container grouping related test scenarios together (e.g., "User Authentication Tests" or "Checkout Flow"). Before creating an API test, ensure you have an appropriate suite ready or plan to create one during the process.
+- You need the `test_cases:write` permission. Creating a suite also needs `suites:write`. See [Roles and permissions](/docs/organization/roles-permissions).
+- Create an [environment](/docs/environment-manager) if the request reads its base URL or credentials from variables.
 
-## Step-by-Step Guide
+## Create the test case
 
-Follow these simple steps to create a brand-new API test case:
+1. Open **Test Explorer**.
+2. Select **Create Test Case** in the suite list toolbar, or open a suite's menu and select **Add test case**. The **Add test case** dialog opens.
+3. In **Target Suite**, select a suite. To create one, type a new name and select the create button beside it.
+4. Enter a **Test case name** of up to 128 characters.
+5. Set **Type** to **API**.
+6. Fill in the optional fields, then select **Create**.
 
-1. **Select or Create the Target Suite**  
-   Click the **Target Suite** dropdown. You can either select an existing suite or type a new name to dynamically generate a brand-new suite for this test case.  
-   ![Target Suite Selection](/test-case/target-suite.png)
+![Add test case dialog with the type set to API](/api-testing/create-api-testcase/add-test-case-dialog.png)
 
-2. **Define the Test Case Name**  
-   In the **Test case name** field, provide a clear, descriptive title (e.g., `Verify User Login Success`). A good name helps your team understand the scenario at a glance.  
-   ![Test Case Name Field](/test-case/test-case-name.png)
+The test case opens with an empty flow.
 
-3. **Choose the Test Type**  
-   Under the test type selection, choose **API**. This tells Robonito to load the API automation workspace, presenting you with the correct HTTP configuration options.  
-   ![API Test Type Selection](/test-case/api-test.png)
+| Field | Required | Notes |
+|---|---|---|
+| **Target Suite** | Yes | The suite that holds the test case |
+| **Test case name** | Yes | Up to 128 characters |
+| **Type** | Yes | Select **API** |
+| **Description** | No | What the test covers |
+| **Status** | No | **Published** (default) or **Draft** |
+| Assignee and tags | No | See [Tags](/docs/tags) |
+| **Expected Outcome** | No | Free text for reviewers. It is not checked at run time. |
 
-4. **Provide a Description (Optional but Recommended)**  
-   Add a brief description explaining the scope and expected outcome of the test. Documenting the purpose fosters better team collaboration and maintenance.
+## Add the first request
 
-5. **Finalize Creation**  
-   Click the **Create** button. Your new API test case is now saved and ready! You can proceed to configure the endpoint, define assertions, and execute the test.
+1. Under **Build your first API flow**, select **Add first request**.
+2. Select the kind of step. For a REST or GraphQL call, use an HTTP request.
+3. Choose the **Method** and enter the URL. Use a variable for the host, for example `{{!baseUrl}}/users`.
+4. Select **Send** to try the request. The response appears in the **API Response** pane.
+5. Select **Add Request**.
+
+![Add a step dialog listing HTTP request, gRPC call, messaging steps and templates](/api-testing/create-api-testcase/add-a-step.png)
+
+The request appears as step 1 in **API flow**.
+
+<Note title="Save each step" type="warning">
+
+Changes to a step are not saved automatically. Select **Save Request** after you edit a saved step. **Execute** runs the saved version, while **Send** and **Run flow** use your unsaved edits.
+
+</Note>
+
+## Start from a cURL command
+
+1. Open the cURL menu in the request header and select **Paste cURL**.
+2. In **Import from cURL**, paste the command and confirm.
+
+The method, URL, headers and body fill in. To go the other way, select **View Curl Command**. The command can contain credentials, so check it before you share it.
+
+## Reuse a request from another test
+
+1. Add a step and select **Choose existing request**.
+2. Search by test name, method or path, for example `GET /flags`.
+3. If the request and this flow use different base URLs, choose which one to keep.
+4. Select **Copy into flow**.
+
+The copy is a new step. The original does not change. Typed credentials are left out of the copy, so use an [auth profile](/docs/api-testing/authentication) or a secret variable. Variables whose names are already taken in this flow are renamed, and the dialog lists them.
+
+## Add, move and delete steps
+
+- To add a step at the end, select **Add request**.
+- To insert, move or delete, open the step's menu and select **Add request after**, **Move up**, **Move down** or **Delete request**.
+
+If a move or a deletion leaves a later step without a value it uses, Robonito tells you which reference breaks and asks before it continues.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Create** is disabled | You do not have `test_cases:write` | Ask a workspace administrator for the permission |
+| **Add Request** is disabled | The URL is empty, or an assertion is incomplete | Enter the URL and complete the required assertion fields |
+| **Execute** ignores your last edit | The step was not saved | Select **Save Request**, then run again |
+| **Run flow** is disabled | A step uses a value that no step or environment provides | Repair the broken references. See [Chaining](/docs/api-testing/chaining#repair-broken-references). |
+
+## Related
+
+- [Configure an endpoint](/docs/api-testing/configure-api-endpoint)
+- [Import collections and specs](/docs/api-testing/import-collections)
+- [Suites](/docs/suites)

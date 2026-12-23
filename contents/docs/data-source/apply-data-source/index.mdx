@@ -1,66 +1,62 @@
-# Applying a Data Source to a Test Case
+# Apply a data source
 
-Once you have successfully uploaded a **Data Source** (like a `.csv` or Excel file) to your workspace, the next step is to **connect it to your test cases**. 
+Refer to a column of an uploaded file in a step, and Robonito replaces the expression with a value from that file during the run. Use this page for the expression syntax and row selection.
 
-This process enables powerful data-driven testing by dynamically populating your automation inputs with values natively fetched from your attached spreadsheets row by row.
+## Before you begin
 
----
+Upload the file. See [Upload a data source](/docs/data-source/upload-data-source).
 
-## The Parameterization Workflow
+## Insert a value from a file
 
-To begin injecting data source values into your test flow, follow these steps:
+1. Open the step, for example an **Input** step.
+2. In **Value**, type `{{@`. The list shows the data sources of the workspace.
+3. Choose the source, the sheet, and the column.
+4. Type `[` to choose which row to use, or leave it out for a random row.
+5. Select **Save**.
 
-### 1. Open the Test Explorer
+Use the arrow keys to move through the list, Enter or Tab to choose, and Esc to close it.
 
-1. Navigate to the **Test Cases** view from the main Robonito dashboard.
-2. Select and open the specific test case you wish to parameterize.
-
-![Test Explorer View](/data-source/test-explorer.png)
-
-### 2. Select an Interactive Node
-
-1. Click on any test step within the timeline that requires text to be entered (e.g., a **Fill Input** or **Type** node).
-2. The step configuration panel will slide open on the right, allowing you to edit the **Input Value**.
-
-![Edit Test Node Panel](/data-source/edit-node.png)
-
----
-
-## Injecting Data Source Values
-
-Within the **Input Value** field, you can access your stored data sources seamlessly using Robonito's autocomplete syntax:
-
-1. **Trigger the Quick Menu:** Start typing `{{@` precisely in the input field. This prefix automatically opens a dropdown menu displaying all your locally uploaded data sources.
-2. **Select the File:** Click on the desired **Data Source File Name** from the dropdown list.
-3. **Select the Column:** A secondary popup will immediately cascade to the right. Select your desired **Column Name** from that specific data sheet.
-4. **Completion:** After selecting the column, the field expression string will automatically format using the correct engine syntax:
-
-   ```text
-   {{@FileName.ColumnName}}
-   ```
-
-### Working Example
-
-If your uploaded file is officially named `users.csv` and it contains a column explicitly titled `email_address`, your final field expression would correctly look like this:
+## Expression syntax
 
 ```text
-{{@users.email_address}}
+{{@source.sheet.column[row]}}
 ```
 
-![Select Data Source Popup](/data-source/fill-data-source.png)  
-![Select Data Source Column Popup](/data-source/fill-data-source-column.png)
+| Part | Description |
+| --- | --- |
+| `source` | The file name without its extension |
+| `sheet` | The sheet name of an XLSX file. Leave it empty for a CSV file, which gives two dots in a row. |
+| `column` | The column header |
+| `[row]` | Which row to use |
 
-This explicit `{{@...}}` syntax commands Robonito's runtime engine to dynamically fetch the exact value from the `email_address` column corresponding to the current loop iteration during an execution sequence.
+## Choose a row
 
----
+Rows are numbered from 1. The header is not counted.
 
-## Important Injection Rules
+| Selector | Uses | Example |
+| --- | --- | --- |
+| None or `[*]` | A random row | `{{@users..email}}` |
+| `[3]` | Row 3 | `{{@users..email[3]}}` |
+| `[1-5]` outside a loop | A random row from 1 to 5 | `{{@users..email[1-5]}}` |
+| `[1-5]` inside an **Iteration** loop | The row with the number of the current pass | `{{@users..email[1-5]}}` |
 
-Keep the following technical rules in mind when parameterizing fields:
-- **The Correct Trigger:** The data source fetching popup **only** appears when you type the exact characters `{{@`. (Regular variables use `{{`, while random values use `{{$`).
-- **Exact File Accuracy:** The file name and column name must reflect exact matches with the uploaded source schema.
-- **Preview Capability:** You can visually preview your selected bindings directly within the test runner before officially kicking off the test loop.
+<Note title="Keep values from the same row together" type="warning">
+Each expression picks its own random row. If an email address and a password must match, use the same fixed row number for both, or use a range inside a loop.
+</Note>
 
----
+## Troubleshooting
 
-> **Next Step:** Once your data sources are linked, see [Execution Strategy](./configure-test-case) to understand how Robonito processes your spreadsheet during test runs.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A field receives "Out of bounds: The data source has only ..." | The row number is higher than the number of rows | Use a lower row number or a smaller range. |
+| A field receives "No data source available in workspace" | The workspace has no files | Upload the file to this workspace. |
+| A field receives "Row not found at index ..." | The column name is wrong, or the cell is empty | Compare the name with the header in the preview. |
+| The username and password do not match | The expressions used different random rows | Use the same fixed row for both. |
+
+When a value cannot be found, the message itself is typed into the field. If a form shows one of these messages, check the expression.
+
+## Related
+
+- [Configure a test case](/docs/data-source/configure-test-case)
+- [Control flow](/docs/test-case/control-flow)
+- [Variables](/docs/variables)

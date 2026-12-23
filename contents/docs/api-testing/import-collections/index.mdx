@@ -1,67 +1,134 @@
-# Importing Existing API Collections (Postman & Swagger)
+# Import Collections and Specifications
 
-If your engineering team already maintains API definitions in **Postman Collections** or **OpenAPI / Swagger specifications**, you do not need to manually configure endpoints from scratch. Robonito allows you to import these collections directly, converting them into executable, structured API test cases in seconds.
+Create API tests from an OpenAPI or Swagger document, a Postman collection, a GraphQL schema, gRPC proto files, an AsyncAPI document, or a captured browser session, when you want coverage without writing each request.
 
-![API import dialog showing Postman Collection and Swagger/OpenAPI import options](/api-testing/api-import-dialog.png)
+## Before you begin
 
----
+- You need the `test_cases:write` permission.
+- Create or select an [environment](/docs/environment-manager). Imports put base URLs and credentials there as variables.
+- Decide which suite holds the tests. The OpenAPI and Postman imports can create one for you.
 
-## 1. Importing from Postman
+All imports start in **Test Explorer**: select **Import API Test Cases** in the suite list toolbar, then choose the format.
 
-Robonito supports Postman Collection v2 and v2.1 JSON export files.
+## Import formats
 
-### Exporting from Postman
-1. Open the Postman application.
-2. In the left sidebar, locate the collection you wish to migrate.
-3. Click the three dots (`...`) next to the collection name and select **Export**.
-4. Choose **Collection v2.1 (recommended)** or **Collection v2** format and save the `.json` file to your computer.
+![Import menu listing OpenAPI, Postman, GraphQL, gRPC, AsyncAPI, HAR, TestRail and Xray](/api-testing/import-collections/import-menu.png)
 
-### Importing into Robonito
-1. In your Robonito workspace, navigate to your **API Suite** or open an existing API Test Case.
-2. In the top toolbar, click **Import** → **Postman Collection**.
-3. Select your exported Postman `.json` file.
-4. Robonito automatically parses the file and maps each request:
-   - **HTTP Method & URL:** Preserved exactly, including path variables.
-   - **Headers:** All custom request headers are migrated.
-   - **Body Payloads:** Raw JSON payloads and form-data are imported.
-   - **Authentication:** Supported auth types (Bearer, Basic, API Key) are automatically mapped to Robonito's Authentication configuration.
-5. Click **Import**. Your requests are converted into organized API test steps ready for immediate execution and chaining.
+| Menu item | Accepts | Creates |
+|---|---|---|
+| **Import from Swagger/OpenAPI** | A JSON or YAML document, from a URL or a file | One test per operation, and optional multi-step flows |
+| **Import from Postman** | A Postman collection v2.0 or v2.1 in JSON, and an optional Postman environment file | One test per request |
+| **Import from a GraphQL schema** | Introspection, or `.graphql`, `.graphqls`, `.gql`, `.sdl` or `.json` | One test per selected query or mutation field |
+| **Import from a gRPC proto** | Server reflection, `.proto` files or folder, or a protoset | One test per selected method |
+| **Import from an AsyncAPI document** | AsyncAPI 2.x or 3.x in YAML or JSON, from a URL or a file | One messaging test per proposal |
+| **Import captured traffic (HAR file)** | A HAR file of up to 50 MB | One test that holds the captured requests in order |
 
----
+**Import from TestRail** and **Import from Xray** are in the same menu. They import test cases, not API definitions. See [TestRail](/docs/integrations/testrail) and [Xray](/docs/integrations/xray).
 
-## 2. Importing from OpenAPI / Swagger
+## Import an OpenAPI or Swagger document
 
-Robonito supports importing API endpoints defined in OpenAPI 3.0+ and Swagger 2.0 specifications via URL or JSON/YAML upload.
+1. Select **Import from Swagger/OpenAPI**.
+2. Choose the **Target Suite**. Type a new name to create one.
+3. Choose the **Target Environment**. The import creates its variables there.
+4. Enter the **Swagger URL** and select **Fetch & Parse Swagger**. For a document on your computer, or one that needs a sign-in to download, upload the file instead.
+5. If needed, enter a **Base URL (Optional)**. Leave it empty to use the server named in the document.
+6. In **Operations**, select the operations to import. Operations that the suite already has are marked **Already exists** and are skipped.
+7. Select the preview button on an operation to check or edit its request, and to copy its cURL command.
+8. Select **Import … New Test Cases**.
 
-### Importing into Robonito
-1. In your API Test Case editor or Suite view, click **Import** → **Swagger / OpenAPI**.
-2. Choose your input source:
-   - **Specification URL:** Enter the public or intranet URL pointing to your schema (e.g., `https://api.mycompany.com/v1/openapi.json` or `https://petstore.swagger.io/v2/swagger.json`).
-   - **Upload File:** Select a local `.json` or `.yaml` / `.yml` specification file.
-3. Click **Parse Specification**.
-4. **Choose Import Mode:** Robonito presents two tabs:
-   - **Endpoints View:** A flat list of all discovered endpoints grouped by tag and path. Select specific endpoints to import as independent test steps.
-   - **Journeys View (AI):** Robonito's AI analyzes paths, request schemas, parameters, and response bodies to discover multi-step logical user journeys (e.g. *User Onboarding*, *Create & Verify Resource*, *Checkout Flow*). Each journey displays a visual diagram of chained requests with variable passing arrows.
-5. Check the boxes next to the endpoints or AI journeys you want to import.
-6. Click **Import**.
+![OpenAPI import drawer with the configuration fields and the operations area](/api-testing/import-collections/openapi-operations.png)
 
-Robonito generates fully populated request steps with parameter placeholders, URL path structures, schema-compliant example request bodies, and pre-wired variable chaining.
+The tests appear in the suite. The drawer then opens **Suggested flows**, where you can import multi-step tests. See [Chaining](/docs/api-testing/chaining#import-suggested-flows).
 
----
+### What the import creates
 
-## What to Do After Importing
+| Item | Details |
+|---|---|
+| Requests | Parameters, headers, body and authentication from the specification |
+| Assertions | The expected status, and the response schema when the document declares one that can be read |
+| Base URL | An environment variable named `baseUrl`. If `baseUrl` already points at another server, the import creates a variable named after the specification. |
+| Other variables | One for each value the document does not give, such as a path parameter without an example. Existing values are not overwritten. |
+| Auth profiles | One for each usable security scheme: basic, bearer, API key, and OAuth2 client credentials or password. The import tells you which variables to fill in. |
+| Stored specification | A copy that [API drift](/docs/api-testing/api-drift) compares against later |
 
-Once your endpoints are imported:
+### Read the import notices
 
-1. **Configure Environment Variables:** Replace hardcoded base URLs (e.g., `https://api.staging.com`) with `{{baseUrl}}` using [Global Variables](/docs/variables/global-variables).
-2. **Chain Endpoints:** Extract tokens and IDs from upstream requests to feed into downstream steps. See [API Chaining](/docs/api-testing/chaining).
-3. **Add Assertions:** Configure status code checks, response time limits, and JSONPath schema validations. See [API Assertions](/docs/api-testing/assertions).
-4. **Execute & Validate:** Run the imported test steps to verify connectivity and validate that your backend responses match expectations.
+| Notice | Meaning |
+|---|---|
+| **Base URL Missing** | The document names no server. Set `baseUrl` in the environment before you run the tests. |
+| Operations could not be imported | The document uses an HTTP method that Robonito does not support |
+| **Contract assertion omitted** | The test is imported, but its response schema could not be read in full. Add an assertion by hand if you need one. |
+| **Placeholder file attached** | The operation uploads a file. The request sends a placeholder image until you choose your own file. |
+| Some security schemes were skipped | The scheme needs a person at a browser, or a client certificate. For a client certificate, add a [TLS profile](/docs/api-testing/authentication#use-tls-certificates). |
+| **Specification not stored** | Drift checks and suggested flows need the document to be imported again |
 
----
+## Import a Postman collection
 
-## Related Documentation
+1. In Postman, export the collection as v2.1. To bring its values too, export the environment.
+2. Select **Import from Postman**.
+3. Choose the **Target Suite**.
+4. Select the collection file.
+5. Optional: select the file under **Postman environment (optional)**.
+6. Choose the environment that receives the variables.
+7. Select **Import** and read the import logs.
 
-- [Creating an API Test Case](/docs/api-testing/create-api-testcase) — Step-by-step guide to creating test cases manually.
-- [API Chaining](/docs/api-testing/chaining) — Linking imported requests with dynamic variables.
-- [Configuring an API Endpoint](/docs/api-testing/configure-api-endpoint) — Adjusting methods, headers, and authentication.
+![Import Postman Collection drawer with the suite and environment fields](/api-testing/import-collections/postman-import.png)
+
+| Postman item | Result |
+|---|---|
+| Requests in folders | Imported |
+| Collection, folder and environment variables | Imported as environment variables |
+| No auth, basic, bearer and API key authentication | Imported, including auth inherited from a folder or the collection |
+| OAuth 2.0 | Imported as a bearer token. Postman's token flow is not run. Use an [OAuth2 auth profile](/docs/api-testing/authentication) to get tokens on each run. |
+| Other authentication types | Imported without authentication, with a warning |
+| Raw, form data, URL-encoded and GraphQL bodies | Imported |
+| Other body types | Imported without the body, with a warning |
+| Pre-request and test scripts | Not imported. The log names the variables they set. Replace them with [variable extractions](/docs/api-testing/variables-in-api) and [assertions](/docs/api-testing/assertions). |
+| Disabled headers, parameters and variables | Left out |
+
+## Import an AsyncAPI document
+
+1. Select **Import from an AsyncAPI document**.
+2. Choose the **Suite**.
+3. Choose **From a URL** or **From a file**, and open the document.
+4. Choose the **Server**. Tests can be made for WebSocket, Socket.IO and MQTT servers.
+5. If the server can be tested in more than one way, choose the protocol under **Test as**.
+6. If the document names its channels in request and response pairs, decide whether to keep **Pair …/request channels with their …/response channel**. The pairing is a guess from the names.
+7. Select the tests. **Steps** shows what each one does.
+8. Choose the environment and select the import button.
+
+Each test opens a connection, sends or subscribes, and expects a message. See [Messaging](/docs/api-testing/messaging).
+
+## Import the other formats
+
+- [Import a GraphQL schema](/docs/api-testing/graphql#import-a-schema-as-tests)
+- [Import a gRPC service](/docs/api-testing/grpc#import-a-service-as-tests)
+- [Import captured traffic](/docs/api-testing/traffic-capture)
+
+## After an import
+
+1. Open the environment and fill in the empty variables, starting with the base URL and credentials.
+2. Fill in realistic bodies for the whole suite with [Generate request data](/docs/api-testing/test-data#generate-data-for-a-whole-suite).
+3. Run one test, then the suite.
+
+<Note title="Imported tests can change data" type="warning">
+
+An imported suite includes the operations that create, update and delete. Run it first against an environment where that is safe.
+
+</Note>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The document cannot be fetched | It needs a sign-in, or the URL points to a documentation page | Download the JSON or YAML file and upload it |
+| Everything is marked **Already exists** | The suite already holds these operations | Choose another suite, or use [API drift](/docs/api-testing/api-drift) to update them |
+| Imported requests go to the wrong server | `baseUrl` in the environment points elsewhere | Correct the variable, or select another environment |
+| Requests return `401` | The credential variables are empty | Fill in the variables that the import listed |
+| A Postman file is rejected | It is not a v2.0 or v2.1 collection | Export it again from Postman as v2.1 |
+
+## Related
+
+- [Chaining and AI workflows](/docs/api-testing/chaining)
+- [API drift](/docs/api-testing/api-drift)
+- [Authentication and TLS](/docs/api-testing/authentication)

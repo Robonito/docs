@@ -1,115 +1,68 @@
-# Global Variables (Environments)
+# Global variables
 
-Global Variables are workspace-level key-value pairs that persist across test runs and across test cases. They are organized into **Environments**, allowing you to maintain separate sets of values for different deployment targets (e.g., `Default`, `Staging`, `Production`) and switch between them at execution time — without changing a single test step.
+Global variables are key and value pairs stored in an environment and shared by every test in the workspace. Use them for base URLs, accounts, and settings that differ between development, staging, and production.
 
-![Environment Variables page showing the environment selector and variable list](/assets/environment-manager/empty-environment.png)
+## Before you begin
 
----
+Creating and editing environments needs permission to write environments. Deleting is a separate permission.
 
-## Environments vs. Variables
+## Add a variable
 
-An **Environment** is a named container for a group of related variables. A **Variable** is a single key-value pair inside an environment.
+1. Open **Environments** from the sidebar.
+2. Select an environment, or create one with the **New Environment** icon.
+3. Select **Edit**, then **Add Variable**.
+4. Choose the type: **Config** or **Secret**.
+5. Enter a key and a value.
+6. Select **Save**.
 
-For example, your `Staging` environment might contain:
+![The variables of an environment in edit mode](/variables/global-variables/edit-variables.png)
 
-| Key | Value | Type |
-|---|---|---|
-| `baseUrl` | `https://staging.myapp.com` | config |
-| `adminEmail` | `qa@myapp.com` | config |
-| `adminPassword` | `••••••••` | secret |
+You can use the variable immediately in any test that runs with this environment.
 
-Your `Production` environment would hold the same keys with different values. When you execute a test, you select which environment to run against — Robonito swaps all `{{baseUrl}}`, `{{adminEmail}}`, and `{{adminPassword}}` references automatically.
+## Choose a type
 
----
+| Type | Use it for | Shown as |
+| --- | --- | --- |
+| **Config** | URLs, names, and settings | The value |
+| **Secret** | Passwords, tokens, and keys | A mask instead of the value |
 
-## Accessing Environment Variables
+Secret values of four or more characters are also replaced with a mask in run logs. Screenshots and videos are not masked, so avoid pages that display a secret.
 
-1. Click the **Environment Manager** icon in the left sidebar (gear icon).
-2. Select **User Settings** → **Environment Variables**, or navigate directly from the Environment Manager.
+## Use a variable in a test
 
-![Navigation path to Environment Variables in the sidebar](/assets/environment-manager/nav-highlight.png)
+Write the key with an exclamation mark, in a step field or in the target URL:
 
----
-
-## Creating an Environment
-
-If you only need one set of values (common for most projects), the **Default** environment is automatically created for every workspace. To add additional environments:
-
-1. Click **+ New Environment**.
-2. Enter a name (e.g., `Staging`).
-3. Click **Create**.
-
----
-
-## Adding Variables to an Environment
-
-1. Select the target environment from the dropdown.
-2. Click **+ Add Variable**.
-3. Fill in:
-   - **Key** — the variable name you will reference in tests (e.g., `baseUrl`)
-   - **Value** — the actual value for this environment
-   - **Type** — `config` (visible) or `secret` (masked, use for passwords/tokens)
-4. Click **Save**.
-
-![Add Variable form with Key, Value, and Type fields](/assets/environment-manager/add-variable.png)
-
-> **Important:** Secret variable values are masked immediately after saving and cannot be retrieved in plaintext from the UI. Store them somewhere safe before saving.
-
----
-
-## Using Global Variables in Tests
-
-Reference any global variable in test step inputs, URLs, headers, or assertion values using double curly braces:
-
-```
-{{baseUrl}}/api/v1/users
-{{adminEmail}}
-{{authToken}}
+```text
+{{!baseUrl}}/login
 ```
 
-Robonito resolves these at runtime against the environment you selected in the Execution Configuration. If a variable key is not found in the active environment, the placeholder is left as-is and the step may fail.
+You can also type `{{` and choose from the list. If you point to a variable that does not exist yet, Robonito offers to create it in the current environment.
 
----
+## Run one test in several environments
 
-## Selecting an Environment at Execution Time
+1. Create an environment for each deployment.
+2. Add the same keys to each one, with different values.
+3. When you execute the test, select the **Environment**.
 
-When you click **Execute** on any test case or suite, the **Execution Configuration** dialog lets you choose the target Environment. The selected environment's variables are injected for that run only — switching environments does not alter any test steps permanently.
+| Key | Staging | Production |
+| --- | --- | --- |
+| `baseUrl` | `https://staging.example.com` | `https://www.example.com` |
+| `adminUser` | `qa-admin@example.com` | `monitor@example.com` |
 
-![Execution Configuration dialog showing the Environment dropdown](/variables/variables-execution-config-env.png)
+## Update a variable from a test
 
----
+A **Set Environment Variable** step writes a local variable into an existing environment variable. The change is permanent and affects every test that uses the environment. Avoid it in tests that run in parallel.
 
-## Updating a Global Variable Mid-Test
+## Troubleshooting
 
-You can update a global variable's value during a test run using the **Environment Variable** step. This is useful for propagating a dynamically-generated value (like a login token) to later tests in the same suite execution.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A step types `VARIABLE_NOT_FOUND` | The key does not exist in the selected environment | Add it, or select another environment. Keys must match exactly. |
+| Recording stops with "URL variables not found" | The target URL uses a missing variable | Add the variable, then record again. |
+| **Edit** is not available | Your role cannot write environments | See [Roles and permissions](/docs/organization/roles-permissions). |
 
-### How it works
+## Related
 
-1. Add a **Local Variable** step to capture the value from the UI or API response.
-2. Immediately after, insert an **Environment Variable** step.
-3. Set the **Local variable** field to the previously captured value (e.g., `{{!authToken}}`).
-4. Set the **Environment variable** field to the global key you want to update (e.g., `authToken`).
-
-When the test runs, the Environment Variable step writes the captured live value into `authToken` for the remainder of the suite execution.
-
-![Environment Variable step editor for updating a global variable mid-test](/variables/variables-env-step-editor.png)
-
----
-
-## Secret Variables
-
-Secret variables are designed for sensitive values that should never appear in logs or the UI:
-
-- The value is **masked** (`••••••••`) immediately after saving.
-- It is never included in execution reports or exported logs.
-- To update a secret, type a new value and save — the old value is replaced.
-
-> Use secret variables for: passwords, API keys, bearer tokens, private keys, and any PII.
-
----
-
-## Tips
-
-- Keep variable **keys consistent** across environments (same key name, different values). Tests reference keys, not values directly.
-- If a test fails with `{{baseUrl}}` appearing literally in a URL, it means no matching variable was found in the active environment — check for typos in the key name.
-- You can mix global variables, local variables, data source references, and random value generators in the same input field.
+- [Variables](/docs/variables)
+- [Environment manager](/docs/environment-manager)
+- [Variables in API tests](/docs/api-testing/variables-in-api)

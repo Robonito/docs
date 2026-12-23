@@ -1,211 +1,67 @@
 # AI Studio
 
-AI Studio is Robonito's autonomous testing agent. Instead of recording clicks manually, you describe what you want to test in plain language, and the AI agent browses your application, generates test steps, saves them as real test cases, and even classifies failures — all without writing a single line of code.
+AI Studio is a chat workspace where an AI agent explores your web app or API, drafts test cases, runs them and saves them to a suite.
 
-![AI Studio main interface showing the chat panel, browser mirror, and platform selector](/ai-studio/ai-studio-overview.png)
+<Note title="Beta" type="note">
+AI Studio carries a **Beta** badge in the app. Review generated tests before you rely on them.
+</Note>
 
-## Start here
+## What you can do
 
-| I want to… | Go to |
-|---|---|
-| Run my first AI-generated test | [**Quick start →**](/docs/ai-studio/quick-start) |
-| Understand the key terms (thread, suite, persona, HITL, recipe) | **[Concepts →**](/docs/ai-studio/concepts) |
-| Run the web agent from a terminal or call the API | **[Advanced — CLI and API →**](/docs/ai-studio/cli-api) |
+| Goal | Where to start |
+| --- | --- |
+| Generate and run a web test from a description | [Quick start](/docs/ai-studio/quick-start) |
+| Approve a plan before the agent acts, or map a whole app | [Choose an agent mode](/docs/ai-studio/agent-modes) |
+| Add responsive, accessibility or performance checks to a run | [Testing focus](/docs/ai-studio/testing-focus) |
+| Test the way a particular kind of user would | [Test as a persona](/docs/ai-studio/personas) |
+| Answer the agent's questions and approve its work | [Human-in-the-loop](/docs/ai-studio/human-in-the-loop) |
+| Use your own model provider or a local model | [Configure provider & model](/docs/ai-studio/provider-models) |
+| Look up a control, limit or message | [Reference](/docs/ai-studio/reference) |
 
-This page is an overview. The deeper, task-based guides live in the sections below and in the sidebar.
+## Supported platforms
 
----
+| Platform | Status in AI Studio |
+| --- | --- |
+| Web | Available. This is the default. |
+| API | Available. The agent works without a browser and shows API test drafts in the chat. |
+| Android, iOS, Desktop | Not available. The buttons are disabled and marked as coming soon. |
 
-## What AI Studio Can Do
+To test a mobile app, see [Mobile Testing](/docs/mobile-testing).
 
-- **Generate test cases from a natural language description** — describe a user flow and the agent executes it on a live browser, capturing each step automatically.
-- **Explore your application autonomously** — the agent crawls your entire app surface using a breadth-first strategy and maps all discovered pages and interactions.
-- **Plan before acting** — in Plan Mode, the agent researches your goal and presents a step-by-step strategy for your approval before touching the browser.
-- **Classify bugs** — when a test run fails, the agent analyzes the failure and labels it as a real bug, environment issue, broken selector, or flaky test.
-- **Save directly to your test suite** — generated test cases are one click away from being added to any suite in your workspace.
-- **Support multiple AI providers** — use Robonito's default model or bring your own API key for Anthropic Claude, OpenAI GPT, Google Gemini, OpenRouter, NVIDIA NIM, or a local Ollama model.
+## Open AI Studio
 
----
+1. Select a workspace.
+2. In the left sidebar, select **AI Studio**.
 
-## Supported Platforms
+The page shows the message box and the text "What do you want to test?".
 
-AI Studio works across all test platforms Robonito supports:
+## Find your way around
 
-| Platform | Description |
-|---|---|
-| **Web** | Automates a Chromium browser against any web application |
-| **API** | Generates API test cases from endpoint descriptions or Postman collections |
-| **Android** | Controls an Android emulator via ADB — requires Mobile Setup |
-| **iOS** | Controls an iOS simulator via Appium — requires macOS with Apple Silicon |
-| **Desktop** | Automates desktop application workflows |
+![AI Studio page with the chat list, platform buttons and an empty message box](/ai-studio/overview.png)
 
----
+| Area | What it contains |
+| --- | --- |
+| Left pane | **New chat**, **Search chats and suites**, **Suites** (suites that have AI Studio chats) and **Recents** |
+| Header | **Back to Test Explorer**, **Chat history**, the model selector and provider settings |
+| Platform row | The platform buttons and the session timeout |
+| Token tracker | How much of the model's context the chat uses, with expandable **Usage details** |
+| Chat | Your messages, the agent's activity, test case cards and requests for your input |
+| Suite strip and message box | The suite the chat saves to, attachments, and the run controls |
+| Results pane | The live browser during a web run. It collapses when no run is active and opens when you send. |
 
-## Agent Modes
+Press `Alt+A` to switch between AI Studio and Test Explorer. In Test Explorer, a chat badge with the tooltip **Open AI Studio conversation** marks suites and test cases that came from a chat.
 
-The **mode** sets *how* the agent approaches your goal. It appears in the input toolbar for the **Web** platform.
+## Keep working while a run continues
 
-### Default Mode
-The agent immediately begins interacting with the application, translating your natural language prompt into browser actions, validating results, and generating automated test steps as it goes.
+A run does not stop when you leave AI Studio. On other pages, a panel in the lower-right corner lists the agent runs in the background.
 
-### Plan Mode
-The agent first analyzes your goal and produces a **Strategic Plan** — an interactive step-by-step breakdown of its intended approach. You review, refine, and approve the plan before the agent touches the browser. Once approved, the agent executes the plan and presents a review card to save the resulting test case.
+- Select a run to return to its chat.
+- **Needs you** means the agent is waiting for an answer or an approval.
+- Select **Stop this run** to end it.
 
-To activate: click the **Plan** toggle in the input toolbar before sending your message.
+## Related
 
-![Plan Mode approval card showing the strategic plan before execution](/ai-studio/ai-studio-plan-mode.png)
-
-### Explore Mode (Web only)
-The agent autonomously explores your application in resumable segments:
-- Walks real end-to-end user journeys (signup, search, checkout) and saves distinct tests directly to your suite.
-- Employs an **Explore Save Guard** with suite-wide behaviour deduplication and value gating so you don't accumulate duplicate or trivial tests.
-- Automatically captures the initial login flow as an Auth Test and replaces repetitive downstream logins with lightweight `REUSE_TEST` steps.
-- Generates synthetic form data dynamically with unmasked test values.
-- Discovers broken business rules (e.g. incorrect price totals or invalid state transitions) and automatically logs them as bugs while saving failing regression checks.
-- Validates backend server rules using the browser's active session (`BROWSER_SESSION`).
-
-To activate: click the **Explore** toggle in the input toolbar.
-
-![Explore Mode Site Map tab showing a visual graph of discovered pages](/ai-studio/ai-studio-explore-sitemap.png)
-
-> Plan and Explore are mutually exclusive — choose one per run. See [Choose an agent mode](/docs/ai-studio/agent-modes).
-
----
-
-## Configure the AI Model
-
-Click the model selector dropdown to choose the provider and model:
-
-- **Robonito (Default)** — fully managed, no API key needed.
-- **Anthropic Claude** — Claude Sonnet 4.6, Opus 4.6, or Haiku 4.5.
-- **OpenAI GPT** — GPT-5.5, GPT-5.4 Mini, or GPT-4.1.
-- **Google Gemini** — Gemini 3.1 Pro, 3 Flash, 2.5 Flash, or 3.1 Flash Lite.
-- **OpenRouter** — browse hundreds of models from a single API key.
-- **NVIDIA NIM** — browse NVIDIA's NIM model catalog.
-- **Ollama (Local)** — run any locally installed Ollama model on your machine.
-
-![Model selector dropdown showing all available AI providers](/ai-studio/ai-studio-model-selector.png)
-
-> **Managed Keys:** Enterprise provider keys are pre-configured by the Robonito team on your workspace during onboarding. Custom Bring-Your-Own-Key (BYOK) configurations can also be managed in **Settings → External APIs**. See [Configure a provider and model](/docs/ai-studio/provider-models).
-
----
-
-## Test as a Persona
-
-The agent can adopt a **persona** — a real user of the application under test (a clinician, a call-center agent, a sales rep, …) — and exercise your app the way that person would, while still applying QA discipline. Ten personas ship by default, and you can add your own.
-
-> See [Test as a persona](/docs/ai-studio/personas) and [Persona testing — demo sites](/docs/ai-studio/personas#demo-sites).
-
----
-
-## Attaching Context
-
-You can give the agent richer context before it starts:
-
-- **Files** — attach text files, images (screenshots/mockups), or documents using the **Attach** (paperclip) button.
-- **Figma frames** — type `/figma` in the chat to link a Figma frame URL. The agent uses the design as a reference for what the UI should look like.
-- **GitHub files** — type `/github` to link a specific file or PR for context.
-- **Jira issues** — type `/jira` to attach a Jira issue. The agent reads the acceptance criteria and uses it to design the test.
-- **Linear issues** — type `/linear` to link a Linear issue.
-- **Asana tasks** — type `/asana` to link an Asana task.
-
-![Slash-command menu in the chat input showing /figma, /github, /jira, /linear, /asana options](/ai-studio/ai-studio-slash-commands.png)
-
----
-
-## Human-in-the-Loop (HITL)
-
-During a complex flow, the agent may pause and ask for your help — for example, when it encounters a CAPTCHA, a 2FA prompt it cannot solve, or an ambiguous UI state. A **HITL card** appears in the chat asking you to take over the browser momentarily. Once you complete the blocked step, choose whether to **teach** the agent the action, **resume** without teaching, or **reject** — and the agent continues or ends accordingly.
-
-![Human-in-the-loop takeover card with Take Over and Resume buttons](/ai-studio/ai-studio-hitl.png)
-
-> See [Human-in-the-loop](/docs/ai-studio/human-in-the-loop).
-
----
-
-## Add a Testing Focus
-
-For **Web** platform, opt in to specialist lanes **before** the run:
-
-- **Responsive** — check the page across multiple device viewports.
-- **Accessibility** — automated accessibility conformance.
-- **Performance** — Core Web Vitals plus network metrics.
-
-> See [Add a testing focus](/docs/ai-studio/testing-focus).
-
----
-
-## Saving Generated Test Cases
-
-When the agent finishes, a test case card appears inline in the chat showing the generated steps. To save it:
-
-1. Click **Save to Suite** on the test case card.
-2. Select the target suite from the dropdown.
-3. Click **Save**. The card shows a ✓ **Saved** indicator and the test case is immediately available in your Test Explorer.
-
-![Generated test case card with Save to Suite button and suite selector dropdown](/ai-studio/ai-studio-save-test.png)
-
----
-
-## Session History, Rewind & Fork
-
-Every AI Studio conversation is saved as a **Thread**. To revisit a past session:
-
-1. Click the **History** icon (clock icon) in the AI Studio header.
-2. Browse your thread history — each entry shows the original prompt and the platform used.
-3. Click any thread to resume it. The agent loads the full conversation context and can continue from where you left off.
-
-You can also **rewind** a thread to an earlier point, or **fork** it into a new conversation.
-
-![History drawer showing a list of past AI Studio threads](/ai-studio/ai-studio-history.png)
-
-> See [Thread history, rewind & fork](/docs/ai-studio/thread-history).
-
----
-
-## Bug Classification
-
-After an AI-generated test is saved and executed, if a step fails, AI Studio classifies the failure:
-
-| Classification | Meaning |
-|---|---|
-| `real_bug` | A genuine defect in the application |
-| `env_issue` | The environment was misconfigured or unavailable |
-| `selector_broken` | The UI element's selector changed since recording |
-| `flaky` | The step passes sometimes and fails other times |
-| `inconclusive` | Not enough evidence to classify |
-
-Classifications are shown as colored pills in the chat alongside severity (`low`, `medium`, `high`). Use the **Log Issue** button on any bug pill to create a Jira, Linear, or Asana issue directly from the failure.
-
-![Bug classification pill showing type, severity, and Log Issue button](/ai-studio/ai-studio-bug-pill.png)
-
----
-
-## Token Usage
-
-A **Token Tracker** in the AI Studio header shows real-time token consumption for the current session — input tokens, output tokens, and tokens-per-minute. This is especially useful when using models billed by the token (Anthropic, OpenAI, Google). The tracker resets at the start of each new thread.
-
----
-
-## Mobile Testing with AI Studio
-
-For Android and iOS platforms, the agent mirrors the device screen live and interacts via touch events (tap, swipe, type) just like a human tester. Select the target device from the **Device** dropdown when using Android or iOS mode.
-
-> See also: [Mobile Setup →](/docs/mobile-testing/mobile-setup)
-
----
-
-## All AI Studio docs
-
-| Topic | Page |
-|---|---|
-| First run, end to end | [Quick start](/docs/ai-studio/quick-start) |
-| Key terms explained | [Concepts](/docs/ai-studio/concepts) |
-| Default / Plan / Explore | [Choose an agent mode](/docs/ai-studio/agent-modes) |
-| Test as a user | [Personas](/docs/ai-studio/personas) |
-| Answer questions / take over | [Human-in-the-loop](/docs/ai-studio/human-in-the-loop) |
-| Responsive / a11y / performance | [Testing focus](/docs/ai-studio/testing-focus) |
-| Pick a provider & model | [Provider & model](/docs/ai-studio/provider-models) |
-| Rewind / fork a thread | [Thread history](/docs/ai-studio/thread-history) |
-| Slash commands, models, flags, API | [Reference](/docs/ai-studio/reference) |
-| Terminal & app-server API | [Advanced — CLI and API](/docs/ai-studio/cli-api) |
+- [Quick start](/docs/ai-studio/quick-start)
+- [Concepts](/docs/ai-studio/concepts)
+- [Test Suites](/docs/suites)
+- [Saved logins](/docs/web-testing/saved-logins)

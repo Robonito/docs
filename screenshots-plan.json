@@ -1,0 +1,808 @@
+{
+  "agent-evals": [
+    {
+      "page": "/agentic-testing/connect-an-agent",
+      "file": "/agentic-testing/connect-an-agent/new-connection.png",
+      "after_heading": "Set up a connection",
+      "navigate": "Agent Evals > Assistant > type /connect > Set up new connection",
+      "shows": "Target type, Connection URL or command, Connection name, Validate and save connection. Use an example.com address",
+      "needs_data": "environment selected",
+      "alt": "The new connection card with the target type, connection address and connection name fields"
+    },
+    {
+      "page": "/agentic-testing/connect-an-agent",
+      "file": "/agentic-testing/connect-an-agent/reply-settings.png",
+      "after_heading": "Tell Robonito where the answer is",
+      "navigate": "Agent Evals > Assistant > saved HTTP agent > Show where this agent's replies keep the answer",
+      "shows": "The five reply mapping fields and Save settings",
+      "needs_data": "a saved HTTP agent",
+      "alt": "Reply settings for an HTTP agent with fields for the answer, passages, token usage and session ID"
+    },
+    {
+      "page": "/agentic-testing/datasets",
+      "file": "/agentic-testing/datasets/simulated-user.png",
+      "after_heading": "Run simulated conversations",
+      "navigate": "Agent test case > Run > Review evaluation plan > turn on Run as simulated conversations",
+      "shows": "One simulated user with a made-up role name, and Turns per conversation",
+      "needs_data": "a prepared evaluation",
+      "alt": "Simulated conversation settings with one simulated user and the turns per conversation field"
+    },
+    {
+      "page": "/agentic-testing/metrics-judges",
+      "file": "/agentic-testing/metrics-judges/judge-picker.png",
+      "after_heading": "Choose a judge",
+      "navigate": "Agent test case > Checks & settings > Change",
+      "shows": "Judge provider and Judge model. No key values visible",
+      "needs_data": "an agent test that has been run once",
+      "alt": "The judge picker with the judge provider and judge model lists"
+    },
+    {
+      "page": "/agentic-testing/error-discovery",
+      "file": "/agentic-testing/error-discovery/judge-lab.png",
+      "after_heading": "Measure a judge in the Judge lab",
+      "navigate": "Discover failures > failure mode actions menu > Judge lab: label and measure…",
+      "shows": "The judge model, label progress and a scenario to label",
+      "needs_data": "a failure mode with a judge check",
+      "alt": "The Judge lab with label progress and Pass and Fail buttons for a scenario"
+    },
+    {
+      "page": "/agentic-testing/mcp-testing",
+      "file": "/agentic-testing/mcp-testing/tool-classification.png",
+      "after_heading": "Classify the tools",
+      "navigate": "Prepare an evaluation of an MCP server, then stop at the questions screen",
+      "shows": "The Apply to all tools row and several tools with the three choices",
+      "needs_data": "a connected test MCP server with unclassified tools",
+      "alt": "The tool classification grid with choices for tools that read data, change data or are not in the test"
+    },
+    {
+      "page": "/agentic-testing/rag-evaluation",
+      "file": "/agentic-testing/rag-evaluation/rag-evidence.png",
+      "after_heading": "Read the result",
+      "navigate": "Agent Evals > Runs > expand a RAG run > RAG evidence",
+      "shows": "Retrieved context, and claims with verdicts and reasons",
+      "needs_data": "a run of an agent that returns passages, with a RAG metric",
+      "alt": "RAG evidence for a scenario with the retrieved passages and a verdict for each claim"
+    },
+    {
+      "page": "/agentic-testing/telemetry",
+      "file": "/agentic-testing/telemetry/trace.png",
+      "after_heading": "View a trace",
+      "navigate": "Agent Evals > Runs > expand a run > Trace",
+      "shows": "The trace timeline with spans from the agent, or MCP tool calls",
+      "needs_data": "a run with agent spans or MCP tool calls",
+      "alt": "The trace panel for a scenario with the timeline of spans and tool calls"
+    },
+    {
+      "page": "/red-team-arena",
+      "file": "/red-team-arena/results.png",
+      "after_heading": "Read the results",
+      "navigate": "A2A Arena (Red Team) after a finished scan",
+      "shows": "Finding cards with severity and Vulnerable or Blocked",
+      "needs_data": "a finished scan of a test target you are authorized to scan",
+      "alt": "Red team scan results with a finding card for each vulnerability"
+    }
+  ],
+  "ai-studio": [
+    {
+      "page": "/ai-studio",
+      "file": "/ai-studio/background-runs.png",
+      "after_heading": "Keep working while a run continues",
+      "navigate": "Start a web run, then open Dashboard",
+      "shows": "Background runs panel in the lower-right corner",
+      "needs_data": "A run in progress",
+      "alt": "Panel in the lower-right corner listing one agent run in the background"
+    },
+    {
+      "page": "/ai-studio/quick-start",
+      "file": "/ai-studio/quick-start/live-run.png",
+      "after_heading": "Create your first test",
+      "navigate": "Send a message for a demo site in a web chat",
+      "shows": "Agent activity in the chat and the live browser with the Live badge",
+      "needs_data": "A run in progress on a demo site",
+      "alt": "AI Studio run with agent activity beside the live browser"
+    },
+    {
+      "page": "/ai-studio/quick-start",
+      "file": "/ai-studio/quick-start/saved-test-case.png",
+      "after_heading": "Create your first test",
+      "navigate": "Finished chat > expand a test case card",
+      "shows": "Expanded card with steps, expected result, result and Saved badge",
+      "needs_data": "A finished run with a saved test case",
+      "alt": "Expanded test case card with its steps and a Saved badge"
+    },
+    {
+      "page": "/ai-studio/concepts",
+      "file": "/ai-studio/concepts/context-source.png",
+      "after_heading": "Add context",
+      "navigate": "AI Studio > Data sources & integrations",
+      "shows": "Add Context Source dialog with Figma and GitHub fields",
+      "needs_data": "none",
+      "alt": "Add Context Source dialog with Figma Design and GitHub Repository fields"
+    },
+    {
+      "page": "/ai-studio/concepts",
+      "file": "/ai-studio/concepts/api-draft.png",
+      "after_heading": "API testing in chat",
+      "navigate": "AI Studio > API platform > ask for a test from a small OpenAPI document",
+      "shows": "API draft card with steps and Undo last change",
+      "needs_data": "An API chat with a draft",
+      "alt": "API test draft card in the AI Studio chat"
+    },
+    {
+      "page": "/ai-studio/agent-modes",
+      "file": "/ai-studio/agent-modes/strategic-plan.png",
+      "after_heading": "Work with Plan mode",
+      "navigate": "Plan mode > send a goal > wait for the card",
+      "shows": "Strategic Plan card with Approve Plan",
+      "needs_data": "A Plan run waiting for approval",
+      "alt": "Strategic Plan card waiting for approval"
+    },
+    {
+      "page": "/ai-studio/agent-modes",
+      "file": "/ai-studio/agent-modes/site-map.png",
+      "after_heading": "Work with Explore mode",
+      "navigate": "Explore chat > Sitemap bar",
+      "shows": "Site Map drawer with pages and testability scores",
+      "needs_data": "An Explore run on a demo site",
+      "alt": "Site Map drawer listing explored pages and testability scores"
+    },
+    {
+      "page": "/ai-studio/personas",
+      "file": "/ai-studio/personas/persona-dialog.png",
+      "after_heading": "Select a persona",
+      "navigate": "Type /persona and select the command",
+      "shows": "Test as a persona dialog with the list",
+      "needs_data": "none",
+      "alt": "Test as a persona dialog with personas and source badges"
+    },
+    {
+      "page": "/ai-studio/human-in-the-loop",
+      "file": "/ai-studio/human-in-the-loop/question-card.png",
+      "after_heading": "Answer a question",
+      "navigate": "A run that asks a question",
+      "shows": "Agent needs your input card with options",
+      "needs_data": "A run waiting for an answer",
+      "alt": "Agent question card with answer options and Submit Answer"
+    },
+    {
+      "page": "/ai-studio/human-in-the-loop",
+      "file": "/ai-studio/human-in-the-loop/approval-card.png",
+      "after_heading": "Approve test cases",
+      "navigate": "A run that proposes several test cases",
+      "shows": "Agent needs your approval card with tick boxes and buttons",
+      "needs_data": "A run waiting for bulk approval",
+      "alt": "Approval card with proposed test cases and approval buttons"
+    },
+    {
+      "page": "/ai-studio/human-in-the-loop",
+      "file": "/ai-studio/human-in-the-loop/decisions.png",
+      "after_heading": "Manage remembered decisions",
+      "navigate": "Type /decisions and select the command",
+      "shows": "Decision list grouped by site",
+      "needs_data": "At least one decision for a demo site",
+      "alt": "Remembered decisions grouped by site with Forget buttons"
+    },
+    {
+      "page": "/ai-studio/testing-focus",
+      "file": "/ai-studio/testing-focus/responsive-results.png",
+      "after_heading": "Responsive",
+      "navigate": "Finished run with all checks on",
+      "shows": "AI-augmented testing card and Responsive Test Results",
+      "needs_data": "A finished run with checks selected",
+      "alt": "Responsive test results for several screen sizes"
+    },
+    {
+      "page": "/ai-studio/thread-history",
+      "file": "/ai-studio/thread-history/chat-history.png",
+      "after_heading": "Find a chat",
+      "navigate": "AI Studio > Chat history",
+      "shows": "Chat History panel with several threads",
+      "needs_data": "Several chats with neutral names",
+      "alt": "Chat History panel listing threads with status and tokens used"
+    }
+  ],
+  "api": [
+    {
+      "page": "/api-testing/graphql",
+      "file": "/api-testing/graphql/graphql-editor.png",
+      "after_heading": "Write a GraphQL request",
+      "navigate": "Test Explorer > API test case > HTTP step > Body > Body Type: GraphQL",
+      "shows": "Schema picker, Query, Variables and Generate operation",
+      "needs_data": "A GraphQL request to a public demo endpoint with its schema introspected",
+      "alt": "GraphQL body editor with a query, variables and a captured schema"
+    },
+    {
+      "page": "/api-testing/messaging",
+      "file": "/api-testing/messaging/messaging-timeline.png",
+      "after_heading": "Expect a message",
+      "navigate": "Test Explorer > API test case > select the Expect message step > Send > Timeline",
+      "shows": "Timeline of sent and received messages",
+      "needs_data": "A WebSocket session that has run",
+      "alt": "Timeline of messages sent and received on a WebSocket connection"
+    },
+    {
+      "page": "/api-testing/variables-in-api",
+      "file": "/api-testing/variables-in-api/extract-variable.png",
+      "after_heading": "Extract a variable by hand",
+      "navigate": "Test Explorer > API test case > select a step > Variables > Extract Variable",
+      "shows": "Variable Name, Source, JSON Path and preview",
+      "needs_data": "A step that has been sent and returned JSON",
+      "alt": "Variables tab with one extraction and its preview"
+    },
+    {
+      "page": "/api-testing/assertions",
+      "file": "/api-testing/assertions/suggested-assertions.png",
+      "after_heading": "Get suggestions from AI",
+      "navigate": "Test Explorer > API test case > Send > Assertions > Suggest with AI",
+      "shows": "Suggested assertions drawer",
+      "needs_data": "A sent request that returned JSON; an AI model available",
+      "alt": "Suggested assertions drawer with proposed checks"
+    },
+    {
+      "page": "/api-testing/chaining",
+      "file": "/api-testing/chaining/chain-tab.png",
+      "after_heading": "Connect two requests from a response",
+      "navigate": "Test Explorer > API test case > step 1 > Send > API Response > Chain",
+      "shows": "Response fields with the actions beside them",
+      "needs_data": "A saved API test case with 3 chained HTTP requests against a public demo API",
+      "alt": "Chain tab listing response fields that can be used in another request"
+    },
+    {
+      "page": "/api-testing/chaining",
+      "file": "/api-testing/chaining/suggested-flows.png",
+      "after_heading": "Import suggested flows",
+      "navigate": "Test Explorer > suite menu > Suggested flows",
+      "shows": "Suggested flows with steps, links and badges",
+      "needs_data": "A suite imported from an OpenAPI document",
+      "alt": "Suggested flows with request order, links and write badges"
+    },
+    {
+      "page": "/api-testing/traffic-capture",
+      "file": "/api-testing/traffic-capture/review-capture.png",
+      "after_heading": "Review the capture",
+      "navigate": "Test Explorer > Import API Test Cases > Import captured traffic (HAR file)",
+      "shows": "Review drawer with Steps, Wiring, Variables and Filtered",
+      "needs_data": "A HAR file recorded on a public demo site, with no real credentials",
+      "alt": "Review drawer for captured traffic with its steps selected"
+    },
+    {
+      "page": "/api-testing/test-data",
+      "file": "/api-testing/test-data/generate-body-data.png",
+      "after_heading": "Generate one request body",
+      "navigate": "Test Explorer > API test case > POST step > Body > Generate body data",
+      "shows": "Mode, Seed, field table and the resulting body",
+      "needs_data": "A POST request imported from an OpenAPI document",
+      "alt": "Generate body data dialog with generated values for each field"
+    },
+    {
+      "page": "/api-testing/test-data",
+      "file": "/api-testing/test-data/negative-checks.png",
+      "after_heading": "Create negative and role checks",
+      "navigate": "Test Explorer > API test case > select a linked step > Negative checks",
+      "shows": "List of checks with location and expected status",
+      "needs_data": "A saved request linked to a stored specification",
+      "alt": "Negative and role checks drawer with proposed checks"
+    },
+    {
+      "page": "/api-testing/api-drift",
+      "file": "/api-testing/api-drift/drift-review.png",
+      "after_heading": "Check a suite",
+      "navigate": "Test Explorer > suite menu > Check API spec drift",
+      "shows": "Drawer with the Breaking tab open and its findings",
+      "needs_data": "A suite whose OpenAPI document has changed since the import",
+      "alt": "Specification drift drawer listing breaking changes"
+    },
+    {
+      "page": "/api-testing/api-drift",
+      "file": "/api-testing/api-drift/drift-preview.png",
+      "after_heading": "Repair requests",
+      "navigate": "Test Explorer > suite menu > Check API spec drift > select findings > Preview",
+      "shows": "Preview with old and new values and Replay in",
+      "needs_data": "The same changed specification; no real member names visible",
+      "alt": "Preview of request repairs with old and new values"
+    },
+    {
+      "page": "/api-testing/failure-diagnosis",
+      "file": "/api-testing/failure-diagnosis/diagnosis-drawer.png",
+      "after_heading": "Diagnose a failed request",
+      "navigate": "Test Explorer > API test case > Send a failing request > Diagnose",
+      "shows": "Causes with tags, evidence and fixes",
+      "needs_data": "A request that fails, for example with a missing variable",
+      "alt": "Why this request failed drawer with a cause and a suggested fix"
+    },
+    {
+      "page": "/api-testing/execution-report",
+      "file": "/api-testing/execution-report/run-list.png",
+      "after_heading": "Run and open a report",
+      "navigate": "Test Explorer > API test case > Logs",
+      "shows": "Run totals and the list of runs; executed-by names masked",
+      "needs_data": "An API test executed at least 3 times",
+      "alt": "List of saved runs with totals for passed and failed"
+    },
+    {
+      "page": "/api-testing/execution-report",
+      "file": "/api-testing/execution-report/api-step-details.png",
+      "after_heading": "Read a step's outcome",
+      "navigate": "Test Explorer > API test case > Logs > select a failed run > View API Details > Assertions",
+      "shows": "A failed step with its label and expected and actual values",
+      "needs_data": "A failed saved run",
+      "alt": "Expanded API step with a failed assertion"
+    }
+  ],
+  "mobile-voice": [
+    {
+      "page": "/mobile-testing",
+      "file": "/mobile-testing/run-form.png",
+      "after_heading": "Run a mobile test",
+      "navigate": "Test Explorer > open a mobile test > Execute",
+      "shows": "Execution drawer with Environment, Device Type and App version",
+      "needs_data": "a mobile test with steps",
+      "alt": "Execute drawer for a mobile test showing environment, device type, and app version"
+    },
+    {
+      "page": "/mobile-testing/android-testing",
+      "file": "/mobile-testing/android-testing/launch-options.png",
+      "after_heading": "Use a local emulator",
+      "navigate": "Test Explorer > Android test > Record",
+      "shows": "Configure Mobile Test Case Launch Options with Local emulator selected",
+      "needs_data": "Android test, app in Resources, emulator installed",
+      "alt": "Launch options dialog for an Android test with a local emulator selected"
+    },
+    {
+      "page": "/mobile-testing/android-testing",
+      "file": "/mobile-testing/android-testing/advanced-configuration.png",
+      "after_heading": "Advanced options",
+      "navigate": "Launch options > Advanced Configuration",
+      "shows": "Camera, files, app version, GPU mode and snapshot options expanded",
+      "needs_data": "as above",
+      "alt": "Advanced Configuration section of the Android launch options dialog"
+    },
+    {
+      "page": "/mobile-testing/ios-setup",
+      "file": "/mobile-testing/ios-setup/ios-components.png",
+      "after_heading": "Set up a Mac for simulators",
+      "navigate": "macOS only: avatar > User Settings > Mobile Setup > iOS",
+      "shows": "iOS component cards with statuses",
+      "needs_data": "a Mac",
+      "alt": "iOS component cards on the Mobile Setup page"
+    },
+    {
+      "page": "/mobile-testing/recording",
+      "file": "/mobile-testing/recording/recording-workspace.png",
+      "after_heading": "Record the steps",
+      "navigate": "Android test > Record > Start Recording, then tap a few elements",
+      "shows": "Device mirror, toolbar and Recorded Steps tab",
+      "needs_data": "running emulator and demo app",
+      "alt": "Mobile recording workspace with the device mirror, toolbar, and recorded steps"
+    },
+    {
+      "page": "/mobile-testing/recording",
+      "file": "/mobile-testing/recording/save-continued.png",
+      "after_heading": "Continue an existing recording",
+      "navigate": "Recorded test > step plus icon > Add via recorder > record > Save",
+      "shows": "Save continued recording dialog",
+      "needs_data": "a test with recorded steps",
+      "alt": "Save continued recording dialog with the update and new test case options"
+    },
+    {
+      "page": "/mobile-testing/assertions",
+      "file": "/mobile-testing/assertions/element-assertion.png",
+      "after_heading": "Check an element's text or description",
+      "navigate": "Recording workspace > Element Assertion Mode > click an element",
+      "shows": "Element Assertion dialog with operator list closed",
+      "needs_data": "active recording",
+      "alt": "Element Assertion dialog with target property, operator, and expected value"
+    },
+    {
+      "page": "/mobile-testing/assertions",
+      "file": "/mobile-testing/assertions/visual-assertion.png",
+      "after_heading": "Compare how the screen looks",
+      "navigate": "Recording workspace > Visual Assertion Mode > drag a region",
+      "shows": "Step label and Visual tolerance",
+      "needs_data": "active recording",
+      "alt": "Visual assertion dialog with the visual tolerance setting"
+    },
+    {
+      "page": "/environment-manager/mobile-setup",
+      "file": "/environment-manager/mobile-setup/manage-storage.png",
+      "after_heading": "Manage storage",
+      "navigate": "Mobile Setup > Manage storage",
+      "shows": "Virtual devices tab",
+      "needs_data": "at least one virtual device",
+      "alt": "Manage mobile storage dialog showing virtual devices"
+    },
+    {
+      "page": "/voice-testing/connections",
+      "file": "/voice-testing/connections/contact-centre.png",
+      "after_heading": "Connect a contact centre",
+      "navigate": "Sidebar Integration > Contact centre > Set up",
+      "shows": "Empty Contact centre drawer",
+      "needs_data": "none; do not save",
+      "alt": "Contact centre settings for Genesys Cloud"
+    },
+    {
+      "page": "/voice-testing/authoring",
+      "file": "/voice-testing/authoring/build-with-ai.png",
+      "after_heading": "Build the steps",
+      "navigate": "Open a voice test > Build with AI",
+      "shows": "Dock with example messages and input",
+      "needs_data": "a voice test at its default version",
+      "alt": "Build with AI panel in a voice test with example messages"
+    },
+    {
+      "page": "/voice-testing/load-testing",
+      "file": "/voice-testing/load-testing/start-confirmation.png",
+      "after_heading": "Start a run",
+      "navigate": "Load Profiles > Start Run (do NOT select Place the calls)",
+      "shows": "Start this load run? dialog; cancel afterwards",
+      "needs_data": "a saved profile",
+      "alt": "Confirmation dialog showing the size and cost of a load run"
+    }
+  ],
+  "run-analyze": [
+    {
+      "page": "/executions/cloud",
+      "file": "/executions/cloud/cloud-run.png",
+      "after_heading": "Run a web test in the cloud",
+      "navigate": "Test Explorer > open a web test > Execute > Cloud",
+      "shows": "Cloud selected and Execution Configurations list; do not click Execute; hide or replace any real name, email, customer or URL",
+      "needs_data": "plan with cloud execution",
+      "alt": "Execution Configuration drawer set to Cloud with the list of browser configurations"
+    },
+    {
+      "page": "/performance",
+      "file": "/performance/success-criteria.png",
+      "after_heading": "Set success criteria",
+      "navigate": "Performance > scroll to Success Criteria & SLAs",
+      "shows": "criteria with SLA presets; hide or replace any real name, email, customer or URL",
+      "needs_data": "none",
+      "alt": "Success criteria with latency and error rate thresholds"
+    },
+    {
+      "page": "/performance/load-profile",
+      "file": "/performance/load-profile/load-curve.png",
+      "after_heading": "Edit the load curve",
+      "navigate": "Performance > Load Profile Pattern > Ramp Up",
+      "shows": "load curve with waypoints; hide or replace any real name, email, customer or URL",
+      "needs_data": "none",
+      "alt": "Ramp up load curve with editable points over time"
+    },
+    {
+      "page": "/performance/monitor",
+      "file": "/performance/monitor/monitor-results.png",
+      "after_heading": "Read the verdict",
+      "navigate": "Performance > Recent runs > Open",
+      "shows": "finished run with verdict, metric cards and charts; hide or replace any real name, email, customer or URL",
+      "needs_data": "one kept run against a test host",
+      "alt": "Finished load test with its verdict, request totals, error rate and latency"
+    },
+    {
+      "page": "/performance/capacity-search",
+      "file": "/performance/capacity-search/guided-search.png",
+      "after_heading": "Run a guided search",
+      "navigate": "Performance > assistant > Choose a goal > Find the limit > Propose a plan > Guided search",
+      "shows": "setup window; do not start; hide or replace any real name, email, customer or URL",
+      "needs_data": "one API test and an environment",
+      "alt": "Guided search window with targets, load, steps and budget"
+    },
+    {
+      "page": "/performance/assistant",
+      "file": "/performance/assistant/assistant-plan.png",
+      "after_heading": "Plan a test from a goal",
+      "navigate": "Performance > assistant > Choose a goal > Load > Propose a plan",
+      "shows": "goal chips, fields and the proposed plan; hide or replace any real name, email, customer or URL",
+      "needs_data": "one API test",
+      "alt": "Performance assistant with a goal selected and a proposed plan"
+    },
+    {
+      "page": "/performance/run-history",
+      "file": "/performance/run-history/recent-runs.png",
+      "after_heading": "Open an earlier run",
+      "navigate": "Performance > Recent runs",
+      "shows": "drawer with runs and verdicts; hide or replace any real name, email, customer or URL",
+      "needs_data": "one kept run",
+      "alt": "Recent runs drawer listing load tests with verdicts and key figures"
+    },
+    {
+      "page": "/performance/run-history",
+      "file": "/performance/run-history/findings.png",
+      "after_heading": "Read the findings",
+      "navigate": "Performance > Recent runs > Open > Findings",
+      "shows": "Findings section and comparison; hide or replace any real name, email, customer or URL",
+      "needs_data": "two kept runs",
+      "alt": "Findings of a load test grouped into problems, warnings and notes"
+    },
+    {
+      "page": "/accessibility",
+      "file": "/accessibility/accessibility-route.png",
+      "after_heading": "Fix an issue",
+      "navigate": "Accessibility > View full report > View route",
+      "shows": "issue list and issue details; hide or replace any real name, email, customer or URL",
+      "needs_data": "one scanned route with issues",
+      "alt": "Accessibility route page with an issue selected and its suggested fixes"
+    }
+  ],
+  "setup-integrations": [
+    {
+      "page": "/installation",
+      "file": "/installation/sign-in.png",
+      "after_heading": "Sign in for the first time",
+      "navigate": "Log out",
+      "shows": "Login form with Email, Password and Continue with Google",
+      "needs_data": "signed out, empty fields",
+      "alt": "Robonito sign-in screen with email, password and Google sign-in"
+    },
+    {
+      "page": "/installation",
+      "file": "/installation/information-menu.png",
+      "after_heading": "Update Robonito",
+      "navigate": "Sidebar > information icon",
+      "shows": "Contact Us address, Check for Updates and version",
+      "needs_data": "none",
+      "alt": "Information menu with the support address, Check for Updates and the installed version"
+    },
+    {
+      "page": "/workspace",
+      "file": "/workspace/delete-workspace.png",
+      "after_heading": "Delete a workspace",
+      "navigate": "Top bar > workspace list > trash icon (do not confirm)",
+      "shows": "Confirmation dialog with the name field",
+      "needs_data": "second disposable workspace",
+      "alt": "Delete workspace dialog that asks for the workspace name"
+    },
+    {
+      "page": "/integrations/jira",
+      "file": "/integrations/jira/setup.png",
+      "after_heading": "Set the defaults",
+      "navigate": "Sidebar > Integration > Jira card > menu > Configure",
+      "shows": "Default fields",
+      "needs_data": "connected Jira; neutral site and project",
+      "alt": "Jira integration screen: default fields"
+    },
+    {
+      "page": "/integrations/linear",
+      "file": "/integrations/linear/setup.png",
+      "after_heading": "Set the defaults",
+      "navigate": "Sidebar > Integration > Linear card > Configure",
+      "shows": "Team and Team Member",
+      "needs_data": "connected Linear; neutral names",
+      "alt": "Linear integration screen: team and Team Member"
+    },
+    {
+      "page": "/integrations/asana",
+      "file": "/integrations/asana/setup.png",
+      "after_heading": "Set the defaults",
+      "navigate": "Sidebar > Integration > Asana card > Configure",
+      "shows": "Workspace, Project and Assignee",
+      "needs_data": "connected Asana; neutral names",
+      "alt": "Asana integration screen: workspace, Project and Assignee"
+    },
+    {
+      "page": "/integrations/github",
+      "file": "/integrations/github/setup.png",
+      "after_heading": "Create an event rule",
+      "navigate": "Sidebar > Integration > GitHub card > Event Rules > New Event Rule",
+      "shows": "Repository, Suite, Test Cases and Event Names",
+      "needs_data": "connected GitHub; neutral repository",
+      "alt": "GitHub integration screen: repository, Suite, Test Cases and Event Names"
+    },
+    {
+      "page": "/integrations/slack",
+      "file": "/integrations/slack/setup.png",
+      "after_heading": "Choose what to send",
+      "navigate": "Sidebar > Integration > Slack card > Configure",
+      "shows": "Verbosity, Event Filter and Active",
+      "needs_data": "connected Slack; blur the webhook URL",
+      "alt": "Slack integration screen: verbosity, Event Filter and Active"
+    },
+    {
+      "page": "/integrations/jira",
+      "file": "/integrations/jira/log-failures.png",
+      "after_heading": "Log a failed test",
+      "navigate": "Sidebar > Test Explorer > test with a failed latest run > Log failures > plus icon",
+      "shows": "Log failures with the Integration App menu",
+      "needs_data": "failed web run; Jira connected",
+      "alt": "Log failures section with the menu of connected issue trackers"
+    },
+    {
+      "page": "/integrations/testrail",
+      "file": "/integrations/testrail/import.png",
+      "after_heading": "Import test cases from TestRail",
+      "navigate": "Sidebar > Test Explorer > import icon > Import from TestRail",
+      "shows": "Project, suite and test list with new and duplicate badges",
+      "needs_data": "connected TestRail with sample cases",
+      "alt": "Import from TestRail drawer with new and duplicate test cases"
+    }
+  ],
+  "web": [
+    {
+      "page": "/web-testing/record-test-case/record-playback",
+      "file": "/web-testing/record-test-case/record-playback/recorder-toolbar.png",
+      "after_heading": "Toolbar reference",
+      "navigate": "Record > Start Recording > expand Automation Tools in the opened browser",
+      "shows": "Recorder toolbar with the three groups of tools expanded, over example.com",
+      "needs_data": "an active recording",
+      "alt": "The recorder toolbar with the Assertions, Variables and Logic, and Actions and System tools"
+    },
+    {
+      "page": "/web-testing/record-test-case/record-playback",
+      "file": "/web-testing/record-test-case/record-playback/dynamic-date.png",
+      "after_heading": "Pick a relative date",
+      "navigate": "Recorder toolbar > Dynamic Date",
+      "shows": "Select Dynamic Date window with Timezone, Offset, Unit",
+      "needs_data": "an active recording",
+      "alt": "The Select Dynamic Date window with timezone, offset, and unit fields"
+    },
+    {
+      "page": "/web-testing/recording-variables",
+      "file": "/web-testing/recording-variables/record-local-variable.png",
+      "after_heading": "Capture a value from the page",
+      "navigate": "Recorder toolbar > Record Local Variable > click an element",
+      "shows": "Record Local Variable window with name, value, slice and preview",
+      "needs_data": "an active recording",
+      "alt": "The Record Local Variable window with a slice and its preview"
+    },
+    {
+      "page": "/web-testing/assertions/manual",
+      "file": "/web-testing/assertions/manual/add-assertion.png",
+      "after_heading": "Check an element",
+      "navigate": "Recorder toolbar > Assertion > click a heading",
+      "shows": "Add Assertion to window with Content-Based and UI/Element-Based tabs",
+      "needs_data": "an active recording",
+      "alt": "The Add Assertion window with the assertion types and configuration"
+    },
+    {
+      "page": "/web-testing/assertions/ai-generated",
+      "file": "/web-testing/assertions/ai-generated/suggestion-bulb.png",
+      "after_heading": "Accept a suggested assertion",
+      "navigate": "Recorder > hover an element > click the bulb",
+      "shows": "Suggestion chips next to an element",
+      "needs_data": "an active recording",
+      "alt": "The suggestion bulb open on a page element with suggested assertions"
+    },
+    {
+      "page": "/web-testing/saved-logins",
+      "file": "/web-testing/saved-logins/saved-logins-window.png",
+      "after_heading": "Save the login of a recorded test",
+      "navigate": "Test Explorer > web test > Record > Saved login for cloud runs > Manage",
+      "shows": "Saved logins for cloud runs window with table and the save section; use neutral names",
+      "needs_data": "a recorded test; one saved login is better",
+      "alt": "The Saved logins for cloud runs window"
+    },
+    {
+      "page": "/web-testing/self-healing",
+      "file": "/web-testing/self-healing/heal-review.png",
+      "after_heading": "Review heals",
+      "navigate": "Test Explorer > heals badge on a suite",
+      "shows": "Heal review drawer with Recorded element, Proposed element and Accept / Dismiss",
+      "needs_data": "a run with a healed step",
+      "alt": "The heal review drawer comparing the recorded and proposed elements"
+    },
+    {
+      "page": "/test-case/control-flow",
+      "file": "/test-case/control-flow/loop-start.png",
+      "after_heading": "Repeat steps with a loop",
+      "navigate": "Test Explorer > web test > + > Add manually > Event Type = Loop Start",
+      "shows": "Loop Start fields with Loop Condition Type = Iteration",
+      "needs_data": "a web test",
+      "alt": "The Loop Start step with an iteration condition"
+    },
+    {
+      "page": "/test-case/control-flow",
+      "file": "/test-case/control-flow/voice-if-step.png",
+      "after_heading": "Branch in a voice test",
+      "navigate": "Test Explorer > voice test > add step > If",
+      "shows": "If step editor with a condition",
+      "needs_data": "a voice test",
+      "alt": "The If step editor in a voice test"
+    },
+    {
+      "page": "/test-case/code-generation",
+      "file": "/test-case/code-generation/code-generation.png",
+      "after_heading": "Generate and download a project",
+      "navigate": "Test Explorer > suite menu > Generate code > Generate Code",
+      "shows": "Code Generation drawer with generated code for a test expanded",
+      "needs_data": "a suite with a recorded web test",
+      "alt": "The Code Generation drawer with generated Playwright code"
+    },
+    {
+      "page": "/suites",
+      "file": "/suites/suite-menu.png",
+      "after_heading": "Suite actions",
+      "navigate": "Test Explorer > suite menu",
+      "shows": "Open suite menu",
+      "needs_data": "a suite",
+      "alt": "The menu of actions for a suite"
+    },
+    {
+      "page": "/assertions/page-assertion",
+      "file": "/assertions/page-assertion/add-page-assertion.png",
+      "after_heading": "Add a page assertion while recording",
+      "navigate": "Recorder toolbar > Page Assertion",
+      "shows": "Add Page Assertion window, Page URL selected",
+      "needs_data": "an active recording",
+      "alt": "The Add Page Assertion window with a URL and match type"
+    },
+    {
+      "page": "/assertions/text-assertion",
+      "file": "/assertions/text-assertion/plain-text.png",
+      "after_heading": "Add a text assertion while recording",
+      "navigate": "Recorder toolbar > Assertion > click text > Plain Text",
+      "shows": "Plain Text configuration",
+      "needs_data": "an active recording",
+      "alt": "The Plain Text assertion with expected text and match type"
+    },
+    {
+      "page": "/assertions/ui-assertion",
+      "file": "/assertions/ui-assertion/ui-element-based.png",
+      "after_heading": "Add a UI assertion while recording",
+      "navigate": "Recorder toolbar > Assertion > click element > UI/Element-Based",
+      "shows": "List of UI assertions, Element Count selected",
+      "needs_data": "an active recording",
+      "alt": "The UI/Element-Based assertions"
+    },
+    {
+      "page": "/variables",
+      "file": "/variables/expression-list.png",
+      "after_heading": "Expression syntax",
+      "navigate": "Test Explorer > web test > edit an Input step > type two opening braces in Value",
+      "shows": "Suggestion list with variables and random values; no secrets in clear text",
+      "needs_data": "an environment with variables",
+      "alt": "The list of variables and generated values in a step field"
+    },
+    {
+      "page": "/reusable-test-cases",
+      "file": "/reusable-test-cases/reusable-inputs.png",
+      "after_heading": "Define inputs",
+      "navigate": "Test Explorer > reusable test > More > Reusable Inputs",
+      "shows": "Inputs of this reusable test window with one input",
+      "needs_data": "a test marked as reusable",
+      "alt": "The inputs of a reusable test case"
+    },
+    {
+      "page": "/reusable-test-cases",
+      "file": "/reusable-test-cases/reuse-a-test.png",
+      "after_heading": "Reuse a test in another test",
+      "navigate": "Test Explorer > web test > + > Add manually > Event Type = Reuse a test",
+      "shows": "Test Case selector and Input Parameters",
+      "needs_data": "a reusable test with inputs",
+      "alt": "The Reuse a test step with input parameters"
+    },
+    {
+      "page": "/data-source/upload-data-source",
+      "file": "/data-source/upload-data-source/import-file.png",
+      "after_heading": "Import a file",
+      "navigate": "Data Sources > Import File",
+      "shows": "Upload area with supported formats and size",
+      "needs_data": "none",
+      "alt": "The upload area for data source files"
+    },
+    {
+      "page": "/data-source/apply-data-source",
+      "file": "/data-source/apply-data-source/data-source-expression.png",
+      "after_heading": "Insert a value from a file",
+      "navigate": "Test Explorer > web test > edit an Input step > type the opening of a data source expression",
+      "shows": "Suggestion list with sources or columns",
+      "needs_data": "an imported data source",
+      "alt": "Data source columns offered in a step field"
+    },
+    {
+      "page": "/data-source/configure-test-case",
+      "file": "/data-source/configure-test-case/data-loop.png",
+      "after_heading": "Repeat the steps for each row",
+      "navigate": "Test Explorer > web test with a loop",
+      "shows": "Step list with Loop Start, steps and Loop End",
+      "needs_data": "a web test with an iteration loop",
+      "alt": "A web test with repeated steps between Loop Start and Loop End"
+    },
+    {
+      "page": "/tags",
+      "file": "/tags/filter-by-tags.png",
+      "after_heading": "Filter tests by tag",
+      "navigate": "Test Explorer > open a suite > Filter by tags icon",
+      "shows": "Filter popover with a tag selected",
+      "needs_data": "a suite with tagged tests",
+      "alt": "The tag filter in a suite"
+    }
+  ]
+}

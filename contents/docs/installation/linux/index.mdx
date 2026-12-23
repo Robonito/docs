@@ -1,49 +1,46 @@
 # Install Robonito on Linux
 
-This guide explains how to install and run the **Robonito** application on Linux systems using a standalone portable AppImage.
+Run the Robonito desktop application on 64-bit Linux from a single AppImage file.
 
----
+## Before you begin
 
-## Prerequisites
+- Use a 64-bit Linux desktop that can run AppImage files.
+- You need permission to mark a file as executable.
 
-- **Operating System:** Ubuntu 20.04+, Debian-based distributions, or equivalent architectures.
-- **Permissions:** You must have the ability to run `chmod` shell commands or modify file execution properties.
+## Download and run
 
----
+1. Download [Robonito for Linux, version {{version}}](https://{{linuxBucketName}}.s3.{{region}}.amazonaws.com/Robonito-{{version}}.AppImage).
+2. Open a terminal in the folder that holds the file:
 
-## 1. Download the AppImage
-
-Unlike traditional `.deb` packages, an AppImage is a fully portable software format that contains all dependencies in a single file without requiring a system-level installation.
-
-📥 **[Download Robonito for Linux (v{{version}})](https://{{linuxBucketName}}.s3.{{region}}.amazonaws.com/Robonito-{{version}}.AppImage)**
-
----
-
-## 2. Grant Execution Permissions
-
-Before you can run the AppImage, you must mark it as an executable binary on your system.
-
-**Via Terminal:**
-1. Open your terminal and navigate to the directory holding the application:
    ```bash
    cd ~/Downloads
    ```
-2. Grant execution rights using `chmod`:
+
+3. Make the file executable:
+
    ```bash
    chmod +x Robonito-{{version}}.AppImage
    ```
 
-**Via GUI (File Manager):**
-Alternatively, right-click the file, select **Properties**, go to the **Permissions** tab, and explicitly check the box labeled *“Allow executing file as program.”*
+4. Start Robonito:
 
----
+   ```bash
+   ./Robonito-{{version}}.AppImage
+   ```
 
-## 3. Launch Robonito
+The sign-in screen opens. Continue with [Sign in for the first time](/docs/installation).
 
-Once permissions are properly set, launch the application via your terminal:
+You can also set the execute permission in your file manager, in the file properties, and then open the file.
 
-```bash
-./Robonito-{{version}}.AppImage
-```
+## Troubleshooting
 
-Alternatively, simply double-click the file tightly inside your visual Desktop Environment to start the Robonito client.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The terminal shows `Permission denied` | The file is not executable | Run the `chmod` command from step 3. |
+| The terminal reports a missing FUSE library | Your distribution does not include the FUSE library that AppImage files use | Install the FUSE 2 package for your distribution and start the app again. |
+
+## Related
+
+- [Install Robonito](/docs/installation)
+- [Browsers](/docs/environment-manager/browsers)
+- [Troubleshooting](/docs/troubleshooting)

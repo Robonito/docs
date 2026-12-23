@@ -1,122 +1,155 @@
-# Start Recording a Mobile Test
+# Record a Mobile Test
 
-Robonito lets you record test cases on native mobile applications using a live emulator or simulator mirror. During your recording session, the system automatically translates your manual touch inputs, gestures, variable extractions, and assertions into structured, repeatable test steps.
+Record a mobile test by using your app on a live device mirror while Robonito saves each action as a step.
 
----
+## Before you begin
 
-## 1. Preparing the Test Case
+- [Create a mobile test](/docs/mobile-testing/create-mobile-testcase) and choose its launch options.
+- For a cloud device, plan for a session of up to 10 minutes.
 
-1. Open your active workspace and navigate to your **Mobile Suite**.
-2. Select an existing mobile test case or click **New Test Case**.
-3. In the test case editor, click the **Record** button located in the top navigation toolbar.
+## Record the steps
 
----
+1. Open the test, select **Record**, check the launch options, and select **Start Recording**.
+2. Wait for the device to appear in the recording workspace.
+3. Use the app in the mirror. Each action appears in **Recorded Steps**.
+4. Add checks and other steps from the toolbar.
+5. Select **Save**.
 
-## 2. Configure Launch Options
+The steps appear in the test. To discard the recording, select **Cancel** instead of **Save**.
 
-The **Configure Launch Options** dialog appears, allowing you to configure the virtual device environment:
+Expand a recorded step to see its **Ranked Selectors**. Remove a step you do not want before you save.
 
-### Target Platform
-Select **Android** or **iOS**.
+## Gestures
 
-### Application Build File
-Provide the compiled application file:
-- **`.apk`** for Android
-- **`.ipa`** for iOS (debug simulator build)
+| In the mirror | Recorded as |
+| --- | --- |
+| Click | Tap |
+| Press for 0.8 seconds or more | Tap and hold |
+| Drag | Swipe |
+| Click a text field | Opens **Keyboard Input** |
 
-### iOS Configuration (iOS only)
-For iOS, provide your application's **Bundle Identifier** (e.g., `com.mycompany.app`) so the simulator can launch the target app binary directly.
+## Toolbar
 
----
+| Button | What it does |
+| --- | --- |
+| **Enable Inspect Mode** | Shows an element's class, resource ID, text, accessibility label, and bounds without recording a step |
+| **Sync State** | Refreshes the mirror and the element data |
+| **Back**, **Home**, **Enter** | Presses a system button |
+| **Open notification panel**, **Close notification panel** | Android only |
+| **Record variable** | Saves text from an element in a variable |
+| **Use variable** | Types a variable's value into a field |
+| **Visual Assertion Mode** | Compares a region or element with a reference image |
+| **Smart Assertion** | Checks a result you describe in words |
+| **Element Assertion Mode** | Checks an element's text or description |
+| **Keyboard Input** | Types text |
+| **Fill OTP or TOTP** | Fills a verification code |
+| **Set Geolocation** | Sets the device location |
+| **Autonomous Agent Step** | Gives a goal to an AI agent |
+| **Add API step** | Adds an API request to the test |
+| **Draw signature** | Records a signature or drawing |
 
-## 3. Fast Emulator Launch & Warm Reuse
+## Type text
 
-Click **Start Recording**. Robonito initializes the mobile workspace:
+1. Click the field, or select **Keyboard Input**.
+2. Enter the **Text to type**. Type `{{!` for a variable, `{{@` for a data source value, or `{{$` for generated data.
+3. Select **Send Text**.
 
-- **Warm Emulator Reuse:** If a compatible Android emulator or iOS simulator is already running on your machine, Robonito automatically attaches to it within seconds rather than cold-booting a fresh virtual device.
-- **Application Bootstrapping:** The selected `.apk` or `.ipa` is installed and launched on the virtual device.
-- **Interactive Mirror:** The device screen appears directly in the Robonito recording interface, ready for interaction.
+## Save and use variables
 
-<Note type="tip" title="Windows Performance Tip">
-On Windows machines, ensure you have enabled the Windows Defender exclusion during [Mobile Setup](/docs/environment-manager/mobile-setup). This significantly speeds up emulator disk I/O and snapshot loading.
+To save text from the screen:
+
+1. Select **Record variable**, then click the element.
+2. Enter a **Variable name**.
+3. If you need only part of the text, enter a **Slice expression**. Use `*` for all of it, or zero-based positions and ranges such as `0-3, 6`.
+4. Check the preview and select **Record variable**.
+
+To type a saved value, select **Use variable**, pick the **Variable**, select **Select input field**, and click the field.
+
+## Fill a verification code
+
+1. Open the screen that asks for the code.
+2. Select **Fill OTP or TOTP**.
+3. Choose the **Code source**:
+   - Email OTP: enter the **Email subject**. This needs an [email integration](/docs/integrations/email).
+   - Authenticator TOTP: choose an **Authenticator account**. See [Authenticator apps](/docs/integrations/authenticator-apps).
+4. Select **Generate and fill code**.
+
+Robonito finds the field and fills it. If it cannot do this within 90 seconds, it records no step.
+
+## Set the device location
+
+1. Select **Set Geolocation**.
+2. Pick a saved workspace location or an example, or enter **Latitude** (-90 to 90) and **Longitude** (-180 to 180). **Altitude (meters)** is optional.
+3. Select **Set Location**.
+
+### Save locations for the workspace
+
+Save the coordinates you use often, so that everyone in the workspace can pick them by name.
+
+![Locations drawer with the Add examples and Add location buttons](/mobile-testing/locations.png)
+
+1. In **Test Explorer**, select the **Workspace locations** icon in the toolbar.
+2. Select **Add location**.
+3. Enter a **Location name**, a **Latitude** and a **Longitude**. **Altitude** is optional, in meters.
+4. Save the location.
+
+**Add examples** saves New York and Tokyo to the workspace. To change locations, your role needs `workspace_settings:write`. Without it, you can only view them.
+
+<Note title="Deleting is immediate" type="warning">
+The delete icon removes a location for the whole workspace without asking you to confirm.
 </Note>
 
----
+## Add an agent step
 
-## 4. Recording User Actions
+Use an agent step where the path through the app changes between runs.
 
-Interact with the mirrored mobile screen exactly as an end-user would:
+1. Select **Autonomous Agent Step**.
+2. Enter the **Agent Instruction / Goal** and, if useful, **Context or Hints (Optional)**.
+3. Select **Run Agent Step**.
 
-- **Tap:** Click on native buttons, tab items, navigation icons, or cards.
-- **Type Text:** Click any mobile input field and enter text directly from your keyboard.
-- **Swipe & Scroll:** Click and drag vertically or horizontally to scroll through list views or carousels.
-- **System Buttons:** Use the recording toolbar to trigger hardware buttons such as **Back**, **Home**, or **Enter**.
+The agent carries out the goal on the device, and Robonito saves it as one **Mobile Agent Step**. You can instead chat with the agent in the **AI Agent** tab.
 
-As you interact, each action is converted into a readable test step in the recording sidebar.
+## Record a signature
 
----
+1. Select **Draw signature**.
+2. Drag a rectangle over the signature pad. It must be at least 20 by 20 pixels.
+3. Draw the signature. Use **Undo stroke** or **Select region again** to correct it.
+4. Select **Apply drawing**.
 
-## 5. Working with Dynamic Variables
+A drawing can have up to 20 strokes and 1,000 points, and can last up to 30 seconds. If the step has no locator for the pad, it replays only in the same orientation and on a screen of similar shape.
 
-Real-world mobile apps often require dynamic data—such as capturing an order ID from a confirmation screen and verifying it in a downstream profile view. Robonito provides full support for capturing and injecting variables during mobile recording:
+## Continue an existing recording
 
-### Extracting a Local Variable
-1. In the mobile recording toolbar, click **Record Variable**.
-2. Tap on the target UI element on the mobile screen that displays the value you want to capture (e.g., an order reference code or username).
-3. The **Record Mobile Variable** modal appears:
-   - **Variable Name:** Enter an identifier (e.g., `order_id`).
-   - **Extraction Target:** Choose to capture the element's visible text or a specific accessibility attribute.
-4. Click **Save Variable**. Robonito inserts a `mobile-local-variable` step into your test sequence.
+1. In the test, select the plus icon on the step you want to continue from.
+2. Select **Add via recorder**.
+3. Start the recording. Robonito first runs the earlier steps to reach that point.
+4. Record the new steps and select **Save**.
+5. In **Save continued recording**, choose **Update existing test case** or **Save as a new test case**.
+6. Select **Update test case** or **Save as new test case**.
 
-### Injecting Variables into Mobile Inputs
-To reuse a captured variable or an environment variable downstream:
-1. When typing into any mobile text input, click the **Use Variable** icon in the toolbar, or type `{{variable_name}}` directly into the input value field.
-2. Robonito dynamically resolves the variable value during test execution.
+The new steps are inserted after the step you chose. A new test case is created in the same suite and leaves the original unchanged.
 
----
+## How steps find elements
 
-## 6. Simulating Geolocation
+Robonito saves up to three selectors for each element, ordered by confidence. It uses the element's `id`, `accessibility-id`, or `xpath`. Ask your developers to set stable resource IDs and accessibility labels to make tests more stable.
 
-Testing location-dependent mobile features—such as store finders, delivery tracking, ride booking, or regional content restrictions—is easy with built-in GPS simulation:
+## Troubleshooting
 
-1. In the mobile recording toolbar, click the **Geolocation** icon (pin icon).
-2. The **Mobile Geolocation Modal** opens:
-   - **Latitude:** e.g., `37.7749`
-   - **Longitude:** e.g., `-122.4194`
-   - **Altitude (optional):** e.g., `10`
-3. Click **Set Geolocation**.
-4. Robonito immediately broadcasts the coordinates to the device:
-   - On Android: updates the GPS coordinates via ADB geo fix.
-   - On iOS: simulates device location via Appium / CoreLocation.
-5. A `mobile-geolocation` step is recorded into your test sequence, ensuring future automated test runs simulate the exact same coordinates.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "Click on save before session expires" | A cloud session is about to reach 10 minutes. | Save now, then continue the recording from the last step. |
+| "Wait for the current mobile action to finish before saving." | An action is still running. | Wait, then save again. |
+| "Wait for the mobile agent to finish before saving." | An agent step is running. | Wait or pause the agent. |
+| "Wait for Device 2 to finish launching before saving." | The second emulator is starting. | Wait, or select **Cancel launch**. |
+| "Unable to find an OTP input field on the current mobile screen." | The code screen is not open. | Open it, then fill the code again. |
+| "Unable to fetch an OTP from the matching email." | No email matches the subject. | Check the subject and the email integration. |
+| "Drawing is not supported by this device connection." | Recording fell back to a basic connection. | Repair Appium in [Mobile setup](/docs/environment-manager/mobile-setup). |
+| "A pre-recorded step failed." | An earlier step failed while continuing a recording. | Run the test, fix that step, then continue. |
+| The mirror does not match the app | The screen changed after the last update. | Select **Sync State**. |
 
----
+## Related
 
-## 7. Adding Mobile Assertions
-
-Validate on-screen states without writing code:
-1. Click **Add Assertion** in the recording toolbar.
-2. Tap the element you wish to validate on the device mirror.
-3. Choose the validation type:
-   - **Element Visible:** Confirms the element appears on screen.
-   - **Element Text Equals:** Validates exact text (supports `{{variable}}` comparisons).
-   - **Element Text Contains:** Checks for substring matches.
-   - **Element Enabled:** Verifies the control is interactive.
-4. Click **Save Assertion**.
-
----
-
-## 8. Finalizing and Committing the Test
-
-When you have completed your test flow:
-1. Click **Save** in the recording toolbar.
-2. Robonito finalizes and commits all recorded steps, variable extractions, geolocation updates, and assertions.
-3. Your mobile test is now ready to run locally, schedule across nightly runs, or execute in CI/CD pipelines.
-
----
-
-## Related Documentation
-
-- [Mobile Testing Overview](/docs/mobile-testing) — Supported platforms and setup requirements.
-- [Configure Mobile Setup](/docs/environment-manager/mobile-setup) — Emulator, SDK, and Appium prerequisites.
-- [iOS Setup](/docs/mobile-testing/ios-setup) — Specific steps for macOS Xcode simulator automation.
+- [Mobile assertions](/docs/mobile-testing/assertions)
+- [Android testing](/docs/mobile-testing/android-testing)
+- [Variables](/docs/variables)
+- [Mobile step types](/docs/mobile-testing#mobile-step-types)

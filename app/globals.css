@@ -121,3 +121,12 @@ blockquote>p::before {
 .highlight-comp>code {
   background-color: transparent !important;
 }
+/* Wide reference tables scroll inside the page instead of widening it. */
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+
+.prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}

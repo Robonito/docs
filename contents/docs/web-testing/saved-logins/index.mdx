@@ -1,0 +1,70 @@
+# Saved logins
+
+A saved login holds the cookies and site storage of a signed-in session so that cloud runs start signed in. Use one when a cloud run cannot complete sign-in by itself, for example because of single sign-on or a second factor.
+
+## Before you begin
+
+- Record a web test that signs in, or sign in to the site in your own Chrome.
+- Saved logins apply to cloud runs. For local runs, use **Auth Test Case**. See [Create a web test](/docs/web-testing/create-web-test).
+
+<Note title="Treat a saved login like a password" type="warning">
+Anyone who can run tests with a shared login acts as that signed-in user. Save sessions of dedicated test accounts, not personal ones.
+</Note>
+
+## Save the login of a recorded test
+
+1. Open a recorded web test and select **Record** to show its launch options. You do not need to start a recording.
+2. Next to **Saved login for cloud runs**, select **Manage**. The **Saved logins for cloud runs** window opens.
+3. Under **Save this test's recorded login**, enter a **Name**.
+4. Turn on **Personal** if only you should be able to use it.
+5. Select **Save login**.
+
+The login appears in the table with the sites it covers and the date it expires.
+
+## Save a login from Chrome
+
+This option is available in AI Studio when the use of your own Chrome is enabled.
+
+1. In Chrome, sign in to the site and keep the tab open.
+2. In the AI Studio chat input, open the option to use your Chrome.
+3. Under **Save a login for cloud runs**, enter a **Login name**.
+4. In **Sites**, enter one URL per line.
+5. Select **Save login**.
+
+Robonito saves the cookies that Chrome holds for those sites and the storage of tabs open on them. Nothing else is read.
+
+## Choose which login a run uses
+
+Robonito looks for a login in this order and uses the first one it finds:
+
+| Order | Where to set it |
+| --- | --- |
+| 1. Test case | **Saved login for cloud runs** in the test configuration |
+| 2. Suite | The suite's menu in **Test Explorer**, then **Default saved login** |
+| 3. Environment | **Environments**, then **Default saved login for cloud runs** |
+
+Only shared logins can be a suite or environment default. Changing a default requires permission to write test cases.
+
+## Renew, revoke, or delete a login
+
+Logins expire after 30 days. To renew one, save it again.
+
+| Action | Result |
+| --- | --- |
+| **Revoke** | Runs can no longer use the login. It stays in the table with the **Revoked** badge. |
+| **Delete** | The login is removed. |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A cloud run lands on the sign-in page | The login has expired, was revoked, or the application ended the session | Record the sign-in test again and save the login again. |
+| The run is signed in on one site but not another | The login covers only the sites it was saved for | Save a login that includes every site in the journey. |
+| A login is not offered as a suite or environment default | It is marked **Personal** | Save a shared login. |
+
+## Related
+
+- [Create a web test](/docs/web-testing/create-web-test)
+- [Cloud execution](/docs/executions/cloud)
+- [Environment manager](/docs/environment-manager)
+- [Suites](/docs/suites)

@@ -1,33 +1,56 @@
-# Email Integration
+# Email
 
-Connecting Robonito to an email account via the **IMAP** protocol allows the test automation engine to read incoming messages securely. 
+Connect a mailbox so that Robonito can read one-time codes sent by email while you record and run tests.
 
-This integration is extremely useful for bypassing security flows that mandate users click a "Magic Link" or input a One-Time Password (OTP) sent directly to their email address.
+## Before you begin
 
----
+- Use a mailbox made for testing, not a personal one. Robonito signs in to it and reads messages.
+- IMAP access must be on for the mailbox.
+- If the provider blocks password sign-in for IMAP, create an app-specific password.
 
-## 1. Setting Up the IMAP Connection
+Each workspace has one connected mailbox.
 
-To establish a secure read-only connection to your test email inbox:
+## Connect a mailbox
 
-1. **Navigate to Integrations:** Open the **Integrations** tab from the left sidebar on the main dashboard.
-2. **Select Email:** Find the Email integration tile and click `Connect`.
-3. **Provide Server Credentials:**
-   - **Email Address:** The specific inbox Robonito should monitor (e.g., `qa-test-1@yourdomain.com`).
-   - **Password:** The account password. If the inbox uses 2FA restrictions (like Gmail or Outlook), you must generate and provide a dedicated **App Password**.
-   - **IMAP Server:** Your provider's IMAP host address (e.g., `imap.gmail.com`).
-   - **IMAP Port:** Typical secure ports are `993` (SSL/TLS).
-4. **Connect:** Click `Connect` to test the credentials. The UI will update to "Connected" if the handshake succeeds.
+1. In the sidebar, select **Integration**.
+2. On the **Email** card, select **Connect**.
+3. In **Imap config**, fill in the fields and select **Connect**.
 
----
+![Email connection form with the address, password, IMAP server and port fields](/integrations/email/setup.png)
 
-## 2. Fetching OTPs During Test Execution
+| Field | Value |
+| --- | --- |
+| **Email Address** | The mailbox address, for example `qa-inbox@example.com` |
+| **Password** | The mailbox or app-specific password |
+| **IMAP server** | The server name from your provider, for example `imap.example.com` |
+| **IMAP Port** | `993` by default |
 
-Once connected, you can program the Robonito recorder to pause, parse the inbox, and inject the dynamically fetched code.
+The card shows that the mailbox is connected.
 
-1. **Start Recording:** Launch your test case and trigger your app's "Send Code via Email" logic.
-2. **Fetch OTP:** Once the application UI loads the verification input screen, click the **Fetch OTP** button on the Robonito toolbar overlay.
-3. **Target Email:** Choose **Email** as your source target.
-4. **Enter Subject Line Payload:** Enter the exact (or partial) subject line of the expected email (e.g., *Your Verification Code*). 
+## Use an email code in a web recording
 
-Robonito will autonomously parse the matching email, extract the underlying numeric string using regex logic, and explicitly inject the code into your application's UI to let the test properly proceed.
+1. Record the test up to the page that asks for the code, and make the app send the email.
+2. In the recording toolbar, select **Fetch OTP**.
+3. Set **OTP Type** to **Email OTP** and select **Submit**.
+4. Enter the **Email Subject** and select **Submit**. You can enter part of the subject. Upper and lower case must match.
+
+Robonito finds the email, reads the code and fills it in. This can take a few minutes. The step stores the subject, so each later run fetches a new code.
+
+## Use an email code in a mobile recording
+
+When you record a one-time code in a mobile test, set **Code source** to **Email OTP** and enter the **Email subject**. See [Mobile recording](/docs/mobile-testing/recording).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The connection fails | Wrong server, port or password, or IMAP is off | Check the values with your email provider. |
+| No code is found | The subject does not match, or the email has not arrived | Check the case of the subject and try again after the email arrives. |
+| "Unable to find an OTP input field on the page" | The code field is not visible | Open the page with the code field before you select **Fetch OTP**. |
+| **Reconnect required** | The mailbox rejected the saved password | Enter the current password. If the card offers no working action, contact support. |
+
+## Related
+
+- [Authenticator apps](/docs/integrations/authenticator-apps)
+- [Saved logins](/docs/web-testing/saved-logins)
+- [Recording](/docs/web-testing/recording)

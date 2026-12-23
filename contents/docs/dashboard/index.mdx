@@ -1,0 +1,58 @@
+# Dashboard
+
+The dashboard is the first screen of a workspace; use it to check recent test activity and to open common tasks.
+
+## Open the dashboard
+
+Click **Dashboard** in the sidebar. The dashboard shows data for the workspace that is currently selected.
+
+## What the dashboard shows
+
+![Dashboard with test counts, quick actions and the execution trend chart](/dashboard/dashboard.png)
+
+| Area | What it shows |
+|---|---|
+| Announcement bar | Messages from Robonito, or **No urgent updates.** |
+| **Test Cases** | The number of web and API test cases. |
+| **Web Test Runs** | The number of web test runs. |
+| **API Test Runs** | The number of API test runs. |
+| **Quick Actions** | Shortcuts to common tasks. |
+| **Test Execution Trends** | Passed and failed web runs over time. |
+| **Latest Changes** | Release notes. |
+| **Help & Support** | Links to **Slack Support** and **Docs & Tutorial**. |
+| **Pro Tips** | Short usage tips. |
+
+A card shows `-` when its count is zero.
+
+**Latest Changes**, **Help & Support** and **Pro Tips** appear only when the window is at least 1285 pixels wide.
+
+## Use quick actions
+
+| Action | Opens |
+|---|---|
+| **Record Test** | **Test Explorer**, where you create and record a [test case](/docs/test-case) |
+| **Schedules** | [Schedules](/docs/schedules) |
+| **View Reports** | [Reports](/docs/reports) |
+| **Billing & Usage** | Your settings, with plan and usage information |
+
+## Read the execution trend
+
+1. In **Test Execution Trends**, select **Last 7 days** or **Last 30 days**. The default is seven days.
+2. Switch between the bar chart and the area chart with the chart toggle.
+3. Compare the passed and failed totals above the chart.
+
+The chart covers web runs. For API, mobile and voice results, and for filters by tag or environment, open [Reports](/docs/reports).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The counts are not what you expect | Another workspace is selected. | Switch to the correct [workspace](/docs/workspace). |
+| **API Test Runs** has a value but the trend is empty | The trend chart covers web runs only. | Open [Execution overview](/docs/reports/execution-overview). |
+| **Help & Support** is missing | The window is too narrow. | Widen or maximize the window. |
+
+## Related
+
+- [Quick tour](/docs/quick-tour)
+- [Test cases](/docs/test-case)
+- [Reports](/docs/reports)

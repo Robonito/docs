@@ -1,0 +1,92 @@
+# Control flow
+
+Control-flow steps repeat part of a test, run a part only under a condition, or let a test continue after a failure. Use them when a journey is not a straight line.
+
+## Which blocks each test type supports
+
+| Block | Web | Voice | Purpose |
+| --- | --- | --- | --- |
+| **Loop Start** and **Loop End** | Yes | Yes | Repeat the steps between them |
+| **If**, **Else if**, **Else**, **End if** | No | Yes | Run steps only when a condition holds |
+| **Reuse a test** | Yes | Yes | Run another test at this point |
+| **Mark optional** | Yes | Yes | Continue when one step fails |
+
+In a web test, use an optional step for elements that may not appear, and a loop with a condition for waits. For the logic of API tests, see [Chaining](/docs/api-testing/chaining).
+
+## Repeat steps with a loop
+
+1. Point to the step before the block and select **+**, then **Add manually**.
+2. Set **Event Type** to **Loop Start**. A **Loop End** is added with it.
+3. Choose a **Loop Condition Type** and complete its fields.
+4. Select **Create**.
+5. Drag the steps to repeat between **Loop Start** and **Loop End**.
+
+### Loop condition types
+
+| Type | Repeats | Fields | Limit |
+| --- | --- | --- | --- |
+| **Iteration** | A fixed number of times | **Initial Value Expression**, **Final Value Expression** | 10,000 passes |
+| **Element Visible** | While the element is visible | **Selector Expression**, **Browser Window ID**, **Tab ID** | 100 passes |
+| **Element Invisible** | While the element is not visible | **Selector Expression**, **Browser Window ID**, **Tab ID** | 100 passes |
+| **While a condition holds** | While your conditions are true | Conditions | 100 passes |
+
+- **Iteration** includes both ends. From 1 to 5 runs five times.
+- Window and tab numbers start at 0.
+- **While a condition holds** is checked before every pass, so the steps may not run at all.
+- The element types are for browser tests and are not available in voice tests.
+
+To walk through the rows of a file, combine **Iteration** with a row range. See [Apply a data source](/docs/data-source/apply-data-source).
+
+## Write a condition
+
+A condition compares something from the run with a value. Add several and choose whether **All of these hold** or **Any of these holds**.
+
+| What to test | Notes |
+| --- | --- |
+| **A variable** | Enter the name only, without `{{ }}`. |
+| **An earlier step's result** | Passed or failed. Only earlier steps marked optional can be chosen, because any other failure ends the run. |
+| **What the IVR says next** | Voice tests only. |
+| **The queue the call reached** | Voice tests only. |
+| **Whether the call is still up** | Voice tests only. |
+
+The available comparisons are **is**, **is not**, **contains**, **matches the pattern**, **is less than**, **is greater than**, **has a value**, and **is empty**.
+
+## Branch in a voice test
+
+1. Add an **If** step. An **End if** is added with it.
+2. Set the conditions under which the branch runs.
+3. Place the branch steps between **If** and **End if**.
+4. Optionally add **Else if** steps, and one **Else** as the last branch.
+
+The first branch whose condition holds runs. The others are skipped.
+
+## Rules for blocks
+
+- Blocks can be nested up to 10 levels deep.
+- A block must end inside the block it started in.
+- **Else** must be the last branch.
+- If a block is broken, the run is refused before the first step.
+
+## Continue after failures
+
+| Setting | Scope | Final result |
+| --- | --- | --- |
+| **Mark optional** | One step | The failure does not fail the test |
+| **Skip failures** | The whole test | The test is marked failed |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "The loop ran more than 100 times and was stopped." | The condition never became false | Make sure a step inside the loop changes what the condition tests. |
+| "The loop would run N times; the most it may run is 10000." | The iteration range is too large | Reduce the range. |
+| "Loop Start node cannot be placed after its Loop End node." | A drag would reverse the block | Move the other end first. |
+| "Give the variable's name only" | The variable field contains an expression | Enter `orderCount`, not `{{!orderCount}}`. |
+| "This is not a valid pattern" | The regular expression has an error | Correct the pattern. |
+
+## Related
+
+- [Edit a web test](/docs/web-testing/edit-web-test)
+- [Reusable test cases](/docs/reusable-test-cases)
+- [Voice test authoring](/docs/voice-testing/authoring)
+- [Variables](/docs/variables)

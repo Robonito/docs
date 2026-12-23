@@ -1,151 +1,99 @@
-# API Chaining & AI-Driven Workflows
+# Chaining and AI Workflows
 
-API Chaining connects multiple API requests in sequence, automatically passing data extracted from upstream responses into downstream requests. This is the foundation of realistic end-to-end API testing—such as authenticating, extracting a token, creating an entity, verifying it by ID, and deleting it in a single automated test run.
+Connect requests so a later step uses a value from an earlier response, by picking a field, letting Robonito find the links, or importing suggested flows from your specification.
 
-Robonito pairs traditional variable chaining with **AI-Powered Workflow Generation and Assertion Assistance**, enabling you to automatically turn complex API specifications into executable, multi-step test journeys without writing manual JSONPath expressions.
+## Before you begin
 
-![API test case with three chained steps linked by variable arrows](/api-testing/api-chaining-steps.png)
+You need a flow with at least one request that has been sent, so its response is available. For how variables are written and extracted, see [Variables in API tests](/docs/api-testing/variables-in-api).
 
----
+## Connect two requests from a response
 
-## 1. AI-Driven Auto-Chaining (Smart Workflow Generator)
+1. Send the first request.
+2. In the **API Response** pane, open **Chain**.
+3. Pick a field and choose to use it in another request.
+4. In **Use a response field in another request**, check the **Variable name**.
+5. In **Send it to**, choose the later request.
+6. In **In**, choose where the value goes: a place in the URL, a parameter, a header, or the body. You can also create a new query parameter or header.
+7. Select **Connect**.
 
-When dealing with large APIs (tens or hundreds of endpoints in Swagger/OpenAPI or Postman), manually identifying dependencies and stringing together chains can take hours. Robonito's **Smart Workflow Generator** automates this entirely:
+The first step now produces the variable, and the later step uses it as `{{!name}}`. **API flow** shows both sides of the link.
 
-### How the AI Works
-During specification import, Robonito's AI engine analyzes:
-- **Endpoint Paths & HTTP Methods:** Identifies CRUD relationships (e.g., `POST /orders` paired with `GET /orders/{orderId}`).
-- **Request & Response Schemas:** Analyzes JSON schemas to identify matching data types and field names (e.g., detecting that `POST /auth/login` returns `accessToken` which matches the `Authorization` header required by downstream routes).
-- **Semantic Field Matching:** Detects business object flows (e.g., mapping `userId`, `customerId`, `cartId`) across separate microservice endpoints.
+## Let Robonito find the links
 
-### User Workflow
-1. In your API Suite, click **Import** → **Swagger / OpenAPI** (or **Postman Collection**).
-2. After uploading or fetching your specification, the import modal displays two view tabs:
-   - **Endpoints View:** The traditional flat checklist of individual endpoints.
-   - **Journeys View (AI):** Pre-grouped, chained user journeys discovered by the AI.
-3. Switch to the **Journeys View (AI)**.
-4. Browse recommended multi-step journeys, such as:
-   - *User Onboarding Flow:* `POST /auth/register` ➔ `POST /auth/verify-email` ➔ `POST /auth/login` ➔ `GET /users/me`
-   - *E-Commerce Checkout Journey:* `POST /cart` ➔ `POST /cart/items` ➔ `POST /checkout` ➔ `GET /orders/{{orderId}}`
-5. **Visual Chaining Preview:** Click any journey to see a visual diagram of the chained steps, with directional arrows illustrating where variables are extracted and passed.
-6. Select your desired journeys and click **Import Selected Journeys**.
-7. Robonito imports them as fully configured, chained test cases with all JSONPath extractions, variables, and header injections pre-wired.
+**Resolve** runs the flow and compares its responses with the requests that follow. It works by matching values and names. It does not use an AI model.
 
----
+1. Add at least two requests to the flow.
+2. In **API flow**, select **Resolve**. If the flow writes data, confirm that it can run against the selected environment.
+3. In **Wire this chain**, review each proposed link.
+4. Where a value could come from more than one place, choose the source in **Capture from**.
+5. Apply the links you want, then save.
 
-## 2. AI Copilot for Variable Mapping (Chaining Assistant)
+**Resolve** is not available while a reference is broken, or for a flow that repeats steps for each item.
 
-When manually creating or editing an API test case with multiple steps, you don't need to write complex JSONPath queries by hand to pass data from Step A to Step B:
+## Import suggested flows
 
-1. In Step B, navigate to the target input field where you need an upstream value (e.g., a path parameter `{id}`, query param `?userId=`, or request body attribute).
-2. Click the **Smart Map (AI)** icon next to the field.
-3. A popover appears: *"Map from Step 1: POST /users"*.
-4. The AI highlights the most probable matching fields from the previous step's response schema (e.g., matching Step B's `customerId` parameter to Step A's response property `$.data.user.id`).
-5. Click **Accept Suggestion**. Robonito automatically configures the variable extraction on Step A and injects `{{customerId}}` into Step B.
+Suggested flows are multi-step tests that Robonito works out from an OpenAPI document, for example create, read, update, then delete.
 
----
+1. Open the suite's menu and select **Suggested flows**. If the suite was imported from several specifications, choose one.
+2. Review each flow: its request order, the links between steps, its assertions, and any input marked as unresolved.
+3. Check the badges. **writes data** and **destructive** mark requests that change data.
+4. Select **Review and import journeys**, keep the flows you want, and apply.
 
-## 3. Smart Assertion Suggester (AI-Assisted Assertions)
+Each flow becomes one test case with its steps already linked. The order and links come from the specification. An AI model only names and orders the flows.
 
-In addition to auto-chaining, Robonito includes an AI-powered assertion suggester that recommends validation rules based on live server response payloads:
+You can also open **Suggested flows** while you [import an OpenAPI document](/docs/api-testing/import-collections#import-an-openapi-or-swagger-document).
 
-1. In the API Test Case builder, click **Run Step** on an individual request to fetch a live response from your development or staging server.
-2. In the **Response Panel**, next to the response payload, click **Suggest Assertions (AI)**.
-3. A drawer opens displaying recommended assertions tailored to the actual response:
-   - Status code validations (e.g., `Assert Status Code == 200`).
-   - Structural & schema checks (e.g., `Assert $.data is Array with length > 0`).
-   - Business critical fields (e.g., `Assert $.status == "success"`, `Assert $.user.id is Number`).
-   - Response latency thresholds based on measured round-trip time.
-4. Suggestions are automatically filtered against any assertions you already have to prevent duplicates.
-5. Select the suggested assertions you wish to keep, adjust expected values if needed, and click **Add to Step**.
+## Repeat steps for each item
 
----
+Use this to run the same steps for every item in a list, for example to delete each order that a search returned.
 
-## 4. Hybrid Web & API Chaining via Browser Session
+1. In the step that returns the list, extract the field and choose **Every item**.
+2. In **API flow**, select **Repeat steps for each item**.
+3. Set **For each item of** to the list, and name the item in **Each item is called**.
+4. Set **From step** and **To step**.
+5. Confirm.
 
-Robonito uniquely supports hybrid test cases that combine Web browser actions with API validation steps:
+Steps inside the loop refer to the current item as `{{!itemName}}`. If the list is empty, the steps do not run and the flow continues after them.
 
-### How It Works
-Traditional API tests require dedicated API login endpoints to acquire auth tokens. However, many enterprise applications use complex SSO, CAPTCHA, or OAuth flows that are easiest to authenticate through a browser.
+## Run the whole flow
 
-With **Browser Session (`AuthenticationType.BROWSER_SESSION`)**:
-1. Add a Web test step that logs in via the browser.
-2. Add an API step immediately following the web actions.
-3. In the API step's **Authentication** tab, select **Browser Session**.
-4. During execution, Robonito's API engine reads the active cookies and session context directly from the browser window and dispatches the API call as the authenticated user.
-5. This allows you to verify backend permissions, trigger asynchronous jobs, or inspect server-side business rules without maintaining separate API token generators.
+Select **Run flow**. Steps run in order. When a step fails, later steps are marked **Skipped**. The list shows how many passed, failed and were skipped.
 
----
+## Repair broken references
 
-## 5. Manual Variable Chaining Reference
+A reference is broken when no earlier step and no environment variable provides it. **API flow** then shows the number of broken references, and **Run flow** is disabled.
 
-If you prefer to configure chaining rules manually, Robonito provides complete granular control:
+1. Select **Repair**.
+2. In **Repair broken references**, review the suggested source for each value.
+3. Apply the repairs, then save.
 
-### Step 1: Extract Variables from Response
-In the source request, open the **Variables** tab:
-1. Click **Extract Variable**.
-2. Set the **Variable Name** (e.g., `authToken`).
-3. Set **Source** (`Response Body (JSON)` or `Response Header`).
-4. Enter the **JSONPath** expression (e.g., `$.accessToken` or `$.data.user.id`).
+If no repair is suggested, edit the step or extract the value in an earlier one.
 
-![Variable Extraction editor with JSONPath expression and variable name configured](/test-case/variable-extractions.png)
+## Example: create, read and delete an order
 
-### Step 2: Reference Variables Downstream
-In any subsequent request, wrap the variable name in double curly braces: `{{variableName}}`:
-- **URL Path:** `https://api.example.com/orders/{{orderId}}`
-- **Headers:** `Authorization: Bearer {{authToken}}`
-- **Query Parameters:** `?userId={{userId}}`
-- **Request Body (JSON):**
-  ```json
-  {
-    "orderId": "{{orderId}}",
-    "status": "APPROVED"
-  }
-  ```
+| Step | Request | Link |
+|---|---|---|
+| 1 | `POST {{!baseUrl}}/orders` | Extracts `orderId` from `$.id` |
+| 2 | `GET {{!baseUrl}}/orders/{{!orderId}}` | Asserts that **JSON Path Value** `$.id` `=` `{{!orderId}}` |
+| 3 | `DELETE {{!baseUrl}}/orders/{{!orderId}}` | Asserts that **Status Code** `=` `204` |
+| 4 | `GET {{!baseUrl}}/orders/{{!orderId}}` | Asserts that **Status Code** `=` `404` |
 
----
+## Combine API steps with browser and mobile steps
 
-## Full CRUD Chaining Example
+- When a test has web steps before an API step, set the API step's authentication **Type** to **Browser Session**. The request sends the cookies of the test's open browser, so it acts as the user who signed in there.
+- While you record a mobile test, select **Add API step** to add a request between recorded actions. See [Mobile testing](/docs/mobile-testing).
 
-Here is a complete end-to-end chain validating a user management lifecycle:
+## Troubleshooting
 
-```
-Step 1: Authenticate
-  POST /auth/login
-  Body: { "email": "{{adminEmail}}", "password": "{{adminPassword}}" }
-  Extract: $.token → {{authToken}}
-  Assert: Status Code = 200
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Chain** shows no fields | The response has no JSON body | Extract from a header or the status in **Variables** |
+| **Resolve** proposes nothing | No response value appears in a later request | Connect the fields by hand |
+| "No multi-step journeys found" | The specification has no response field that a later request needs | Build the flow by hand |
+| A later step is **Skipped** | An earlier step failed | Fix the first failed step. See [Failure diagnosis](/docs/api-testing/failure-diagnosis). |
 
-Step 2: Create User
-  POST /users
-  Header: Authorization: Bearer {{authToken}}
-  Body: { "name": "Alice Tester", "email": "{{$randomEmail}}" }
-  Extract: $.id → {{userId}}
-  Assert: Status Code = 201
+## Related
 
-Step 3: Retrieve User
-  GET /users/{{userId}}
-  Header: Authorization: Bearer {{authToken}}
-  Assert: Status Code = 200
-  Assert: $.name == "Alice Tester"
-
-Step 4: Update User
-  PATCH /users/{{userId}}
-  Header: Authorization: Bearer {{authToken}}
-  Body: { "role": "admin" }
-  Assert: Status Code = 200
-
-Step 5: Clean Up
-  DELETE /users/{{userId}}
-  Header: Authorization: Bearer {{authToken}}
-  Assert: Status Code = 204
-```
-
----
-
-## Related Documentation
-
-- [Variables in API Testing](/docs/api-testing/variables-in-api) — Complete JSONPath extraction guide.
-- [Importing Existing Collections](/docs/api-testing/import-collections) — Importing Postman and Swagger specs.
-- [Configuring an API Endpoint](/docs/api-testing/configure-api-endpoint) — Request methods, headers, and authentication.
-- [API Assertions](/docs/api-testing/assertions) — Reference guide for assertion types and operators.
+- [Variables in API tests](/docs/api-testing/variables-in-api)
+- [Import collections and specs](/docs/api-testing/import-collections)
+- [Test case control flow](/docs/test-case/control-flow)

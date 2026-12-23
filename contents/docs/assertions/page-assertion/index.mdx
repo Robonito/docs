@@ -1,49 +1,46 @@
-# Page Assertions
+# Page assertion
 
-Page Assertions are critical validations used to verify entire page-level metadata properties during test execution. Rather than checking a specific button or text block, these assertions ensure your application routes correctly and loads the appropriate core page context.
+A page assertion checks the title or the URL of the current page. Use it after a navigation, sign-in, or form submission to confirm that the user reached the right page.
 
-The **Add Page Assertion** dialog allows you to quickly inject routing validations during an active recording or while editing a saved test step.
+## Add a page assertion while recording
 
-![Page Assertion Dialog](/test-case/page-assertion.png)
+1. Go to the page you want to check.
+2. In the toolbar, select **Page Assertion**. The **Add Page Assertion** window opens.
+3. Select **Page Title** or **Page URL**. The current value is filled in.
+4. Choose a **Match Type**.
+5. Select **Add Assertion**.
 
----
+## Field reference
 
-## Supported Page Assertion Types
+| Field | Description |
+| --- | --- |
+| **Expected Title** or **URL** | The value to compare with. Variables are allowed. |
+| **Match Type** | **Exact Match**, **Contains**, **Starts With**, **Ends With**, or **Regex Match** |
+| **Case Sensitive** | On by default. Turn it off to ignore the difference between upper and lower case. |
+| **Arithmetic Expression** | Calculates the expected value before comparing. |
 
-Robonito supports two foundational page-level routing assertions:
+## Choose a match type for URLs
 
-### 1. Page Title
-Verifies the explicit text rendered inside the browser tab’s `<title>` tag for the currently active page.
+| Situation | Match type | Example value |
+| --- | --- | --- |
+| The address is always the same | **Exact Match** | `https://shop.example.com/cart` |
+| The host differs between environments | **Exact Match** with a variable | `{{!baseUrl}}/cart` |
+| The address contains a changing ID | **Contains** | `/orders/` |
+| The ID must have a certain format | **Regex Match** | `/orders/[0-9]+$` |
 
-**Configuration Options:**
-- **Expected Title:** Enter the exact or partial string you expect the browser tab to display.
-- **Match Type:** 
-  - **Exact Match:** The `<title>` must identically match the input string.
-  - **Partial Match:** The `<title>` only needs to prominently feature the input string.
-- **Case Sensitive:** Enable to strictly enforce capitalization.
+## Edit a page assertion
 
-**Use Case:**  
-Ensuring a user is successfully deposited on the correct page after a vital action (e.g., verifying the page title switches to "User Dashboard" immediately following a successful login attempt).
+Open the step, keep **Assertion type** set to **Page**, and choose `page-title` or `page-url` in **Page Condition**. The step editor also offers comparisons such as **Assert not equal**. See [Custom assertion](/docs/assertions/custom-assertion).
 
----
+## Troubleshooting
 
-### 2. Page URL
-Validates the explicit web address (HTTP URL) that the browser is currently resting on.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The check fails with the URL of the previous page | The navigation had not finished | Add an assertion on an element of the new page before this step. |
+| The check passes in one environment only | The expected URL contains a fixed host name | Replace the host with a variable. |
 
-**Configuration Options:**
-- **Expected URL:** Enter the full expected URL string (e.g., `https://example.com/checkout/success`).
+## Related
 
-**Use Case:**  
-Confirming secure navigation boundaries and exact routing logic (e.g., mathematically verifying the URL transitions from `/cart` to `/checkout` when clicking 'Proceed').
-
----
-
-## Adding a Page Assertion
-
-To enforce a page assertion within your workflow:
-
-1. Select either the **Page Title** or **Page URL** option from the assertion menu.
-2. Provide your expected configuration string.
-3. Click **Add Assertion** to bind it to the timeline.
-
-During execution, Robonito will freeze the DOM at that precise millisecond, evaluate the browser's overarching metadata, and log a permanent **Passed** or **Failed** status.
+- [Assertions](/docs/assertions)
+- [Text assertion](/docs/assertions/text-assertion)
+- [Global variables](/docs/variables/global-variables)

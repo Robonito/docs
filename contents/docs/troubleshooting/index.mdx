@@ -1,0 +1,87 @@
+# Troubleshooting
+
+Use this page to fix common problems with installation, sign-in, updates, network access and local runs, and to contact support.
+
+## Installation
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Windows shows **Windows protected your PC** | SmartScreen does not recognize the installer yet | See [Install on Windows](/docs/installation/window). |
+| The app does not open on a Mac | The Mac has an Intel processor | Use Apple Silicon. See [Install on macOS](/docs/installation/mac). |
+| Linux shows `Permission denied` | The AppImage is not executable | See [Install on Linux](/docs/installation/linux). |
+
+## Sign-in
+
+| Message | Fix |
+| --- | --- |
+| "Login failed. Please check your credentials." | Check the email and password. To set a new password, select **Forgot password?**, enter your email and select **Send Reset Link**. |
+| "Please verify your email before logging in." | Open the verification email and confirm your address. Check your spam folder. |
+| "This account has been disabled. Please contact support." | Contact support. |
+| "Too many login attempts. Please try again later." | Wait before you try again. |
+| "This email is already registered with a different sign-in method." | Use the method you signed up with, for example **Continue with Google**. |
+| "Your web browser could not be opened to sign in. Please try again." | Set a default browser on your computer and try again. |
+| "Sign-in could not start because a local port is unavailable. Please try again." | Close other programs that wait for a browser sign-in and try again. |
+| "Google sign-in could not be completed. Please try again." | Select **Cancel Google sign-in** if it is still pending, then start again and finish the sign-in in the browser. |
+| "A regional sign-in is already in progress. Finish or cancel it first." | Finish it in the browser, or select **Cancel regional sign-in**. |
+| "Your identity provider did not share a verified email address. Contact your administrator." | Ask your administrator to share a verified email address with the application. |
+| "Access denied. Please check your account permissions." | Ask an Owner or Admin of your organization to check your access. |
+
+If the app opens **Choose a plan to continue** after sign-in, the organization has no valid license. See [Billing and plans](/docs/organization/billing).
+
+## Network
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **No Internet Access** | The computer is offline | Restore the connection. The app continues and shows "You are back online". |
+| "Unable to connect to the server. Please check your internet connection and try again." | A firewall, proxy or VPN blocks the app | Try another network. If that works, ask your IT team to allow Robonito. |
+| "Server is temporarily unavailable. Please try again later." or "Server request timed out. Please try again later." | The service did not respond | Try again after a few minutes. If it continues, contact support. |
+
+## Updates
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No update notice appears | Robonito checks after it starts and then every hour | Open the information menu in the sidebar and select **Check for Updates**. |
+| The update was not installed when you closed the app | Robonito installs only when you confirm | Open the app and select **Restart & Install**. |
+| **Critical Update Required** covers the app | The release is mandatory | Select **Download Update**, then **Restart & Install Now**. |
+| The download fails | The network blocks the download | Try another network, or download the installer from [Install Robonito](/docs/installation). |
+
+## Permissions and missing features
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A button is disabled and its tooltip says "Requires ... permission" | Your role does not include it | See [Roles and permissions](/docs/organization/roles-permissions). |
+| An integration is missing or not connected | Integrations belong to one workspace | Check the workspace in the top bar, or [connect it](/docs/integrations). |
+| A run does not start and the message names the plan | An allowance is used up or not included | See [Billing and plans](/docs/organization/billing). |
+
+## Local runs
+
+Local runs use the browsers and devices on your computer. Check these points first:
+
+| Test type | Needs | Where to check |
+| --- | --- | --- |
+| Web | A downloaded test browser | **User Settings**, then **Browsers**. See [Browsers](/docs/environment-manager/browsers) |
+| Android | The mobile tooling and an emulator or device | **User Settings**, then **Mobile Setup**. See [Mobile setup](/docs/environment-manager/mobile-setup) |
+| iOS | A Mac with Xcode | See [Set up iOS testing](/docs/mobile-testing/ios-setup) |
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The browser is not installed | The browser for the test has not been downloaded | Download it in **Browsers**. |
+| "WHPX is not installed. Enable Hyper-V and Windows Hypervisor Platform, then restart." | Windows virtualization features are off, so the Android emulator cannot use them | Turn on both Windows features and restart the computer. |
+| "Xcode License not accepted." | The Xcode license has not been accepted on this Mac | Run `sudo xcodebuild -license accept` in a terminal. |
+| A test passes locally but fails in the cloud | The environment, saved login or network access differs | Check the active environment and that the cloud can reach the application. See [Cloud execution](/docs/executions/cloud). |
+
+## Contact support
+
+1. Open the information menu at the bottom of the sidebar.
+2. Note the version shown under **Application**.
+3. Select the support address under **Contact Us**, or write to `support@robonito.com`.
+
+Include the version, your operating system, the time of the problem, the steps to repeat it and the exact message. Do not send passwords, API keys or tokens.
+
+You can also ask questions in the community. Select the Slack icon in the sidebar.
+
+## Related
+
+- [Install Robonito](/docs/installation)
+- [Local execution](/docs/executions/local)
+- [Glossary](/docs/glossary)

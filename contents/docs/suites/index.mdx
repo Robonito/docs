@@ -1,127 +1,88 @@
-# Test Suites
+# Suites
 
-Suites are the primary organizational unit in Robonito. Every test case lives inside a suite. A suite groups related tests together — for example, `Checkout Flow`, `User Authentication`, or `API Regression`.
+A suite is a folder of test cases in a workspace. Use suites to group tests by feature, release, or team, and to act on a whole group at once.
 
----
+A suite can hold test cases of any type. It has no type or configuration of its own.
 
-## Creating a Suite
+## Before you begin
 
-1. In the **Test Explorer** sidebar, click **New Suite**.
-2. Enter a suite name and select the test type: **Web**, **API**, or **Mobile**.
-3. Click **Create**.
+Creating and deleting suites are separate permissions. If an action is missing, see [Roles and permissions](/docs/organization/roles-permissions).
 
-The suite appears in the sidebar. Test cases can now be added inside it.
+## Create a suite
 
----
+You create a suite while you create its first test case.
 
-## Suite Actions
+1. Open **Test Explorer** and select the **Create Test Case** icon.
+2. In **Target Suite**, type the new suite name and choose the option to create it.
+3. Complete the test case and select **Create**.
 
-Right-click a suite name (or click the **⋯** overflow menu) to access:
+The suite appears in the list with its first test case.
 
-| Action | Description |
-|---|---|
-| **Add Test Case** | Creates a new test case inside the suite |
-| **Report** | Opens the suite-level execution report |
-| **Generate Code** | Exports all test cases in the suite as JavaScript test files |
-| **Export Suite** | Exports to TestRail or Zephyr |
-| **Delete Suite** | Permanently removes the suite and all test cases inside it |
+## Find tests
 
-> **Warning:** Deleting a suite is permanent. All test cases, recordings, and execution history inside the suite are removed. There is no undo.
+1. In **Search loaded suites...**, type part of a suite name.
+2. Select a suite to open it. The path at the top shows **Suites** and the suite name.
+3. Use **Search loaded test cases...** or the **Filter by tags** icon to narrow the list.
+4. Select the back arrow to return to all suites.
 
----
+![The suite list in Test Explorer](/suites/suite-list.png)
 
-## Executing a Suite
+Lists load as you scroll, and search covers the items loaded so far. If you cannot find an item, scroll down to load more.
 
-To run all test cases in a suite:
+## Test Explorer toolbar
 
-1. Select the suite in the Test Explorer.
-2. Click **Execute** in the toolbar.
-3. Choose **Local** or **Cloud** execution, select an environment, and click **Run**.
+The icons above the suite list act on the whole workspace.
 
-Cloud execution dispatches all tests **in parallel** across isolated workers. Local execution runs them sequentially on your machine.
+| Icon | What it opens |
+| --- | --- |
+| **Create Test Case** | The **Add test case** window. Needs `test_cases:write` |
+| **Tags** | The list of tags and labels. See [Tags](/docs/tags) |
+| **Schedules** | A new schedule. Needs `schedules:write`. See [Schedules](/docs/schedules) |
+| **Export to Excel** | The export window. See [Test cases](/docs/test-case) |
+| **Device List** | The **Device Manager**, with the screen sizes for web tests. See [Create a web test](/docs/web-testing/create-web-test) |
+| **Workspace locations** | Saved coordinates for mobile tests. See [Record a mobile test](/docs/mobile-testing/recording) |
+| **Run tests in batch** | The **Run test batch** drawer. See [Parallel execution](/docs/executions/parallelization) |
+| **Import API Test Cases** | The import menu. See [Import collections](/docs/api-testing/import-collections) |
 
-You can also run individual test cases within a suite by clicking **Execute** from inside any test case.
+## Suite actions
 
----
+Open the menu on the suite row.
 
-## Reordering Test Cases
+| Action | Result |
+| --- | --- |
+| **Add test case** | Opens the **Add test case** window with this suite selected |
+| **Delete Suite** | Deletes the suite after you confirm |
+| **Generate code** | Creates a Playwright project. See [Generate code](/docs/test-case/code-generation). |
+| **Export to TestRail** | Sends the test cases to TestRail. See [TestRail](/docs/integrations/testrail). |
+| **Export to Xray** | Sends the test cases to Xray. See [Xray](/docs/integrations/xray). |
+| **Default saved login** | Sets the login for cloud runs. See [Saved logins](/docs/web-testing/saved-logins). |
+| **Suggested flows** | Shows suggested flows across the suite's API tests. See [Chaining and AI workflows](/docs/api-testing/chaining). |
+| **Generate request data** | Creates request data for the suite's API tests. See [Test data](/docs/api-testing/test-data). |
 
-Within a suite, drag test case rows to reorder them. The order affects sequential local execution. Cloud execution dispatches all tests simultaneously regardless of order.
+## Badges on a suite
 
----
+| Badge | Meaning |
+| --- | --- |
+| Number | How many test cases the suite contains |
+| Heals | Repairs from the latest runs that wait for review. See [Self-healing locators](/docs/web-testing/self-healing). |
+| Drift | The API differs from its specification. See [API drift](/docs/api-testing/api-drift). |
+| AI Studio | The suite was created in AI Studio |
 
-## Importing Test Cases into a Suite
+## Run the tests of a suite
 
-Robonito can import test cases from external sources directly into a suite.
+Select the **Run tests in batch** icon above the suite list to run several test cases together. To run them at set times, use **Schedules**.
 
-### From Postman
+## Troubleshooting
 
-1. Open the suite's **⋯** menu → **Import from Postman**.
-2. Upload a Postman collection JSON file (v2.1.0 format).
-3. Select a target suite (or create a new one).
-4. Robonito streams the import progress and creates one API test case per request.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A suite does not appear in search | It has not been loaded yet | Scroll the list to load more suites. |
+| "No test cases match the selected tags" | No test in this suite has any of the selected tags | Open the filter and select **Clear**. |
+| You cannot type a new suite name | Your role cannot write suites | Ask an administrator for the permission. |
 
-### From Swagger / OpenAPI
+## Related
 
-1. Open the suite's **⋯** menu → **Import from Swagger/OpenAPI**.
-2. Enter the OpenAPI spec URL (e.g., `https://api.example.com/openapi.json`) and optionally a Base URL override.
-3. Robonito parses the spec and displays all endpoints with HTTP method badges.
-4. Select the endpoints to import (duplicates are detected and flagged).
-5. Preview each request with a cURL command copy, then click **Import**.
-
-> **Screenshot placeholder:** *[Screenshot of the Swagger import dialog showing the endpoint list with method badges and per-endpoint checkbox selection]*
-
-### From TestRail
-
-1. Open the suite's **⋯** menu → **Import from TestRail**.
-2. Select a TestRail Project and Suite to import from.
-3. Choose a target Robonito suite.
-4. Assign a test type (Web, API, Mobile, or Agent) to each imported test case.
-5. Duplicates are flagged. Click **Import** to proceed.
-
----
-
-## Exporting a Suite
-
-### Export to Excel
-
-Click **Export to Excel** in the suite toolbar to download a spreadsheet of all test cases in the suite — names, descriptions, step counts, and status.
-
-### Export to TestRail
-
-1. Click **⋯ → Export Suite → TestRail**.
-2. Select the destination TestRail project.
-3. Robonito creates a test run in TestRail with one test case per Robonito test, and streams the export progress.
-
-See [TestRail Integration →](../integrations/testrail) for setup.
-
-### Export to Zephyr
-
-1. Click **⋯ → Export Suite → Zephyr**.
-2. Select the destination Zephyr project.
-3. Robonito exports each test case to a Zephyr test cycle and pushes execution results.
-
-See [Zephyr Integration →](../integrations/zephyr) for setup.
-
----
-
-## Generating Code
-
-Robonito can generate JavaScript test files from any suite:
-
-1. Click **⋯ → Generate Code** on the suite.
-2. Robonito generates one file per test case, grouped by suite name.
-3. Files are downloaded as a ZIP archive.
-
-Generated code can be used as a reference or integrated into custom test runners.
-
----
-
-## Suite-Level Reports
-
-Click **⋯ → Report** to open the suite-level execution report. This shows:
-- Pass/fail trends over time for this suite
-- Individual test case health scores
-- Execution history with date, environment, and execution type filters
-
-See [Reports →](../reports) for full detail.
+- [Test cases](/docs/test-case)
+- [Tags](/docs/tags)
+- [Parallel execution](/docs/executions/parallelization)
+- [Schedules](/docs/schedules)

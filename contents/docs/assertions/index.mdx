@@ -1,30 +1,45 @@
-# Assertions in Robonito
+# Assertions
 
-Assertions are the foundation of automated testing. They mathematically validate that your application's user interface, network responses, and routing behave exactly as intended when users interact with it. 
+An assertion is a step that compares what the application shows with what you expect, and fails the test when they differ. Use this page to choose the right assertion for a web test.
 
-With **Robonito**, you can seamlessly attach assertions dynamically while recording your test journey, or inject them retroactively by editing an existing test step.
+## Choose an assertion
 
-When configuring a new validation rule, the **Add Assertion** dialogue presents you with multiple tailored assertion categories, allowing you to enforce highly specific validation criteria securely.
+| You want to check | Use | How to add it |
+| --- | --- | --- |
+| Text in an element, or the value of a field | [Text assertion](/docs/assertions/text-assertion) | Recorder: **Assertion**, then **Content-Based** |
+| That an element exists, is visible, is hidden, or appears a number of times | [UI assertion](/docs/assertions/ui-assertion) | Recorder: **Assertion**, then **UI/Element-Based** |
+| A color, font, or other CSS value | [UI assertion](/docs/assertions/ui-assertion) | Recorder: **Assertion**, then **UI/Element-Based** |
+| That an area looks the same as before | [UI assertion](/docs/assertions/ui-assertion) | Recorder: **Visual Assert** |
+| The page title or address | [Page assertion](/docs/assertions/page-assertion) | Recorder: **Page Assertion** |
+| Something easier to describe than to configure | [Smart assertion](/docs/assertions/smart-assertion) | Recorder: **Smart Assertion** |
+| An attribute, a calculation, or a comparison such as "greater than" | [Custom assertion](/docs/assertions/custom-assertion) | Step editor: **Assert** |
+| Accessibility problems on the page | [Custom assertion](/docs/assertions/custom-assertion) | Step editor: **Assert** |
+| The content of an email | [Custom assertion](/docs/assertions/custom-assertion) | Step editor: **Email-assert** |
 
-![Add Assertions Dialog](/test-case/add-assertion.png)
+Other test types have their own checks. See [API assertions](/docs/api-testing/assertions) and [Mobile assertions](/docs/mobile-testing/assertions).
 
----
+## Add an assertion
 
-## Types of UI Assertions
+1. Record or open a web test.
+2. While recording, choose an assertion tool from the toolbar and select the element. In a saved test, select **+** on a step, choose **Add manually**, and set **Event Type** to **Assert**.
+3. Set the expected value.
+4. Save, then execute the test once to confirm that the check passes.
 
-Robonito supports a comprehensive suite of UI-centric assertion types to ensure rock-solid test coverage for any web element. Explore the dedicated sections below to master each category:
+## Write checks that last
 
-- **[Text Assertions](./assertions/text-assertion)**  
-  Validate that explicit static strings, dynamic variables, and complex RegEx patterns correctly render inside your UI elements.
-  
-- **[UI / Element-Based Assertions](./assertions/ui-assertion)**  
-  Verify the structural presence, exact count, physical visibility, and dynamic CSS styling properties of DOM elements.
+- Assert outcomes, such as a confirmation message or an order status, not every step on the way.
+- Put values that differ between environments in variables, for example `{{!currency}}`.
+- For text that contains a changing part, use a partial match or a pattern.
+- Use a smart assertion only when a fixed comparison cannot express the check. Fixed comparisons give the same answer every time.
 
-- **[Page Assertions](./assertions/page-assertion)**  
-  Ensure your application successfully navigates to the expected URL and loads the correct Page Title metadata during specific workflows.
-  
-- **[Smart Assertions](./assertions/smart-assertion)**  
-  Let AI handle the complex DOM logic. Use plain, natural English to describe what should be explicitly true about a specific UI element (e.g., "The submit button should be disabled").
-  
-- **[Custom Assertions](./assertions/custom-assertion)**  
-  Execute complex validations dynamically using runtime variables instead of fixed, hardcoded strings.
+## What happens when an assertion fails
+
+The step fails and the logs show the expected and actual values. The run then stops, unless the step is optional or **Skip failures** is on. See [Execution flow](/docs/web-testing/execution-flow).
+
+An assertion waits for its element up to the step's timeout, which is 10 seconds by default.
+
+## Related
+
+- [Manual assertions](/docs/web-testing/assertions/manual)
+- [AI-generated assertions](/docs/web-testing/assertions/ai-generated)
+- [Edit a web test](/docs/web-testing/edit-web-test)

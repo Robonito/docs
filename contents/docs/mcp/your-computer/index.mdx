@@ -1,0 +1,66 @@
+# Run and write tests on your computer
+
+An AI client can run your saved tests on your own computer, for apps and sites that only it can reach, and can have Robonito's AI write new web tests in a real browser there. Both use Robonito Desktop.
+
+## Before you begin
+
+- Install Robonito Desktop 6.0 or later on the computer, and sign in.
+- Keep Robonito Desktop open, in the workspace the client works in.
+- The client needs the **Run tests on your computer** permission. It is off until you tick it when you sign in. See [Sign in and permissions](/docs/mcp/sign-in#permissions).
+
+## Allow AI clients on this computer
+
+1. In Robonito Desktop, open the avatar menu, select **User Settings**, then **AI clients**.
+2. Turn on **Let AI clients run and write tests on this computer**.
+
+AI clients you connect can then find this computer while Robonito is open. They can run your saved tests on it and have AI Studio write new ones. Turning the switch off takes effect at once.
+
+The switch is off by default, on each computer.
+
+## Run tests on your computer
+
+Ask the client, for example: "Run the Smoke suite on my computer, on the Local environment."
+
+- If several of your computers are allowed, the client asks which one. Computers are named by their host name.
+- Robonito Desktop shows a notification, **An AI client is running tests on this computer**, with what it runs.
+- One run or recording goes on at a time on a computer. A computer that is busy refuses the run until the current one ends.
+- Tests that need something allowed on the computer first, such as launching a desktop app, don't start. Run them once from Robonito Desktop to allow it, then ask again.
+
+## Have Robonito write tests
+
+Ask the client, for example: "Have Robonito write tests for the settings page and save them in the Settings suite."
+
+- Robonito's AI works in a real browser on your computer, and saves the tests it writes in the suite.
+- It runs as an ordinary AI Studio thread, which you can open in Robonito Desktop to watch.
+- It uses the computer's screen, so avoid working in that browser while it runs.
+- To refine its work, ask the client to continue: "Ask Robonito to add a test for changing the password too." The AI remembers what it did and saves in the same suite.
+
+## Answer a run's questions
+
+A run can stop and ask you something, such as which account to sign in with, or which of two options to choose.
+
+- **In the client.** A client that can show forms asks you directly. Others ask you in the chat and pass on your answer.
+- **In Robonito Desktop.** The question also appears in AI Studio. Answering there works too.
+
+A run whose question isn't answered within 30 minutes is stopped.
+
+### Passwords and codes
+
+When a question asks for a password, a one-time code or another secret, the client can't answer it. Instead, it gives you a link to a Robonito page, **Answer your Robonito run**:
+
+1. Open the link and sign in to Robonito.
+2. Type the answer and select **Send to my computer**.
+
+The answer goes from that page to Robonito Desktop on your computer. Your AI client never sees it. The run continues within about 30 seconds.
+
+The link works for 30 minutes and only for your account. If it has expired, ask the client for a new one, or answer in Robonito Desktop.
+
+## Stop a run
+
+Ask the client: "Stop that run." Tests still waiting don't run, and tests already running are stopped.
+
+## Related
+
+- [Local executions](/docs/executions/local)
+- [AI Studio](/docs/ai-studio)
+- [Troubleshooting](/docs/mcp/troubleshooting#runs-on-your-computer)

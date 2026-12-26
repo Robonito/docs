@@ -1,0 +1,43 @@
+# Manage connected apps
+
+**User Settings → Connected apps** in Robonito Desktop lists every AI client and CI credential you allowed to use your Robonito account. Use it to see what each one did, and to take its access away.
+
+## See your connected apps
+
+1. In Robonito Desktop, open the avatar menu and select **User Settings**.
+2. Select **Connected apps**.
+
+Each card shows:
+
+| Item | Meaning |
+| --- | --- |
+| Name | The client's name, such as Claude Code |
+| Where it comes from | **A Robonito app**, **From** a website, such as **From example.com**, **A CI credential you created**, or **Robonito cannot verify who made this app** for a client that registered itself |
+| Permissions | **Read your data**, **Change your data**, **Run tests in the cloud** and **Use your computers to run tests**, as you allowed them |
+| Dates | When you allowed it, and when it was last used. A CI credential also shows when it expires |
+
+A client you sign in to again keeps one card, with the permissions you chose last.
+
+## See what an app did
+
+Select **Show activity** on a card.
+
+The list shows what the app changed or started in the last 90 days, such as **Start a run in the cloud**, **Start a run or write tests on your computer**, **Stop a run** or **Change your default workspace**. Each entry shows whether it was **Refused** or **Failed**. Reading data isn't listed.
+
+## Disconnect an app
+
+1. Select **Disconnect** on its card.
+2. Confirm with **Disconnect**.
+
+The app loses access to your Robonito account within five minutes. Runs it already started go on. To use the client again, sign in from it again.
+
+<Note title="Removing Robonito from the client is not enough" type="warning">
+
+Deleting Robonito from a client's settings removes it from that client only. The client's access to your account ends when you disconnect it here.
+
+</Note>
+
+## Related
+
+- [Sign in and permissions](/docs/mcp/sign-in)
+- [Use Robonito in CI](/docs/mcp/ci)

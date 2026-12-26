@@ -1,0 +1,67 @@
+# Troubleshooting AI clients
+
+Use this page to fix problems with connecting an AI client to Robonito, signing in, and running tests from a client.
+
+## Connecting
+
+| Problem | Fix |
+| --- | --- |
+| Robonito Desktop shows **Not found here** for a client | Robonito Desktop could not find the client on this computer. Install it, or select **Set up by hand** and add the server yourself |
+| "Claude Code already has a server named robonito", or the same for Codex or the Antigravity CLI | Sign in from the client as the message says. If the existing entry is for another address, remove it with the command in the message, then select **Connect** again |
+| "Codex did not finish in time", or the same for another client | Try again, or select **Set up by hand** |
+| Codex shows **Auth Unsupported** for Robonito | Update Codex to the latest version |
+| Codex added the server but did not open a sign-in page | Run `codex mcp login robonito` |
+| **Connect an AI client** isn't shown in **User Settings → AI clients** | The Robonito server your app signs in to has no MCP server. Contact support |
+
+## Signing in
+
+These messages appear on the Robonito sign-in page.
+
+| Message | Fix |
+| --- | --- |
+| "Robonito cannot verify this app. Allow it only if you started signing in from it just now." | This is a warning, not an error. Continue if you just started signing in from your client. Otherwise select **Deny** |
+| "Choose at least one permission, or deny." | Tick at least one permission, or select **Deny** |
+| "This sign-in has expired or was already used. Start again from your app." | The page works for 10 minutes. Start signing in again from the client |
+| "Sign in again on this page to allow this app." | Sign in on this page, with email and password or Google. Accounts that sign in only through a company identity provider can't allow AI clients yet |
+| "Sign-in failed: …" | Check your email and password. "USER_DISABLED" means your account is disabled: contact support |
+| "Google sign-in could not load. Sign in with your email and password instead." | Use your email and password, or try again later |
+| "This app is no longer registered with Robonito. Start again from your app." | The client's registration lapsed. Start signing in again from the client, which registers it again |
+| **This sign-in link cannot be used** | Go back to the client and start signing in again. If it keeps happening, the client sent an invalid request: update the client |
+
+## Using the client
+
+| Message | Fix |
+| --- | --- |
+| "Robonito no longer accepts this sign-in. Sign in to the Robonito MCP server again." | Sign in again from the client. This happens after you disconnect it, or when you haven't used it for about 30 days |
+| "This account cannot use the Robonito MCP server yet" | Your account isn't allowed to use the MCP server. Contact support |
+| "… needs the robonito.write scope, which this connection does not have.", or another scope | Sign in again from the client and tick the permission. See [Change what a client may do](/docs/mcp/sign-in#change-what-a-client-may-do) |
+| The client can't run or change tests | It may have only **Read your Robonito data**, or your role in the workspace may not allow it. Ask "Which Robonito account is this?" to see its permissions |
+| "Name the workspace with workspaceId, or set a default …" | Tell the client which workspace to use, or ask it to make one your default |
+| "You have no workspace yet. Create one in Robonito first." | Create a workspace in Robonito Desktop |
+| "Too many … calls. Try again in …" | The client made too many calls in a short time. Wait the time shown |
+| "The user did not allow it, so nothing was changed." | You refused a deletion. Nothing was deleted |
+
+## Runs on your computer
+
+| Message | Fix |
+| --- | --- |
+| "None of your desktops is connected with "Let AI clients run and write tests on this computer" turned on." | Open Robonito Desktop on the computer and turn on the switch in **User Settings → AI clients**. See [Allow AI clients on this computer](/docs/mcp/your-computer#allow-ai-clients-on-this-computer) |
+| "Several of your desktops can run this job; name one" | Tell the client which computer to use |
+| "Robonito Desktop is open in another workspace." | Open the run's workspace in Robonito Desktop, then ask again |
+| "Update Robonito Desktop on that computer" | Install the latest Robonito Desktop |
+| "This computer is busy with another test run or recording." | Wait until the current run or recording ends |
+| "The desktop did not take the run in time." / "The desktop running the job stopped reporting on it." | Check that Robonito Desktop is open and online, then ask again |
+| "… tests did not start, because something must be allowed on that computer first." | Run those tests once from Robonito Desktop to allow what they need, then ask again |
+| "These questions ask for a secret. Answer them in Robonito, not through an AI client." | Open the link the client gives you, or answer in Robonito Desktop. See [Passwords and codes](/docs/mcp/your-computer#passwords-and-codes) |
+| "This link has expired or was already used." | Ask the client for a new link, or answer in Robonito Desktop |
+| "Nobody answered the run's question within 30 minutes, so the run was stopped." | Ask the client to start the run again, and answer its question |
+
+## Contact support
+
+If a problem isn't listed here, see [Troubleshooting](/docs/troubleshooting#contact-support). Say which AI client and version you use, and the message you see.
+
+## Related
+
+- [Connect an AI client](/docs/mcp/connect)
+- [Sign in and permissions](/docs/mcp/sign-in)
+- [Run and write tests on your computer](/docs/mcp/your-computer)

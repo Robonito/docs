@@ -1,0 +1,78 @@
+# Sign in and permissions
+
+When an AI client connects to Robonito for the first time, it opens a Robonito page in your browser. On that page you choose what the client may do, then sign in to allow it.
+
+## Allow a client
+
+The page is titled with your client's name, for example **Allow Claude Code to use your Robonito account?**
+
+1. Check where the client comes from, on the line under the title:
+   - **A Robonito app.** The client is Robonito's own.
+   - **Identified by** a website. The client is published by that website. For example, Codex shows **Identified by chatgpt.com.**
+   - **Robonito cannot verify this app. Allow it only if you started signing in from it just now.** Clients that register themselves with Robonito show this warning. Continue only if you've just started signing in from that client.
+2. Under **It will be able to**, tick the permissions you want to give. See [Permissions](#permissions).
+3. Under **Sign in to allow**, sign in with your Robonito account:
+   - enter your **Email** and **Password** and select **Sign in and allow**, or
+   - select **Continue with Google and allow**.
+
+The page shows **Returning to your app…** and sends you back to the client, which is now connected. The page also says where you'll go back to, for example "an app on this computer".
+
+To refuse, select **Deny**. Nothing is shared with the client.
+
+<Note title="Signing in is the approval" type="warning">
+
+There is no separate **Allow** button. Selecting **Sign in and allow** or **Continue with Google and allow** gives the client the permissions you ticked.
+
+</Note>
+
+The page works for 10 minutes. After that, start signing in again from the client.
+
+## Permissions
+
+The page lists the permissions the client asked for. Untick any you don't want to give.
+
+| Permission | What the client can do | Ticked at first |
+| --- | --- | --- |
+| **Read your Robonito data** | See workspaces, projects, test cases and test results | Yes |
+| **Change your Robonito data** | Create, edit and delete test cases, suites and other project content | Yes |
+| **Run tests in the cloud** | Start test runs on Robonito's cloud runners | Yes |
+| **Run tests on your computer** | Drive the Robonito desktop app to run tests, and to write tests with AI, on your computer | No |
+
+**Run tests on your computer** stays off until you turn it on, every time you sign in. If you allowed it before, leaving it off this time takes it away.
+
+You must tick at least one permission. To give none, select **Deny**.
+
+### What the client sees
+
+A client sees only the tools that its permissions allow. For example, a client that may only read your data can't run tests or change them.
+
+If a request needs a permission you didn't give, for example running tests on your computer, the client asks you to sign in again and shows the Robonito page with that permission added. Tick it to allow it.
+
+### Your role still applies
+
+A client acts as you, and can never do more than your own role allows in a workspace. If your role in a workspace is **Viewer**, a client can't change or run tests there, even with **Change your Robonito data** ticked.
+
+## Change what a client may do
+
+Sign in again from the client, and tick the permissions you want now. The new choice replaces the old one.
+
+In most clients you can sign in again by disconnecting and reconnecting Robonito, or by choosing to authenticate again in their MCP settings. In Claude Code, run `/mcp`, choose **robonito**, and select the option to authenticate again or to clear authentication.
+
+## Stay signed in
+
+A client stays signed in on its own while you use it. You need to sign in again only when:
+
+- you haven't used the client with Robonito for about 30 days;
+- you disconnected it under **User Settings → Connected apps** in Robonito Desktop;
+- your Robonito account was disabled;
+- the client hasn't been used for 180 days, and has to register with Robonito again.
+
+## Which accounts can sign in
+
+Accounts that sign in with email and password or with Google can allow AI clients. Accounts that sign in only through a company identity provider can't yet.
+
+## Related
+
+- [Connect an AI client](/docs/mcp/connect)
+- [Manage connected apps](/docs/mcp/manage-access)
+- [Roles & Permissions](/docs/organization/roles-permissions)

@@ -6,12 +6,15 @@ This page defines the terms that the Robonito app and documentation use, in alph
 | --- | --- |
 | Admin | A member type that manages members and workspaces and can use every workspace |
 | Agent | An AI system that Robonito tests, or the assistant that works for you in [AI Studio](/docs/ai-studio) |
+| AI client | An assistant such as Claude Code, Codex, ChatGPT or Cursor that uses Robonito through its MCP server. See [Use Robonito from AI clients](/docs/mcp) |
 | Assertion | A check that decides whether a step passes. See [Assertions](/docs/assertions) |
 | Auth profile | A named identity that an API request can run as. See [API authentication](/docs/api-testing/authentication) |
 | Authenticator account | A saved secret that Robonito uses to generate one-time codes. See [Authenticator apps](/docs/integrations/authenticator-apps) |
 | Check run | A result that Robonito reports for a GitHub event. See [GitHub](/docs/integrations/github) |
+| CI credential | A client ID and secret that let a CI job use Robonito's MCP server as you. See [Use Robonito in CI](/docs/mcp/ci) |
 | Cloud execution | A run on Robonito infrastructure. See [Cloud execution](/docs/executions/cloud) |
 | Config variable | An environment variable shown as text |
+| Connected app | An AI client or CI credential you allowed to use your Robonito account. See [Manage connected apps](/docs/mcp/manage-access) |
 | Data source | A set of test data that feeds test cases. See [Data sources](/docs/data-source) |
 | Draft | The status of a test case that is not published |
 | Environment | A named set of variables, such as staging or production. See [Environments](/docs/environment-manager) |
@@ -19,6 +22,7 @@ This page defines the terms that the Robonito app and documentation use, in alph
 | Execution | One run of one test case. See [Executions](/docs/executions) |
 | Flaky test | A test that both passes and fails without a relevant change |
 | Local execution | A run on your own computer. See [Local execution](/docs/executions/local) |
+| MCP server | A server that offers tools to AI clients over the Model Context Protocol. Robonito runs one at `https://mcp.robonito.com/mcp`. See [Use Robonito from AI clients](/docs/mcp) |
 | Member | A person in an organization. Also the member type whose access depends on a role in each workspace |
 | Organization | The account that holds workspaces, members, roles and the plan. See [Organization settings](/docs/organization) |
 | Overage | Usage above the amount included in the plan |

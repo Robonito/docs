@@ -1,0 +1,66 @@
+# Use Robonito from AI clients
+
+Connect an AI client, such as Claude Code, Codex, Claude, ChatGPT, Cursor or VS Code, to Robonito's MCP server, and work with your tests by asking in plain language: run a suite, find out why a test failed, fix a selector or write a new API test.
+
+The Model Context Protocol (MCP) is the standard way AI clients use outside tools. Robonito runs one MCP server for every account, at:
+
+```text
+https://mcp.robonito.com/mcp
+```
+
+<Note title="Testing your own MCP server">
+
+This section is about using Robonito *from* an AI client. To test an MCP server that you build, see [MCP testing](/docs/agentic-testing/mcp-testing).
+
+</Note>
+
+## What you can ask
+
+| Area | For example |
+| --- | --- |
+| Find tests | "Which tests cover the checkout page?" "Show me the steps of the login test." |
+| Run tests | "Run the Smoke suite on staging." "Rerun the tests that failed last night." |
+| Read results | "Did the nightly run pass?" "Why is the checkout test failing?" "Which tests are flaky?" |
+| Maintain tests | "Fix the selector in the login test." "Move these tests to the Regression suite." "Tag them as critical." |
+| Create tests | "Add an API test for the orders endpoint." "Write a web test for sign-in." |
+| Write tests with AI on your computer | "Have Robonito write tests for the settings page." This needs Robonito Desktop open on your computer. |
+
+The client doesn't need you to mention Robonito. When you ask about tests, test runs or failures, it uses Robonito's tools by itself.
+
+## How it works
+
+1. **Add Robonito to your AI client.** Install the Robonito plugin, or add the server address. See [Connect an AI client](/docs/mcp/connect).
+2. **Sign in and choose what it may do.** The client opens a Robonito page in your browser. You sign in and choose permissions, such as reading results or running tests. See [Sign in and permissions](/docs/mcp/sign-in).
+3. **Ask.** The client calls Robonito for you and shows you the answer.
+
+You never copy an API key or a token into the client. It gets its own access when you sign in, and you can take that access away at any time under **User Settings → Connected apps** in Robonito Desktop. See [Manage connected apps](/docs/mcp/manage-access).
+
+## Before you begin
+
+- You need a Robonito account that signs in with email and password or with Google.
+- Your role in a workspace limits what an AI client can do there, just as it limits you in the app.
+- Cloud runs that an AI client starts count against your workspace's plan, like any other cloud run.
+- To run tests or have AI write tests on your own computer, you need Robonito Desktop 6.0 or later, open on that computer. See [Run and write tests on your computer](/docs/mcp/your-computer).
+
+## Supported clients
+
+| Client | How you add Robonito |
+| --- | --- |
+| Claude Code | Robonito plugin, or a command |
+| Codex | Robonito plugin, or a command |
+| Claude (claude.ai and the desktop app) | Custom connector |
+| ChatGPT | App in developer mode |
+| Cursor | MCP settings file, or from Robonito Desktop |
+| VS Code | MCP server list, or from Robonito Desktop |
+| Antigravity | A command |
+
+Any other client that supports remote MCP servers with OAuth sign-in can use the same address.
+
+## Related
+
+- [Connect an AI client](/docs/mcp/connect)
+- [Sign in and permissions](/docs/mcp/sign-in)
+- [What you can do](/docs/mcp/use)
+- [Use Robonito in CI](/docs/mcp/ci)
+- [Tools reference](/docs/mcp/tools)
+- [Troubleshooting](/docs/mcp/troubleshooting)

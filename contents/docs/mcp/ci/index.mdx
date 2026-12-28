@@ -1,0 +1,56 @@
+# Use Robonito in CI
+
+A CI job, or an AI agent that runs in CI, has no browser to sign in with. Give it a CI credential instead: a client ID and secret that act as you, within the permissions you choose.
+
+## Create a CI credential
+
+1. In Robonito Desktop, open the avatar menu, select **User Settings**, then **Connected apps**.
+2. Select **Create CI credential**.
+3. Fill in the fields and select **Create**.
+
+| Field | Value |
+| --- | --- |
+| **Name** | A name you'll recognise, such as `Nightly regression`. Up to 100 characters |
+| **What it may do** | The permissions it gets. **Read** is ticked at first. See [Permissions](/docs/mcp/sign-in#permissions) |
+| **Expires after** | 7, 30, 90, 180 or 365 days. The default is 90 |
+
+4. Copy the **Client ID** and the **Client secret**, and store them in your CI system's secrets, for example as `ROBONITO_CLIENT_ID` and `ROBONITO_CLIENT_SECRET`.
+5. Select **Done**.
+
+<Note title="The secret is shown once" type="warning">
+
+Copy the secret before you select **Done**. It can't be shown again. If you lose it, create a new credential.
+
+</Note>
+
+You can have up to 20 CI credentials at a time.
+
+## Sign in from CI
+
+A client that supports OAuth client credentials for MCP signs in by itself with the client ID and secret.
+
+Any other client takes a token as a header. Get one with:
+
+```bash
+TOKEN=$(curl -fsS -u "$ROBONITO_CLIENT_ID:$ROBONITO_CLIENT_SECRET" \
+  -d grant_type=client_credentials \
+  -d scope="robonito.read robonito.run.cloud" \
+  https://apiv2.robonito.com/app-server/mcp/oauth/token | jq -r .access_token)
+```
+
+Then send `Authorization: Bearer $TOKEN` with each request to `https://mcp.robonito.com/mcp`.
+
+- The `scope` parameter is optional, and can only narrow the credential's permissions. The values are `robonito.read`, `robonito.write`, `robonito.run.cloud` and `robonito.run.local`, matching the four [permissions](/docs/mcp/sign-in#permissions).
+- A token lasts up to an hour, with no refresh token. Get a new one with the secret.
+- With `-fsS`, a refused sign-in prints curl's error and leaves `TOKEN` empty. Under `set -o pipefail` the step fails there.
+
+## Revoke a credential
+
+The credential appears under **Connected apps** with your other apps, with what it did. Select **Disconnect** on its card to revoke it. It stops working within five minutes, for good.
+
+An expired credential can no longer sign in. Select **Remove** to take it off the list.
+
+## Related
+
+- [Manage connected apps](/docs/mcp/manage-access)
+- [GitHub](/docs/integrations/github), [Jenkins](/docs/integrations/jenkins) and [CircleCI](/docs/integrations/circleci) integrations

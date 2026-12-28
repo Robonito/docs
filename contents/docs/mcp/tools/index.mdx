@@ -1,0 +1,101 @@
+# Tools reference
+
+The tools Robonito's MCP server offers, and the permission each one needs. You don't call tools yourself: the AI client picks them when you ask. Use this page to check what a client can do with the permissions you gave it.
+
+A client sees only the tools its permissions allow. Tools that need more ask you to sign in again first.
+
+## Permissions
+
+| Permission | Scope |
+| --- | --- |
+| Read your Robonito data | `robonito.read` |
+| Change your Robonito data | `robonito.write` |
+| Run tests in the cloud | `robonito.run.cloud` |
+| Run tests on your computer | `robonito.run.local` |
+
+Every tool also needs **Read your Robonito data**.
+
+## Account and workspaces
+
+| Tool | Needs | What it does |
+| --- | --- | --- |
+| `robonito_whoami` | Read | Your user, default workspace and the permissions the connection has |
+| `robonito_list_workspaces` | Read | Your organizations and workspaces, with your role in each |
+| `robonito_set_default_workspace` | Change | Sets the workspace tools use when a request names none, for every client |
+
+## Tests
+
+| Tool | Needs | What it does |
+| --- | --- | --- |
+| `robonito_list_suites` | Read | The workspace's suites, with how many tests each holds |
+| `robonito_get_suite` | Read | A suite and its tests |
+| `robonito_search_tests` | Read | Finds tests by name, suite, tag and more |
+| `robonito_get_test` | Read | A test's steps, without typed values or secrets |
+| `robonito_list_tags` | Read | The workspace's tags |
+
+## Change tests
+
+| Tool | Needs | What it does |
+| --- | --- | --- |
+| `robonito_create_suite` | Change | Creates an empty suite |
+| `robonito_create_api_test` | Change | Saves a new HTTP, GraphQL, gRPC or connection-message API test |
+| `robonito_create_web_test` | Change | Saves a new web test as a draft, from steps the client writes |
+| `robonito_edit_test_steps` | Change | Adds, changes, moves or deletes steps, saved as a new version |
+| `robonito_update_test` | Change | Changes a test's name, description, expected outcome or tags, or publishes a draft |
+| `robonito_update_suite` | Change | Renames a suite |
+| `robonito_copy_tests` | Change | Copies tests into another suite |
+| `robonito_move_tests` | Change | Moves tests to another suite, with their results |
+| `robonito_manage_tags` | Change | Creates, changes or deletes a tag |
+| `robonito_delete_tests` | Change | Deletes tests. Asks you to confirm where the client can show forms |
+| `robonito_delete_suite` | Change | Deletes a suite and its tests. Asks you to confirm where the client can show forms |
+| `robonito_list_pending_heals` | Read | Selectors self-healing suggested, waiting for review |
+| `robonito_apply_heal` | Change | Accepts a suggested selector into its step |
+| `robonito_dismiss_heal` | Change | Turns down a suggested selector |
+
+## Runs
+
+| Tool | Needs | What it does |
+| --- | --- | --- |
+| `robonito_list_environments` | Read | The workspace's environments, such as Staging |
+| `robonito_run_tests` | Run in the cloud, or run on your computer | Runs tests, a suite or a tag, in the cloud or on your computer |
+| `robonito_rerun_failed` | Run in the cloud | Reruns the failed tests of a finished run in the cloud |
+| `robonito_get_run` | Read | Where a run has got, and any question it asks |
+| `robonito_wait_for_run` | Read | Follows a run until it ends |
+| `robonito_cancel_run` | Run in the cloud, or run on your computer | Stops a run |
+| `robonito_list_runs` | Read | Past runs from the app, the cloud, schedules and CI |
+| `robonito_list_desktops` | Read | Your computers that allow AI clients right now |
+
+## Results
+
+| Tool | Needs | What it does |
+| --- | --- | --- |
+| `robonito_get_run_report` | Read | A run's outcome and each test's result |
+| `robonito_get_test_result` | Read | One test's result, step by step |
+| `robonito_analyze_failure` | Read | Robonito's analysis of a failure: root cause, what is to blame and next steps |
+| `robonito_get_step_evidence` | Read | A step's screenshot, page, video, network or device logs |
+
+## Write tests with AI on your computer
+
+| Tool | Needs | What it does |
+| --- | --- | --- |
+| `robonito_author_tests` | Change and run on your computer | Has Robonito's AI write tests in a real browser on your computer |
+| `robonito_continue_authoring` | Change and run on your computer | Sends a follow-up to the AI that wrote tests earlier |
+| `robonito_answer_question` | Change and run on your computer | Sends your answer to a run's question. Never passwords or codes |
+
+## Addresses
+
+| Address | Serves |
+| --- | --- |
+| `https://mcp.robonito.com/mcp` | Every tool above that the connection's permissions allow, and the [ready-made prompts](/docs/mcp/use#ready-made-prompts) |
+| `https://mcp.robonito.com/mcp/readonly` | Only the tools that read, whatever permissions you gave |
+
+Use `/mcp/readonly` for a client that should never change, run or delete anything.
+
+## Limits
+
+To protect your account, each client can make a limited number of calls a minute. Reading allows the most, and starting runs the fewest. A client that goes over is told how many seconds to wait.
+
+## Related
+
+- [What you can do](/docs/mcp/use)
+- [Sign in and permissions](/docs/mcp/sign-in)

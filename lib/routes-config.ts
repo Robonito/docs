@@ -263,6 +263,22 @@ export const ROUTES: EachRoute[] = [
       { title: "Organization reporting", href: "/organization-reporting" },
     ],
   },
+  // AI Clients (MCP)
+  {
+    group: "AI Clients (MCP)",
+    title: "Use Robonito from AI clients",
+    href: "/mcp",
+    items: [
+      { title: "Connect an AI client", href: "/connect" },
+      { title: "Sign in and permissions", href: "/sign-in" },
+      { title: "What you can do", href: "/use" },
+      { title: "Run and write tests on your computer", href: "/your-computer" },
+      { title: "Manage connected apps", href: "/manage-access" },
+      { title: "Use Robonito in CI", href: "/ci" },
+      { title: "Tools reference", href: "/tools" },
+      { title: "Troubleshooting", href: "/troubleshooting" },
+    ],
+  },
   // Integrations & Setup
   {
     group: "Integrations & Setup",

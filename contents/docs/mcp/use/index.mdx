@@ -1,0 +1,93 @@
+# What you can do
+
+Once a client is connected, ask it about your tests in plain language. This page shows what you can ask, and what Robonito does to keep your tests and secrets safe.
+
+## Workspaces
+
+The client works in your default workspace unless you name another one.
+
+- "Which Robonito workspaces do I have?"
+- "Use the Checkout Team workspace."
+- "Make Checkout Team my default Robonito workspace." The default applies to every client you connect.
+
+## Find and read tests
+
+- "Which tests cover the checkout page?"
+- "List my Robonito suites."
+- "Show me the steps of the login test."
+
+Steps are shown without typed values, expected values, passwords or request bodies. A step says where its value comes from instead, such as a variable.
+
+## Run tests
+
+Needs **Run tests in the cloud**, or **Run tests on your computer** for runs on your computer.
+
+- "Run the Smoke suite on staging."
+- "Run the tests tagged critical."
+- "Rerun the tests that failed in last night's run."
+- "Stop that run."
+
+Every run uses one of the workspace's environments, such as Staging or Production. The client asks which one if you don't say. Cloud runs count against your workspace's plan.
+
+The client follows the run until it ends, and tells you how many tests passed and failed.
+
+## Read results and find out why tests failed
+
+- "Did the nightly run pass?"
+- "Why is the checkout test failing?"
+- "Show me the screenshot of the step that failed."
+- "Which tests are flaky this month?"
+
+The client reads the run's report, each test's steps and Robonito's analysis of each failure: the likely root cause, whether the app, the test, the environment or the test data is to blame, and what to do next. Passwords, card numbers and email addresses in error messages are replaced before the client sees them.
+
+## Maintain tests
+
+Needs **Change your Robonito data**.
+
+- "Fix the selector in step 3 of the login test."
+- "Rename the Smoke suite to Release smoke."
+- "Move the payment tests to the Regression suite."
+- "Copy the login test into the Mobile web suite."
+- "Tag the checkout tests as critical."
+- "Review the selectors self-healing suggested in the Smoke suite."
+- "Publish the draft test."
+
+When the client changes a test's steps, the changes are saved as a new version, and the earlier version is kept in the app.
+
+### Deleting
+
+Deleting a test, a suite or a tag can't be undone. A client that can show forms asks you to confirm each deletion first, by name and with the number of tests that go with it, for example "Delete a test suite and the 12 tests in it?". If you refuse, nothing is deleted.
+
+Clients that can't show forms don't ask. In those clients, keep the client's own approval prompt for Robonito's tools turned on.
+
+## Create tests
+
+Needs **Change your Robonito data**.
+
+- "Add an API test for GET /orders/123 that checks it returns 200 and the order's total." The client can take the requests from your app's code or its API specification. HTTP, GraphQL, gRPC and connection-message (such as WebSocket) tests are supported.
+- "Write a web test that signs in and opens the settings page." The client writes the steps from your app's code, and saves them as a draft test. It can then run the test in the cloud and correct it until it passes.
+- "Have Robonito write tests for the settings page." Robonito's own AI explores your app in a real browser on your computer and writes the tests. See [Run and write tests on your computer](/docs/mcp/your-computer).
+
+## Ready-made prompts
+
+Robonito also offers prompts for common jobs. In many clients they appear in the prompt or slash-command list. You can also ask for one by name, for example "Triage the failures of my last run."
+
+| Prompt | What it does |
+| --- | --- |
+| **Triage a run's failures** (`triage_failures`) | Groups a run's failed tests by root cause, says what is to blame for each group and recommends next steps. Uses the latest failed run unless you name one |
+| **Find the tests that cover a change** (`test_my_change`) | Finds the tests that cover a code change you describe, shows how they last did and says what the change leaves untested |
+| **Explain flaky tests** (`explain_flaky_tests`) | Finds tests that pass and fail on the same code, explains why and says how to make each stable. Looks at the last 30 days unless you choose up to 90 |
+| **Review a suite's health** (`review_suite_health`) | Reviews a suite's pass rate and trend, flaky, risky and stale tests, and names the three changes that would help most |
+
+## Secrets stay in Robonito
+
+- Passwords, keys and tokens saved in Robonito are never shown to the client.
+- When a client writes a test that needs a secret, it uses a variable, such as `{{!password}}`, and never the value.
+- If a run on your computer needs a password or a code, you type it on Robonito's own page, not in the chat. See [Answer a run's questions](/docs/mcp/your-computer#answer-a-runs-questions).
+- Text that tools quote from the app you test, such as page text and error messages, is marked so the client treats it as data and doesn't follow instructions in it.
+
+## Related
+
+- [Run and write tests on your computer](/docs/mcp/your-computer)
+- [Tools reference](/docs/mcp/tools)
+- [Self-healing locators](/docs/web-testing/self-healing)

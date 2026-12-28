@@ -1,0 +1,141 @@
+# Connect an AI client
+
+Add Robonito's MCP server to your AI client once. The client then asks you to sign in to Robonito in your browser and to approve what it may do.
+
+Every client uses the same address:
+
+```text
+https://mcp.robonito.com/mcp
+```
+
+## From Robonito Desktop
+
+Robonito Desktop can add the server to the clients installed on your computer.
+
+1. Open the avatar menu, select **User Settings**, then **AI clients**.
+2. In **Connect an AI client**, find your client: **Claude Code**, **Codex**, **Cursor**, **VS Code** or **Antigravity CLI**.
+3. Select **Connect**.
+4. Follow the message that appears, for example "In Claude Code, run /mcp, choose robonito and sign in."
+
+A row that shows **Not found here** means Robonito Desktop could not find that client on the computer. Select **Set up by hand** to see the command or the settings to add yourself.
+
+The same section shows the steps for Claude and ChatGPT, which you add on their own websites.
+
+<Note title="The plugin adds more">
+
+**Connect** adds only the server. The Robonito plugin for Claude Code and Codex also adds a skill that helps the client decide when to use Robonito. To get it, install the plugin as described below.
+
+</Note>
+
+## Claude Code
+
+Install the Robonito plugin:
+
+```text
+/plugin marketplace add Robonito/agent-plugins
+/plugin install robonito@robonito
+```
+
+Then sign in:
+
+1. Run `/mcp`.
+2. Choose **robonito** and select **Authenticate**.
+3. Sign in on the Robonito page that opens in your browser. See [Sign in and permissions](/docs/mcp/sign-in).
+
+To add only the server, without the plugin, run this in a terminal:
+
+```bash
+claude mcp add --scope user --transport http robonito https://mcp.robonito.com/mcp
+```
+
+## Codex
+
+Install the Robonito plugin:
+
+```bash
+codex plugin marketplace add Robonito/agent-plugins
+codex plugin add robonito@robonito
+```
+
+Codex opens the Robonito sign-in page in your browser. If it doesn't, run:
+
+```bash
+codex mcp login robonito
+```
+
+To add only the server, run `codex mcp add robonito --url https://mcp.robonito.com/mcp`.
+
+If Codex shows **Auth Unsupported** for Robonito, update Codex to the latest version.
+
+## Claude (claude.ai and the desktop app)
+
+1. Open **Settings → Connectors** and choose **Add custom connector**.
+2. Name it **Robonito** and enter `https://mcp.robonito.com/mcp`.
+3. Choose **Connect** and sign in.
+
+On a Team or Enterprise plan, an owner adds the connector for the organization first. Each member then connects it with their own Robonito account.
+
+## ChatGPT
+
+1. Turn on developer mode in **Settings → Apps → Advanced settings**.
+2. Create an app with `https://mcp.robonito.com/mcp` as its MCP server URL and OAuth as its authentication.
+3. Sign in when ChatGPT asks, then turn the app on in a chat.
+
+On a Business or Enterprise workspace, an admin may have to allow custom apps first.
+
+## Cursor
+
+Add the server to `~/.cursor/mcp.json` for every project, or to `.cursor/mcp.json` in one project:
+
+```json
+{
+  "mcpServers": {
+    "robonito": {
+      "url": "https://mcp.robonito.com/mcp"
+    }
+  }
+}
+```
+
+Cursor's MCP settings then show Robonito as needing sign-in. Choose it and sign in.
+
+## VS Code
+
+Run **MCP: Add Server** from the Command Palette and choose **HTTP**, or add the server to `.vscode/mcp.json` in a workspace:
+
+```json
+{
+  "servers": {
+    "robonito": {
+      "type": "http",
+      "url": "https://mcp.robonito.com/mcp"
+    }
+  }
+}
+```
+
+Start the server from that file or from the MCP server list, and sign in when VS Code asks. Robonito's tools appear in Copilot Chat's agent mode.
+
+## Antigravity
+
+```bash
+agy mcp add --type http robonito https://mcp.robonito.com/mcp
+```
+
+Then run `/mcp`, choose **robonito** and authenticate. The command writes `~/.gemini/config/mcp_config.json`, which the CLI, the app and the IDE share.
+
+## Other clients
+
+Any client that supports remote MCP servers over HTTP with OAuth sign-in can connect. Give it the address `https://mcp.robonito.com/mcp` and leave the authentication on OAuth. No API key or header is needed.
+
+## Check the connection
+
+Ask the client: "Which Robonito account is this?"
+
+It answers with your name, your default workspace and the permissions you allowed. If you belong to several workspaces, ask the client to use a particular one, or to make it your default: "Make Checkout Team my default Robonito workspace."
+
+## Related
+
+- [Sign in and permissions](/docs/mcp/sign-in)
+- [What you can do](/docs/mcp/use)
+- [Troubleshooting](/docs/mcp/troubleshooting)
